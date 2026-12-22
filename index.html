@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261024-6">
+<meta name="build" content="20261222-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -4692,6 +4692,7 @@ body.cv-lock{overflow:hidden}
     const tables = regions.flatMap(r => r.tables.map(n => ({ n, label: tableLabels[n] || ('Masa ' + n) })));
     const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '' })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
     if(!RT.local && RT.isAdmin && !RT.isAdmin()){ if(curUser && curUser.admin && Date.now() - (window.__pubWarn || 0) > 60000){ window.__pubWarn = Date.now(); showToast('Menü yayınlanamadı: çıkış yapıp isim "Yönetici" + şifre ile giriş yapın.'); } return; } // yalnızca yönetici hesabı yayınlar
+    if(!RT.local && !syncReady) return; // sunucudaki kayıt okunmadan müşteri menüsü yayınlanmaz
     if(holdImgs) return; // güncel veri gelmeden eski yerel menüyü yayınlayıp müşteriye eski görseli gösterme
     const s = JSON.stringify(data);
     if(s !== lastPub){ lastPub = s; RT.set('public', data); }
@@ -5931,7 +5932,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // PROFESYONEL EKLER — kalıcı kayıt, canlı eşitleme, gerçek raporlar
   // ======================================================================
   const STORE_KEY = 'posAppV2', THEME_KEY = 'posTheme', DEV = 'd' + Math.random().toString(36).slice(2, 8);
-  let lastSaved = '', lastSavedAt = 0, storageOK = true, warned = false;
+  let lastSaved = '', lastSavedAt = 0, storageOK = true, warned = false, stateLoaded = false;
   const LISTKEYS = ['birimler', 'ozellikler', 'kdv', 'indirimler', 'odenmezler', 'zayi'];
   function money(v){ return '₺' + v.toLocaleString('tr-TR', { minimumFractionDigits: 2 }); }
 
@@ -6314,8 +6315,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     flushPending();
   }
   function saveState(){
+    if(!stateLoaded) return;   // kayıt yüklenmeden varsayılanlar üzerine yazılmasın
     const full = fullStr(); if(full === lastSaved) return; lastSaved = full;
-    const savedAt = Date.now(); lastSavedAt = savedAt;
+    const savedAt = (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && !syncReady) ? lastSavedAt : Date.now(); lastSavedAt = savedAt;   // sunucu verisi okunmadan yapılan kayıt 'daha yeni' sayılmaz
     const base = Object.assign(JSON.parse(full), { savedAt, dev: DEV }), adm = adminDev();
     if(!adm) PRIV_KEYS.forEach(k => { delete base[k]; });   // personel cihazında yönetici verisi (ciro, gider…) tutulmaz
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(base)); storageOK = true; }catch(e){ storageOK = false; if(!warned){ warned = true; showToast('⚠ Veriler kaydedilemiyor! Ayarlar > Yedek & Sistem’den yedek alın.'); } }
@@ -6437,11 +6439,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // ---- açılış: tohum veriler → kayıtlı veri → ilk çizim ----
   seedLists(); seedPay(); ensurePayTypes();
   try{ localStorage.setItem('posProbe', '1'); localStorage.removeItem('posProbe'); }catch(e){ storageOK = false; }
-  try{
-    const raw = localStorage.getItem(STORE_KEY); let s = null;
-    try{ s = JSON.parse(raw || 'null'); }catch(e){ if(raw) try{ localStorage.setItem(STORE_KEY + '_bozuk', raw); }catch(e2){} }
-    if(s){ lastSavedAt = s.savedAt || 0; applyState(s, false); } else renderAll();
-  }catch(e){ console.error(e); try{ renderAll(); }catch(e2){ console.error(e2); } }
+  // kayıtlı verinin yüklenmesi dosyanın sonunda (bootApp'ten hemen önce) yapılır: tüm değişkenler ve eklentiler hazır olmalı
   try{ if(localStorage.getItem(THEME_KEY) === 'dark'){ document.body.setAttribute('data-theme', 'dark'); $id('eyeIcon').textContent = '🌙'; $id('eyeLabel').textContent = 'Karanlık mod açık'; } }catch(e){}
 
   // ---- ek: tarayıcı alert'i yerine uygulama bildirimi; ikon butonlara otomatik erişilebilirlik etiketi ----
@@ -8679,6 +8677,13 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   const _ssv = saveState; saveState = function(){ const r = _ssv.apply(this, arguments); try{ stkPushPublic(); }catch(e){} return r; };
   setInterval(() => { try{ const sc = $id('screen-stok'), a = document.activeElement, sh = document.getElementById('skSheet'); if(sc && sc.offsetParent && stkMode !== 'adv' && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) && !(sh && sh.style.display === 'flex')) stkLiveRender(); }catch(e){} }, 5000);
 
+  // ---- kayıtlı veriyi yükle ----
+  try{
+    const raw = localStorage.getItem(STORE_KEY); let s = null;
+    try{ s = JSON.parse(raw || 'null'); }catch(e){ if(raw) try{ localStorage.setItem(STORE_KEY + '_bozuk', raw); }catch(e2){} }
+    if(s){ lastSavedAt = s.savedAt || 0; applyState(s, false); } else renderAll();
+  }catch(e){ console.error(e); try{ renderAll(); }catch(e2){ console.error(e2); } }
+  stateLoaded = true;
   smFullApply('siparis-masa');
   bootApp();
 </script>
