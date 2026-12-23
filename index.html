@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261222-1">
+<meta name="build" content="20261222-2">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -8684,6 +8684,23 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     if(s){ lastSavedAt = s.savedAt || 0; applyState(s, false); } else renderAll();
   }catch(e){ console.error(e); try{ renderAll(); }catch(e2){ console.error(e2); } }
   stateLoaded = true;
+  // ---- garson uygulaması: personel girişinden sonra Android'de APK indirme düğmesi ----
+  (function(){
+    if(!/Android/i.test(navigator.userAgent) || /SeyirGarson/.test(navigator.userAgent) || !/^https?:/.test(location.protocol)) return;
+    const APK = 'seyir-garson.apk';   // index.html ile aynı klasöre yüklenir; dosya yoksa düğme görünmez
+    let box = null, has = false, closed = false;
+    fetch(APK, { method: 'HEAD', cache: 'no-store' }).then(r => { has = r.ok && !/text\/html/i.test(r.headers.get('content-type') || ''); }).catch(() => {});
+    setInterval(() => {
+      if(!has || closed || !staffMode){ if(box){ box.remove(); box = null; } return; }
+      if(box) return;
+      box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:900;display:flex;gap:8px';
+      box.innerHTML = '<a class="btn-save" href="' + APK + '" download style="margin:0;flex:1;text-align:center;text-decoration:none">📲 Garson uygulamasını indir (APK)</a><button type="button" class="btn-save" aria-label="Kapat" style="margin:0;width:auto;background:var(--ink-faint)">✕</button>';
+      box.querySelector('button').onclick = () => { closed = true; };
+      document.body.appendChild(box);
+    }, 1000);
+  })();
+
   smFullApply('siparis-masa');
   bootApp();
 </script>
