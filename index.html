@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>try{if(/SeyirGarson/.test(navigator.userAgent)&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261223-3">
+<meta name="build" content="20261224-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1912,6 +1912,15 @@ body.cv-lock{overflow:hidden}
 @media (max-width:600px){ body.staff .topbar #topLogo, body.staff .topbar .title{display:none!important} }
 body.apk-app #btnTogglePayment, body.apk-app #paymentPanel, body.apk-app #mpPay{display:none!important}
 /* ===== Android uygulaması: sade üst çubuk, sağdan ayar paneli, masa dizilişi ===== */
+/* bölge sekmeleri ekrandan taşıp sayfayı küçültmesin */
+#smRegionTabs{overflow-x:auto;max-width:100%;scrollbar-width:none}
+#smRegionTabs .region-tab{flex:0 0 auto;white-space:nowrap}
+body.apk-app .main{overflow-x:clip}
+body.staff.apk-app #btnRefresh{display:none!important}
+body.staff.apk-app #smRegionTabs{gap:0}
+body.staff.apk-app #smRegionTabs .region-tab{flex:1 0 auto;justify-content:center;text-align:center;padding-left:6px;padding-right:6px;margin:0}
+body.staff.apk-app #smRegionTabs .region-tab{gap:3px;font-size:13px;padding-left:3px!important;padding-right:3px!important}
+body.staff.apk-app #smRegionTabs .badge{margin-left:0;padding-left:4px;padding-right:4px;font-size:11px}
 .apk-only{display:none}
 body.apk-app .um-item.apk-only{display:flex}
 body.apk-app.waiter-only .um-item[data-um="pages"], body.apk-app.kitchen-only .um-item[data-um="pages"]{display:none}
