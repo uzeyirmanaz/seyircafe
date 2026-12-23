@@ -22,10 +22,10 @@
   if(u){ var l = document.createElement('link'); l.rel = 'preconnect'; l.href = u; l.crossOrigin = 'anonymous'; document.head.appendChild(l); }
   window.__pubP = (u && /^https?:/.test(location.protocol)) ? fetch(u + '/public.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }) : Promise.resolve(null);
 })();</script>
-<style>html.restoring #customerView{display:none!important}</style><script>try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
+<style>html.restoring #customerView{display:none!important}</style><script>try{if(/SeyirGarson/.test(navigator.userAgent)&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261223-2">
+<meta name="build" content="20261223-3">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -4647,6 +4647,8 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
   $id('cMasa').addEventListener('change', renderCustomer);
   $id('cSearch').addEventListener('input', renderCustomer);
   $id('cCartList').addEventListener('click', e => { const b = e.target.closest('.cq'); if(!b) return; const it = cCart[b.dataset.n]; if(!it) return; if(+b.dataset.d > 0){ const sk = custStk(it.name); if(sk && sk.b){ const av = sk.out ? 0 : sk.left; if(it.qty + 1 > av){ showToast(av <= 0 ? 'Bu ürün tükendi.' : 'Stokta yalnızca ' + av + ' adet kaldı.'); return; } } } it.qty += +b.dataset.d; if(it.qty <= 0) delete cCart[b.dataset.n]; renderCustomer(); });
+  const CO_TTL = 35 * 60000;
+  const coExpired = '⌛ Siparişiniz onaylanmadı ve süresi doldu. Lütfen garsonumuzu çağırın.';
   const coText = {
     bekliyor: '⏳ Siparişiniz garsona iletildi, onay bekleniyor…',
     onaylandi: '✅ Siparişiniz onaylandı, hazırlanıyor 👨‍🍳',
@@ -4680,7 +4682,15 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     const id = RT.push('customerOrders', order);
     myOrderId = id; cCart = {}; $id('cNote').value = '';
     const box = $id('cStatus'); box.style.display = 'block'; box.textContent = coText.bekliyor;
-    RT.on('customerOrders/' + id, v => { if(v && myOrderId === id) box.textContent = coText[v.status] || coText.bekliyor; });
+    let last = 'bekliyor';
+    const expire = () => { if(myOrderId === id && last === 'bekliyor'){ last = ''; box.textContent = coExpired; } };
+    RT.on('customerOrders/' + id, v => {
+      if(myOrderId !== id) return;
+      if(!v){ if(Date.now() - order.ts > 60000) expire(); return; }
+      if(v.status === 'bekliyor' && Date.now() - order.ts >= CO_TTL){ expire(); return; }
+      last = v.status; box.textContent = coText[v.status] || coText.bekliyor;
+    });
+    setTimeout(expire, CO_TTL);
     renderCustomer();
   });
 
@@ -4689,7 +4699,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
   $id('loginOk').addEventListener('click', () => tryLogin());
   $id('loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') tryLogin(); });
   $id('loginName').addEventListener('keydown', e => { if(e.key === 'Enter') $id('loginPass').focus(); });
-  $id('btnLogout').addEventListener('click', async () => { try{ if(curUser && (curUser.uid || curUser.sup) && RT.staffLogout) await RT.staffLogout(); }catch(e){} sessionStorage.removeItem('posUser'); sessionStorage.removeItem('posStaff'); sessionStorage.removeItem('posScreen'); location.reload(); });
+  $id('btnLogout').addEventListener('click', async () => { try{ if(curUser && (curUser.uid || curUser.sup) && RT.staffLogout) await RT.staffLogout(); }catch(e){} try{ localStorage.removeItem('posKeep'); }catch(e){} sessionStorage.removeItem('posUser'); sessionStorage.removeItem('posStaff'); sessionStorage.removeItem('posScreen'); location.reload(); });
 
   // ---------------- GARSON: gelen müşteri siparişleri ----------------
   let coData = {}, coSeen = new Set(), coFirst = true, kitchenData = {}, kSeen = new Set(), kFirst = true, lastPub = '';
@@ -4707,6 +4717,16 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
       '<div class="acts"><button class="b-ok" data-id="' + id + '" data-a="ok">✔ Onayla</button><button class="b-no" data-id="' + id + '" data-a="no">✕ Reddet</button></div></div>'
     ).join('') : '<p style="color:var(--ink-faint);text-align:center;">Bekleyen müşteri siparişi yok.</p>';
   }
+  function sweepCO(){
+    if(!staffMode) return false;
+    let n = 0;
+    Object.entries(coData || {}).forEach(([id, o]) => {
+      if(!o || o.status !== 'bekliyor' || Date.now() - (o.ts || 0) < CO_TTL) return;
+      delete coData[id]; n++; Promise.resolve(RT.remove('customerOrders/' + id)).catch(() => {});
+    });
+    return n > 0;
+  }
+  setInterval(() => { if(sweepCO()){ renderCO(); try{ renderSmKanban(); renderSmTableGrid(); renderTableGrid(); }catch(e){} } }, 30000);
   $id('coList').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return;
     const o = coData[b.dataset.id]; if(!o || o.status !== 'bekliyor') return;
@@ -4734,7 +4754,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     staffMode = true; document.body.classList.add('staff'); if(window.__staffUI) window.__staffUI.show();
     $id('rtMode').textContent = RT.local ? '● Yerel mod (Sunucu ayarsız)' : '● Canlı bağlantı';
     RT.on('customerOrders', v => {
-      coData = v || {};
+      coData = v || {}; sweepCO();
       const pend = pendingCO(); let fresh = 0;
       pend.forEach(([id]) => { if(!coSeen.has(id)){ coSeen.add(id); fresh++; } });
       if(fresh && !coFirst){ appNotify('🔔 Yeni müşteri siparişi', pend[pend.length - 1][1].label); beep(); showToast('🔔 Yeni müşteri siparişi: ' + pend[pend.length - 1][1].label); }
@@ -5095,7 +5115,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
   function watchRole(){
     if(!curUser || !curUser.uid || RT.local) return;
     RT.on('staffRoles/' + curUser.uid, v => {
-      if(!v || v.blocked === true || (curUser && curUser.owner && v.owner !== true)){ try{ RT.staffLogout && RT.staffLogout(); }catch(e){} sessionStorage.removeItem('posUser'); showToast('Erişiminiz kapatıldı.'); setTimeout(() => location.reload(), 800); }
+      if(!v || v.blocked === true || (curUser && curUser.owner && v.owner !== true)){ try{ RT.staffLogout && RT.staffLogout(); }catch(e){} try{ localStorage.removeItem('posKeep'); }catch(e){} sessionStorage.removeItem('posUser'); showToast('Erişiminiz kapatıldı.'); setTimeout(() => location.reload(), 800); }
       else if(curUser){ curUser.gorev = v.gorev; curUser.bolge = v.bolge || ''; }
     });
   }
@@ -5106,7 +5126,8 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
       if(!u.admin || u.owner){
         if(u.uid){
           if(RT.local || !RT.uid || RT.uid() !== u.uid){ sessionStorage.removeItem('posUser'); return; }
-          let r = null; try{ r = await RT.get('staffRoles/' + u.uid); }catch(e){}
+          let r = null, offline = false; try{ r = await RT.get('staffRoles/' + u.uid); }catch(e){ offline = true; }
+          if(offline && /SeyirGarson/.test(navigator.userAgent)) return;   // internet yoksa oturum silinmez, sonraki açılışta denenir
           if(!r || r.blocked === true){ sessionStorage.removeItem('posUser'); try{ RT.staffLogout && RT.staffLogout(); }catch(e){} return; }
           u.ad = r.ad; u.gorev = r.gorev; u.bolge = r.bolge || '';
           if(u.owner){ if(r.owner !== true){ sessionStorage.removeItem('posUser'); try{ RT.staffLogout && RT.staffLogout(); }catch(e){} return; } RT.setOwner && RT.setOwner(u.uid); }
@@ -8776,7 +8797,9 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     }, { passive: true });
     let on = false;
     setInterval(() => {
-      const now = !!(staffMode && curUser); if(now === on) return; on = now;
+      const now = !!(staffMode && curUser);
+      if(now){ try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} }   // uygulama kapanıp açılınca şifre sorulmaz; yalnızca Çıkış siler
+      if(now === on) return; on = now;
       try{ if(window.SeyirNative) window.SeyirNative.session(on); }catch(e){}
     }, 1000);
     setTimeout(() => { if(!staffMode && !document.documentElement.classList.contains('restoring')) $id('loginModal').classList.add('show'); }, 2500);
