@@ -74,9 +74,11 @@ public class MainActivity extends Activity {
     }
   }
 
-  // geri tusu uygulamayi kapatmasin, arka plana alsin
+  // geri hareketi once sayfanin icinde bir adim geri gider; gidecek yer yoksa arka plana alir
   @Override public void onBackPressed() {
-    if (web.canGoBack()) web.goBack(); else moveTaskToBack(true);
+    web.evaluateJavascript("!!(window.appBack && window.appBack())", handled -> {
+      if (!"true".equals(handled)) moveTaskToBack(true);
+    });
   }
 
   @Override protected void onDestroy() {

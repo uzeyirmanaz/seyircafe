@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261223-1">
+<meta name="build" content="20261223-2">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1911,6 +1911,30 @@ body.cv-lock{overflow:hidden}
 @media (max-width:1023px){ #customerView.cv.v-home .c-head{padding-top:calc(env(safe-area-inset-top) + 62px)} }
 @media (max-width:600px){ body.staff .topbar #topLogo, body.staff .topbar .title{display:none!important} }
 body.apk-app #btnTogglePayment, body.apk-app #paymentPanel, body.apk-app #mpPay{display:none!important}
+/* ===== Android uygulaması: sade üst çubuk, sağdan ayar paneli, masa dizilişi ===== */
+.apk-only{display:none}
+body.apk-app .um-item.apk-only{display:flex}
+body.apk-app.waiter-only .um-item[data-um="pages"], body.apk-app.kitchen-only .um-item[data-um="pages"]{display:none}
+body.apk-app .um-item[data-um="full"], body.apk-app .um-item[data-um="sound"]{display:none}
+body.apk-app .topbar #topLogo{display:flex!important;align-items:center;height:34px;margin:0}
+body.apk-app .topbar #topLogo svg{height:34px;width:auto;max-width:130px}
+body.apk-app .topbar .title, body.apk-app #btnMenu, body.apk-app #rtMode, body.apk-app #btnAsk, body.apk-app #btnLogout, body.apk-app .top-actions .eye-toggle, body.apk-app #screen-siparis-masa .sm-icons{display:none!important}
+body.apk-app .top-actions{top:13px!important;right:10px!important;gap:8px}
+body.apk-app .content{padding-top:8px!important}
+body.apk-app #userMenu{top:0;right:0;bottom:0;width:300px;max-width:86vw;border-radius:16px 0 0 16px;overflow-y:auto;transform:translateX(105%);padding:14px 10px}
+body.apk-app #userMenu.show{transform:none}
+body.apk-app #userMenu .um-item{min-height:50px;box-sizing:border-box}
+body.apk-app #userMenu .um-head{font-size:.95rem;font-weight:700;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.um-cols b{min-width:14px;text-align:center}
+.um-cols b.on{background:var(--red);border-color:var(--red);color:#fff}
+body.apk-app .um-fs b{padding:7px 10px}
+body.staff.apk-app .sm-pill-grid{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px;padding:8px}
+body.staff.apk-app .sm-pill{min-width:0;overflow:hidden;text-align:center;overflow-wrap:anywhere}
+body.staff.apk-app.cols-3 .sm-pill, body.staff.apk-app.cols-4 .sm-pill{height:108px;min-height:108px;padding:6px 4px;font-size:13px}
+body.staff.apk-app.cols-3 .sm-pill .amt, body.staff.apk-app.cols-4 .sm-pill .amt{font-size:12px;margin-top:4px}
+body.apk-app.cols-3 .sm-pill .mc-garson, body.apk-app.cols-4 .sm-pill .mc-garson{display:none}
+body.apk-app.cols-3 .sm-pill .mc-timer, body.apk-app.cols-4 .sm-pill .mc-timer{left:6px;bottom:4px;font-size:10px}
+body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
 </style>
 </head>
 <body data-theme="light">
@@ -1980,6 +2004,8 @@ body.apk-app #btnTogglePayment, body.apk-app #paymentPanel, body.apk-app #mpPay{
 
   <div id="userMenu" role="menu" aria-hidden="true">
     <div class="um-head" id="umWho"></div>
+    <div class="um-item apk-only" data-um="pages"><span class="um-ic">☰</span>Tüm sayfalar</div>
+    <div class="um-item apk-only" data-um="cols"><span class="um-ic">▦</span>Masa dizilişi<span class="um-fs um-cols"><b data-cols="1">1</b><b data-cols="2">2</b><b data-cols="3">3</b><b data-cols="4">4</b></span></div>
     <div class="um-item" data-um="ai"><span class="um-ic">✨</span>Yapay Zeka</div>
     <div class="um-item" data-um="night"><span class="um-ic">🌙</span>Gece Modu<span class="um-sw" id="umNight"></span></div>
     <div class="um-item" data-um="full"><span class="um-ic">⛶</span>Tam Ekran<span class="um-sw" id="umFull"></span></div>
@@ -6714,8 +6740,11 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     document.addEventListener('keydown', e => { if(e.key === 'Escape') open(false); });
     menu.addEventListener('click', e => {
       const fb = e.target.closest('[data-fs]'); if(fb){ try{ localStorage.setItem('posFs', String(Math.max(-2, Math.min(3, fsN() + (+fb.dataset.fs))))); }catch(_){} applyFs(); return; }
+      const cb = e.target.closest('[data-cols]'); if(cb){ appCols(+cb.dataset.cols); return; }
       const it = e.target.closest('[data-um]'); if(!it) return; const a = it.dataset.um;
-      if(a === 'ai'){ open(false); $id('btnAsk').click(); }
+      if(a === 'cols') return;
+      if(a === 'pages'){ e.stopPropagation(); open(false); $id('sidebar').classList.add('open'); }
+      else if(a === 'ai'){ open(false); $id('btnAsk').click(); }
       else if(a === 'night'){ $id('eyeToggle').click(); render(); }
       else if(a === 'full'){ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(_){} setTimeout(render, 300); }
       else if(a === 'refresh'){ open(false); $id('btnRefresh').click(); }
@@ -8695,9 +8724,56 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   const _ssv = saveState; saveState = function(){ const r = _ssv.apply(this, arguments); try{ stkPushPublic(); }catch(e){} return r; };
   setInterval(() => { try{ const sc = $id('screen-stok'), a = document.activeElement, sh = document.getElementById('skSheet'); if(sc && sc.offsetParent && stkMode !== 'adv' && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) && !(sh && sh.style.display === 'flex')) stkLiveRender(); }catch(e){} }, 5000);
 
+  function appCols(n){
+    n = Math.min(4, Math.max(1, n || 2));
+    try{ localStorage.setItem('posCols', String(n)); }catch(e){}
+    document.body.style.setProperty('--cols', n);
+    [1, 2, 3, 4].forEach(i => document.body.classList.toggle('cols-' + i, i === n));
+    document.querySelectorAll('#userMenu [data-cols]').forEach(b => b.classList.toggle('on', +b.dataset.cols === n));
+  }
+  function appShown(id){ const e = $id(id); return !!(e && e.getClientRects().length); }
+  // telefonun geri hareketi: açık olanı bir adım kapatır; yapacak bir şey yoksa false (uygulama arka plana geçer)
+  window.appBack = function(){
+    if(!staffMode) return false;
+    const um = $id('userMenu'); if(um.classList.contains('show')){ um.classList.remove('show'); return true; }
+    const modal = [...document.querySelectorAll('.modal-bg.show')].pop();
+    if(modal){ document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); modal.classList.remove('show'); return true; }
+    const sb = $id('sidebar'); if(sb.classList.contains('open')){ sb.classList.remove('open'); return true; }
+    if(appShown('ppClose')){ $id('ppClose').click(); return true; }
+    if(appShown('mpCartBack')){ $id('mpCartBack').click(); return true; }
+    if(appShown('mpClose')){ $id('mpClose').click(); return true; }
+    if(appShown('btnOrderBack')){ $id('btnOrderBack').click(); return true; }
+    const home = document.body.classList.contains('kitchen-only') ? 'mutfak' : 'siparis-masa';
+    const scr = $id('screen-' + home);
+    if(scr && !scr.classList.contains('show')){ const nav = document.querySelector('.nav-item[data-screen="' + home + '"]'); if(nav){ nav.click(); return true; } }
+    return false;
+  };
+
   // ---- Android uygulaması: doğrudan giriş ekranı, ödeme kapalı, giriş varken arka planda dinleme ----
   if(/SeyirGarson/.test(navigator.userAgent)){
     document.body.classList.add('apk-app');
+    let saved = 2; try{ saved = +localStorage.getItem('posCols') || 2; }catch(e){}
+    appCols(saved);
+    // kaydırma: ana masa ekranında bölge değiştirir, diğer yerlerde geri döner
+    let sx = 0, sy = 0, st = null;
+    document.addEventListener('touchstart', e => { st = e.touches.length === 1 ? e.target : null; if(st){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if(!st || !staffMode) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if(Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+      if(st.closest('input, textarea, select, .modal-bg')) return;
+      for(let el = st; el && el !== document.body; el = el.parentElement){ if(el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return; }
+      const um = $id('userMenu'), sb = $id('sidebar');
+      if(um.classList.contains('show')){ if(dx > 0) um.classList.remove('show'); return; }
+      if(sb.classList.contains('open')){ if(dx < 0) sb.classList.remove('open'); return; }
+      const sm = $id('screen-siparis-masa');
+      if(sm.classList.contains('show') && !appShown('menuPicker') && $id('smBolgelerView').style.display !== 'none'){
+        const ok = regions.map((r, i) => i).filter(i => regionAllowed(regions[i])), at = ok.indexOf(smActiveRegion), next = ok[at + (dx < 0 ? 1 : -1)];
+        if(next !== undefined){ smActiveRegion = next; renderSmRegionTabs(); renderSmTableGrid(); }
+        return;
+      }
+      if(dx > 0) window.appBack();
+    }, { passive: true });
     let on = false;
     setInterval(() => {
       const now = !!(staffMode && curUser); if(now === on) return; on = now;
@@ -8768,7 +8844,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     const sub = document.getElementById('sbSub');
     if(sub){ let nm = ''; try{ nm = (settings && settings.restName) || (APP_CONFIG.brand && APP_CONFIG.brand.name) || ''; }catch(e){} if(sub.dataset.n !== nm){ sub.dataset.n = nm; sub.innerHTML = '<span></span><small>v1.0</small>'; sub.firstChild.textContent = nm; } }
     setIcon($('#btnMenu'), 'menu'); setIcon($('#btnRefresh'), 'refresh');
-    setIcon($('#btnCO'), 'notifications'); setIcon($('#btnKitchen'), 'restaurant'); setIcon($('#btnUserMenu'), 'more_vert');
+    setIcon($('#btnCO'), 'notifications'); setIcon($('#btnKitchen'), 'restaurant'); setIcon($('#btnUserMenu'), /SeyirGarson/.test(navigator.userAgent) ? 'settings' : 'more_vert');
     document.querySelectorAll('.screen[id^="screen-"]').forEach(s => { const pi = s.querySelector('.panel-head .pi, .settings-head .icn'); const n = NAV[s.id.slice(7)]; if(pi && n && !pi.dataset.t){ pi.innerHTML = mi(n); pi.dataset.t = '1'; } });
     document.querySelectorAll('#screen-home .stat-card .swatch').forEach((s, i) => { if(!s.dataset.t){ s.innerHTML = mi(SW[i] || 'insights'); s.dataset.t = '1'; } });
     try{ homeClosed(); }catch(e){}
