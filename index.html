@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261222-2">
+<meta name="build" content="20261223-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1905,6 +1905,12 @@ body.cv-lock{overflow:hidden}
   #customerView.cv.v-cat .c-head{position:sticky}
   #customerView.cv.v-cat .cv-dock{background:linear-gradient(180deg,rgba(53,96,79,.96),#4e7f70)}
 }
+/* logo / yazı çakışmaları */
+#customerView.cv #cAiBtn{display:none!important}
+.dbc-logo, .cg-logo{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+@media (max-width:1023px){ #customerView.cv.v-home .c-head{padding-top:calc(env(safe-area-inset-top) + 62px)} }
+@media (max-width:600px){ body.staff .topbar #topLogo, body.staff .topbar .title{display:none!important} }
+body.apk-app #btnTogglePayment, body.apk-app #paymentPanel, body.apk-app #mpPay{display:none!important}
 </style>
 </head>
 <body data-theme="light">
@@ -4661,7 +4667,7 @@ body.cv-lock{overflow:hidden}
 
   // ---------------- GARSON: gelen müşteri siparişleri ----------------
   let coData = {}, coSeen = new Set(), coFirst = true, kitchenData = {}, kSeen = new Set(), kFirst = true, lastPub = '';
-  function beep(){ try{ if(localStorage.getItem('posMute') === '1') return;  const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); setTimeout(() => { o.stop(); a.close(); }, 350); }catch(e){} }
+  function beep(){ try{ if(window.SeyirNative || localStorage.getItem('posMute') === '1') return;  const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); setTimeout(() => { o.stop(); a.close(); }, 350); }catch(e){} }
   const pendingCO = () => Object.entries(coData || {}).filter(([, o]) => o && o.status === 'bekliyor').sort((a, b) => a[1].ts - b[1].ts);
   const hhmm = ts => new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   const byNames = cart => [...new Set((cart || []).map(i => i.by).filter(Boolean))];   // adisyona ürün giren kişiler
@@ -4705,7 +4711,7 @@ body.cv-lock{overflow:hidden}
       coData = v || {};
       const pend = pendingCO(); let fresh = 0;
       pend.forEach(([id]) => { if(!coSeen.has(id)){ coSeen.add(id); fresh++; } });
-      if(fresh && !coFirst){ beep(); showToast('🔔 Yeni müşteri siparişi: ' + pend[pend.length - 1][1].label); }
+      if(fresh && !coFirst){ appNotify('🔔 Yeni müşteri siparişi', pend[pend.length - 1][1].label); beep(); showToast('🔔 Yeni müşteri siparişi: ' + pend[pend.length - 1][1].label); }
       if(coFirst && pend.length) showToast('🔔 ' + pend.length + ' bekleyen müşteri siparişi var.');
       coFirst = false; renderCO(); try{ renderSmKanban(); renderSmTableGrid(); renderTableGrid(); }catch(e){}
     });
@@ -4713,7 +4719,7 @@ body.cv-lock{overflow:hidden}
     RT.on('kitchen', v => {
       kitchenData = v || {};
       Object.keys(kitchenData).forEach(id => kSeen.add(id));
-      kFirst = false; markSync(); renderKitchen(); try{ renderSmTableGrid(); renderTableGrid(); }catch(e){}
+      kFirst = false; markSync(); appReady(); renderKitchen(); try{ renderSmTableGrid(); renderTableGrid(); }catch(e){}
     });
     startStateSync(); publishPublic(); setInterval(publishPublic, 3000);
     applyPerms(); goLastScreen();
@@ -5100,7 +5106,7 @@ body.cv-lock{overflow:hidden}
     logoTaps++; clearTimeout(logoTimer); logoTimer = setTimeout(() => { logoTaps = 0; }, 2500);
     if(logoTaps >= 4){ logoTaps = 0; $id('loginErr').textContent = ''; $id('loginPass').value = ''; $id('loginName').value = ''; $id('loginModal').classList.add('show'); setTimeout(() => $id('loginName').focus(), 50); }
   }
-  $id('cLogo').addEventListener('click', onLogoTap);
+  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#cLogo, .dbc-logo, #cgLogo')) onLogoTap(); });
   function renderMenuOnlyBtn(){ const b = $id('btnMenuOnly'); if(!b) return; const on = !!settings.menuOnly; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); const st = $id('moState'); if(st) st.textContent = on ? 'AKTİF — QR menü yalnızca görüntüleme: sepet, sipariş ve masa seçimi yok.' : 'Kapalı — müşteriler QR menüden sipariş verebilir.'; }
   $id('btnMenuOnly').addEventListener('click', () => {
     if(!can('menu') && !can('settings')){ showToast('Yetkiniz yok.'); return; }
@@ -5502,6 +5508,17 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     showToast('Yeni ürünler mutfağa iletildi' + (gs.length > 1 ? ' (' + gs.length + ' gruba ayrıldı).' : '.'));
   }
   const isUnread = k => !!k && k.status === 'hazirlaniyor' && !k.ack;
+  const kitchenOf = key => Object.entries(kitchenData || {}).filter(([, k]) => k && k.table === key);
+  function dropKitchen(key){ kitchenOf(key).forEach(([id]) => { delete kitchenData[id]; Promise.resolve(RT.remove('kitchen/' + id)).catch(() => {}); }); renderKitchen(); }
+  function moveKitchen(from, to){ const label = orderLabel(to); kitchenOf(from).forEach(([id, k]) => { k.table = to; k.label = label; Promise.resolve(RT.set('kitchen/' + id + '/table', to)).catch(() => {}); Promise.resolve(RT.set('kitchen/' + id + '/label', label)).catch(() => {}); }); }
+  // ---- Android uygulaması köprüsü (tarayıcıda hiçbir şey yapmaz) ----
+  function appNotify(title, text){ try{ if(window.SeyirNative) window.SeyirNative.notify(String(title), String(text)); }catch(e){} }
+  let readySeen = null;
+  function appReady(){
+    const list = Object.entries(kitchenData || {}).filter(([, k]) => k && k.status === 'hazir');
+    if(readySeen && !document.body.classList.contains('kitchen-only')) list.filter(([id]) => !readySeen.has(id)).forEach(([, k]) => appNotify('✔ Sipariş hazır', k.label + (k.grp ? ' · ' + k.grp : '')));
+    readySeen = new Set(list.map(([id]) => id));
+  }
   function renderKitchen(){
     const list = Object.entries(kitchenData || {}).filter(([, k]) => k).sort((a, b) => a[1].ts - b[1].ts);
     const open = list.filter(([, k]) => k.status === 'hazirlaniyor').length;
@@ -5704,7 +5721,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       items: carts[key].map(i => ({ name: i.name, qty: i.qty, unit: i.unit, by: i.by || '', kdv: kdvRateOf(i.name) })),
       key, lines: JSON.parse(JSON.stringify(carts[key])), pays: JSON.parse(JSON.stringify(hist)), disc: discountByKey[key] ? JSON.parse(JSON.stringify(discountByKey[key])) : null, adNo: adisyonNoByKey[key] || 0 });
     carts[key] = [];
-    if(key.startsWith('table_')) delete tableGuest[+key.slice(6)];
+    if(key.startsWith('table_')){ delete tableGuest[+key.slice(6)]; dropKitchen(key); }   // ön ödemeli paket / gel-al siparişi mutfakta kalır
     [orderOpenedAt, adisyonNoByKey, paidByKey, paymentHistoryByKey, discountByKey, guestsByKey, splitByKey].forEach(o => delete o[key]);
     closeMenuPicker(); mpDraft = [];
     const back = currentBackScreen;
@@ -6120,6 +6137,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       paymentHistoryByKey[tk] = (paymentHistoryByKey[tk] || []).concat(paymentHistoryByKey[k] || []);
       [paidByKey, paymentHistoryByKey, discountByKey, orderOpenedAt, adisyonNoByKey, guestsByKey].forEach(o => delete o[k]);
       delete tableGuest[srcN]; // eski masa kendi adına döner
+      moveKitchen(k, tk);
     }
     mvSel.clear();
     const moved = picks.reduce((s, p) => s + Math.min(p.qty, 1e9), 0);
@@ -6506,7 +6524,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     logPriv('cancelLog', { ts: Date.now(), key: k, label: orderLabel(k), reason: CANCEL_REASONS[n - 1], total: grossTotal(k), by: uname(), items: carts[k].map(i => i.qty + '× ' + i.name),
       lines: JSON.parse(JSON.stringify(carts[k])), guests: guestsByKey[k] || 0, disc: discountByKey[k] ? JSON.parse(JSON.stringify(discountByKey[k])) : null, adNo: adisyonNoByKey[k] || 0 });
     if(adminDev()) try{ localStorage.setItem('posCancelLog', JSON.stringify(cancelLog)); }catch(_){}
-    carts[k] = []; delete discountByKey[k]; delete guestsByKey[k]; delete splitByKey[k];
+    carts[k] = []; delete discountByKey[k]; delete guestsByKey[k]; delete splitByKey[k]; dropKitchen(k);
     afterOrderChange(); if(extOrders[k]) dropExt(k); showScreen(currentBackScreen); renderSiparisMasa();
     showToast('Adisyon iptal edildi: ' + CANCEL_REASONS[n - 1]);
   }, true);
@@ -6713,6 +6731,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   window.addEventListener('online', netUpdate); window.addEventListener('offline', netUpdate); setInterval(netUpdate, 2000);
   // ---- mutfak aşaması (salt okunur) ----
   function kStage(n){
+    if(!(carts['table_' + n] || []).length) return '';   // kapalı masada mutfak uyarısı gösterilmez
     let ks = []; try{ ks = Object.values(kitchenData || {}).filter(k => k && k.table === 'table_' + n); }catch(e){}
     if(ks.some(k => k.status === 'hazir')) return '✔ Hazır · teslim bekliyor';
     if(ks.some(k => k.status === 'hazirlaniyor' && !k.ack)) return '⏳ Mutfak görmedi';
@@ -7220,7 +7239,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(!staffMode) return; clearInterval(callTimer);
     RT.on('calls', v => Object.entries(v || {}).forEach(([id, c]) => {
       if(!c || seenCalls[id] || Date.now() - c.ts > 120000) return; seenCalls[id] = 1;
-      beep(); showToast((c.type === 'hesap' ? '🧾 Hesap isteniyor: ' : '🙋 Garson çağrıldı: ') + c.label);
+      appNotify(c.type === 'hesap' ? '🧾 Hesap isteniyor' : '🙋 Garson çağrıldı', c.label); beep(); showToast((c.type === 'hesap' ? '🧾 Hesap isteniyor: ' : '🙋 Garson çağrıldı: ') + c.label);
       setTimeout(() => RT.remove('calls/' + id), 60000);
     }));
   }, 1000);
@@ -7390,7 +7409,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     let pend = false; try{ pend = pendingCO().some(([, o]) => String(o.table) === String(n)); }catch(e){}
     if(pend) return 'blink';   // müşteriden geldi, onay bekliyor: kırmızı yanıp söner
     let rdy = false; try{ rdy = Object.values(kitchenData || {}).some(k => k && k.table === 'table_' + n && k.status === 'hazir'); }catch(e){}
-    if(rdy) return 'ready';   // mutfak hazırladı: "Teslim Edildi" denene kadar yanıp söner
+    if(rdy && cart.length) return 'ready';   // mutfak hazırladı: "Teslim Edildi" denene kadar yanıp söner
     if(!cart.length) return 'free';
     if(cart.some(i => (i.qty || 0) > (i.sent || 0))) return 'wait';
     const kOpen = Object.values(kitchenData || {}).some(k => k && k.table === 'table_' + n && (k.status === 'hazirlaniyor' || k.status === 'hazir'));
@@ -7530,9 +7549,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   document.addEventListener('pointerdown', () => KAlarm.unlock(), true);
   function kAlarmSync(){
     try{
-      const scr = $id('screen-mutfak'), on = staffMode && can('kitchen') && scr && scr.classList.contains('show');
+      const scr = $id('screen-mutfak'), on = staffMode && can('kitchen') && ((scr && scr.classList.contains('show')) || (!!window.SeyirNative && document.body.classList.contains('kitchen-only')));
       const n = on ? Object.values(kitchenData || {}).filter(k => isUnread(k) && (!kGrp || (k.grp || defGroup()) === kGrp)).length : 0;
-      KAlarm.set(n);
+      if(window.SeyirNative){ window.SeyirNative.alarm(n > 0); } else KAlarm.set(n);
     }catch(e){ /* sayfa yüklenirken alarm henüz hazır değil */ }
   }
   let wakeLock = null;
@@ -8058,7 +8077,6 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     g.innerHTML = '<div class="cg-box"><div class="cg-logo" id="cgLogo"></div><h2>' + esc(settings.restName || 'Menü') + '</h2><p>Menüyü görmek için masanızdaki şifreyi girin.</p><input id="cgPw" type="password" inputmode="text" autocomplete="off" placeholder="Şifre"><div class="cg-err" id="cgErr"></div><button class="go" id="cgGo" type="button">Menüyü Aç</button></div>';
     document.body.appendChild(g);
     try{ $id('cgLogo').innerHTML = $id('cLogo').innerHTML; }catch(e){}
-    $id('cgLogo').addEventListener('click', () => onLogoTap());   // personel girişi: logoya 4 dokunuş
     const go = () => {
       const err = $id('cgErr'), now = Date.now();
       if(now < custLockUntil){ err.textContent = Math.ceil((custLockUntil - now) / 1000) + ' sn bekleyin.'; return; }
@@ -8676,6 +8694,17 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   }
   const _ssv = saveState; saveState = function(){ const r = _ssv.apply(this, arguments); try{ stkPushPublic(); }catch(e){} return r; };
   setInterval(() => { try{ const sc = $id('screen-stok'), a = document.activeElement, sh = document.getElementById('skSheet'); if(sc && sc.offsetParent && stkMode !== 'adv' && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) && !(sh && sh.style.display === 'flex')) stkLiveRender(); }catch(e){} }, 5000);
+
+  // ---- Android uygulaması: doğrudan giriş ekranı, ödeme kapalı, giriş varken arka planda dinleme ----
+  if(/SeyirGarson/.test(navigator.userAgent)){
+    document.body.classList.add('apk-app');
+    let on = false;
+    setInterval(() => {
+      const now = !!(staffMode && curUser); if(now === on) return; on = now;
+      try{ if(window.SeyirNative) window.SeyirNative.session(on); }catch(e){}
+    }, 1000);
+    setTimeout(() => { if(!staffMode && !document.documentElement.classList.contains('restoring')) $id('loginModal').classList.add('show'); }, 2500);
+  }
 
   // ---- kayıtlı veriyi yükle ----
   try{
