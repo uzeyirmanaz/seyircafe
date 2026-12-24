@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261231-1">
+<meta name="build" content="20261231-2">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -7170,7 +7170,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const t0 = kpDayStart(), a = [];
     saleLog.forEach(e => { if(e) a.push({ t: 'sale', e }); });
     cancelLog.forEach(e => { if(e) a.push({ t: 'cancel', e }); });
-    return a.filter(x => (kpF.type === 'all' || kpF.type === x.t) && (x.e.ts || 0) >= t0).sort((p, r) => (r.e.ts || 0) - (p.e.ts || 0));
+    return a.filter(x => (kpF.type === 'all' || kpF.type === x.t) && (x.e.ts || 0) >= t0 && !(x.t === 'sale' ? x.e.reopened : x.e.reactivated))   // geri açılan fiş zaten masalarda.sort((p, r) => (r.e.ts || 0) - (p.e.ts || 0));
   }
   function kpPayText(x){
     if(x.t === 'cancel') return 'İptal' + (x.e.reason ? ' · ' + x.e.reason : '');
@@ -7199,11 +7199,11 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const box = $id('kpList'); if(!box) return;
     if(!kpIsAdmin()){ box.innerHTML = '<p style="color:var(--ink-faint);padding:12px">Satış ve iptal kayıtları yalnızca yönetici hesabında tutulur; bu bölüm yönetici cihazında görünür.</p>'; return; }
     const html = kpList().map(x => {
-      const e = x.e, isS = x.t === 'sale', done = isS ? e.reopened : e.reactivated, ts = e.ts || 0;
-      return '<div class="kp-row ' + x.t + (done ? ' done' : '') + '"><div class="kp-top"><b>' + esc((e.adNo ? '#' + e.adNo + ' · ' : '') + kpLabel(x)) + '</b><b>' + money(kpAmount(x)) + '</b></div>' +
-        '<div class="kp-sub">' + new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(kpPayText(x)) + (done ? ' · yeniden açıldı' : '') + '</div>' +
+      const e = x.e, ts = e.ts || 0;
+      return '<div class="kp-row ' + x.t + '"><div class="kp-top"><b>' + esc((e.adNo ? '#' + e.adNo + ' · ' : '') + kpLabel(x)) + '</b><b>' + money(kpAmount(x)) + '</b></div>' +
+        '<div class="kp-sub">' + new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(kpPayText(x)) + '</div>' +
         '<div class="kp-act"><button type="button" class="btn-mini" style="background:var(--ink-faint)" data-kp="view" data-t="' + x.t + '" data-ts="' + ts + '">👁 Fişi gör</button>' +
-        (done ? '' : '<button type="button" class="btn-mini" data-kp="re" data-t="' + x.t + '" data-ts="' + ts + '">↩ Yeniden aç</button>') + '</div></div>';
+        '<button type="button" class="btn-mini" data-kp="re" data-t="' + x.t + '" data-ts="' + ts + '">↩ Yeniden aç</button></div></div>';
     }).join('');
     box.innerHTML = html || '<p style="color:var(--ink-faint);padding:12px">Bugün kayıt yok.</p>';
   }
