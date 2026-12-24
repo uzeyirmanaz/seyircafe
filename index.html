@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>try{if(/SeyirGarson/.test(navigator.userAgent)&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261225-1">
+<meta name="build" content="20261226-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1910,7 +1910,7 @@ body.cv-lock{overflow:hidden}
 .dbc-logo, .cg-logo{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 @media (max-width:1023px){ #customerView.cv.v-home .c-head{padding-top:calc(env(safe-area-inset-top) + 62px)} }
 @media (max-width:600px){ body.staff .topbar #topLogo, body.staff .topbar .title{display:none!important} }
-body.apk-app #btnTogglePayment, body.apk-app #paymentPanel, body.apk-app #mpPay{display:none!important}
+body.apk-app.no-pay #btnTogglePayment, body.apk-app.no-pay #paymentPanel, body.apk-app.no-pay #mpPay{display:none!important}
 #ptr{position:fixed;left:50%;top:-44px;width:40px;height:40px;border-radius:50%;background:#fff;color:#0F1A2C;box-shadow:0 3px 12px rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;font-size:24px;font-weight:700;z-index:3000;pointer-events:none;transform:translateX(-50%)}
 #ptr.show{display:flex}
 #ptr.ready,#ptr.busy{background:#0F1A2C;color:#fff}
@@ -1922,6 +1922,7 @@ body.apk-app{overscroll-behavior-y:contain}
 #smRegionTabs{overflow-x:auto;max-width:100%;scrollbar-width:none}
 #smRegionTabs .region-tab{flex:0 0 auto;white-space:nowrap}
 body.apk-app .main{overflow-x:clip}
+body.apk-app .kp-chips{flex-wrap:wrap;max-width:100%}
 body.staff.apk-app #btnRefresh{display:none!important}
 body.staff.apk-app #smRegionTabs{gap:0}
 body.staff.apk-app #smRegionTabs .region-tab{flex:1 0 auto;justify-content:center;text-align:center;padding-left:6px;padding-right:6px;margin:0}
@@ -1933,7 +1934,8 @@ body.apk-app.waiter-only .um-item[data-um="pages"], body.apk-app.kitchen-only .u
 body.apk-app .um-item[data-um="full"], body.apk-app .um-item[data-um="sound"]{display:none}
 body.apk-app .topbar #topLogo{display:flex!important;align-items:center;height:34px;margin:0}
 body.apk-app .topbar #topLogo svg{height:34px;width:auto;max-width:130px}
-body.apk-app .topbar .title, body.apk-app #btnMenu, body.apk-app #rtMode, body.apk-app #btnAsk, body.apk-app #btnLogout, body.apk-app .top-actions .eye-toggle, body.apk-app #screen-siparis-masa .sm-icons{display:none!important}
+body.apk-app .topbar .title, body.apk-app.waiter-only #btnMenu, body.apk-app.kitchen-only #btnMenu, body.apk-app #rtMode, body.apk-app #btnAsk, body.apk-app #btnLogout, body.apk-app .top-actions .eye-toggle, body.apk-app #screen-siparis-masa .sm-icons{display:none!important}
+body.apk-app:not(.waiter-only):not(.kitchen-only) #btnMenu{display:flex!important;flex:0 0 auto}
 body.apk-app .top-actions{top:13px!important;right:10px!important;gap:8px}
 body.apk-app .content{padding-top:8px!important}
 body.apk-app #userMenu{top:0;right:0;bottom:0;width:300px;max-width:86vw;border-radius:16px 0 0 16px;overflow-y:auto;transform:translateX(105%);padding:14px 10px}
@@ -2667,16 +2669,14 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
               .kp-ic{font-size:1.2rem;line-height:1.3}.kp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
               .kp-main span{font-size:.8rem;color:var(--ink-faint)}.kp-main .kp-it{color:var(--ink-dim)}.kp-main .kp-b{color:#c07a00;font-weight:600}
               .kp-act{white-space:nowrap}
+              #kpList .kp-row{display:block;padding:10px 12px;max-width:640px}#kpList .kp-row.done{opacity:.6}
+              .kp-top{display:flex;justify-content:space-between;gap:10px;font-weight:800}.kp-top b:last-child{white-space:nowrap}
+              .kp-sub{font-size:.82rem;color:var(--ink-faint);margin:2px 0 8px}
+              #kpList .kp-act{display:flex;gap:8px}#kpList .kp-act button{flex:1;margin:0;padding:9px 6px}
             </style>
             <div class="kp-bar">
               <div class="kp-chips"><button type="button" data-kt="all" class="on">Hepsi</button><button type="button" data-kt="sale">✅ Kapanan</button><button type="button" data-kt="cancel">❌ İptal</button></div>
-              <label>Başlangıç<input type="datetime-local" id="kpFrom"></label>
-              <label>Bitiş<input type="datetime-local" id="kpTo"></label>
-              <select id="kpWho"><option value="">Tüm personel</option></select>
-              <span class="link-btn" id="kpToday">Bugün</span><span class="link-btn" id="kpAll">Tümü</span>
-              <input id="kpQ" placeholder="🔍 Masa, ürün, neden, personel…">
             </div>
-            <div class="kp-sum" id="kpSum"></div>
             <div id="kpList"></div>
           </div>
         </div>
@@ -4862,6 +4862,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     const kOnly = !!curUser && !curUser.admin && screenAllowed('mutfak') && !Object.keys(SCR_PERM).filter(k => k !== 'mutfak').some(screenAllowed);
     document.body.classList.toggle('kitchen-only', kOnly);
     const wOnly = !!curUser && !curUser.admin && !kOnly && screenAllowed('siparis-masa') && !Object.keys(SCR_PERM).filter(k => ['siparis-masa', 'order', 'mutfak'].indexOf(k) < 0).some(screenAllowed);
+    document.body.classList.toggle('no-pay', wOnly || kOnly || (!!curUser && !curUser.admin && curUser.gorev === 'Garson'));
     document.body.classList.toggle('waiter-only', wOnly); if(wOnly){ try{ smShowTab('b'); }catch(e){} }
     { const ni = document.querySelector('.sidebar .nav-item[data-screen="istekler"]'); if(ni) ni.style.display = kpIsRoot() ? '' : 'none'; try{ reqListen(); reqRender(); }catch(e){} }
     if(kOnly) keepAwake();
@@ -6467,6 +6468,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     try{ renderPaketler(); renderMutfakRows(); renderKitchen(); fillBolge(); renderPerms(); if(staffMode) applyPerms(); }catch(e){ console.error(e); }
     updateSysStatus(); try{ renderMenuOnlyBtn(); }catch(e){}
   }
+  function kpRefresh(){ const v = $id('smKapananView'); if(v && v.style.display !== 'none' && typeof renderSmKapanan === 'function') renderSmKapanan(); }
   function startStateSync(){
     if(RT.local) return;
     try{ qrListen(); }catch(e){ console.error(e); }
@@ -6485,7 +6487,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         if(v && v.dev !== DEV && (v.savedAt || 0) > lastPrivAt){
           PRIV_KEYS.forEach(k => privSet(k, k === 'closedAt' ? (+v[k] || 0) : (Array.isArray(v[k]) ? v[k] : [])));
           lastPrivAt = v.savedAt || 0; lastPriv = JSON.stringify(privObj()); apply = true;
-          try{ updateHomeStats(); renderGunSonu(); renderGiderler(); }catch(e){}
+          try{ updateHomeStats(); renderGunSonu(); renderGiderler(); kpRefresh(); }catch(e){}
         }
         const first = !adminReady; if(first){ adminReady = true; if(!v) lastPriv = ''; }
         if(first || apply){ lastSaved = ''; saveState(); }
@@ -7117,41 +7119,53 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
 
   // ---- Kapananlar / İptaller: tarih-saat filtreli geçmiş + yanlış kapanan / iptal edilen fişi geri açma ----
   // İptal kayıtları SİLİNEMEZ: silme düğmesi yok; geri açılan kayıt silinmez, "geri açıldı" işaretiyle kalır.
-  const kpF = { type: 'all', from: '', to: '', q: '', who: '', max: 100 };
-  const kpWhen = x => new Date(x).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const kpDT = s => { const v = s ? new Date(s).getTime() : NaN; return isFinite(v) ? v : null; };
-  const kpIso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const kpF = { type: 'all' };
+  // bugünün başlangıcı (gün sonu alınsa da o günün fişleri listede kalır)
+  function kpDayStart(){ const [h, m] = (settings.dayStart || '05:00').split(':').map(Number); const d = new Date(); d.setHours(h || 0, m || 0, 0, 0); if(d > new Date()) d.setDate(d.getDate() - 1); return d.getTime(); }
   function kpIsAdmin(){ try{ return !!adminDev(); }catch(e){ return false; } }
   function kpItems(x){ if(x.t === 'cancel') return arr(x.e.items).map(String); const s = x.e.reopened && x.e.orig ? x.e.orig : x.e; return arr(s.items).map(i => i.qty + '× ' + i.name); }
   function kpLabel(x){ try{ return x.e.label || (x.e.key ? orderLabel(x.e.key) : ''); }catch(e){ return x.e.label || ''; } }
   function kpAmount(x){ return x.t === 'sale' && x.e.reopened && x.e.orig ? (+x.e.orig.total || 0) : (+x.e.total || 0); }
   function kpList(){
-    const t0 = kpDT(kpF.from), t1 = kpDT(kpF.to), q = kpF.q.trim().toLocaleLowerCase('tr-TR'), a = [];
+    const t0 = kpDayStart(), a = [];
     saleLog.forEach(e => { if(e) a.push({ t: 'sale', e }); });
     cancelLog.forEach(e => { if(e) a.push({ t: 'cancel', e }); });
-    return a.filter(x => (kpF.type === 'all' || kpF.type === x.t) && (t0 == null || (x.e.ts || 0) >= t0) && (t1 == null || (x.e.ts || 0) <= t1)
-      && (!kpF.who || (x.t === 'sale' ? x.e.user : x.e.by) === kpF.who)
-      && (!q || (kpLabel(x) + ' ' + kpItems(x).join(' ') + ' ' + (x.e.reason || '') + ' ' + (x.e.user || x.e.by || '')).toLocaleLowerCase('tr-TR').indexOf(q) >= 0))
-      .sort((p, r) => (r.e.ts || 0) - (p.e.ts || 0));
+    return a.filter(x => (kpF.type === 'all' || kpF.type === x.t) && (x.e.ts || 0) >= t0).sort((p, r) => (r.e.ts || 0) - (p.e.ts || 0));
+  }
+  function kpPayText(x){
+    if(x.t === 'cancel') return 'İptal' + (x.e.reason ? ' · ' + x.e.reason : '');
+    const m = [...new Set(arr(x.e.pays).filter(p => p && +p.amount > 0 && !p.refund).map(p => String(p.method)))];
+    return m.join(' + ') || '—';
+  }
+  function kpReceipt(x){
+    const e = x.e, o = e.reopened && e.orig ? e.orig : e;
+    let items = arr(e.lines).length && !e.reopened ? e.lines : arr(o.items);
+    if(x.t === 'cancel' && !arr(e.lines).length) items = arr(e.items).map(s => { const m = /^(\d+(?:[.,]\d+)?)× (.+)$/.exec(String(s)); return { qty: m ? m[1] : 1, name: m ? m[2] : String(s), unit: 0 }; });
+    return { biz: bizName(), date: new Date(e.ts).toLocaleString('tr-TR'), title: kpLabel(x), no: e.adNo || '', user: (x.t === 'sale' ? e.user : e.by) || '', items, gross: o.gross != null ? o.gross : o.total, total: o.total,
+      pays: arr(e.pays).filter(p => p.amount > 0 || p.refund), note: x.t === 'cancel' ? 'İPTAL EDİLDİ' + (e.reason ? ' · ' + e.reason : '') : e.reopened ? 'Bu fiş sonradan yeniden açıldı' : '' };
+  }
+  function kpView(x){
+    const r = kpReceipt(x), inApp = /SeyirGarson/.test(navigator.userAgent);   // uygulamada yazdırma desteklenmez
+    const bg = document.createElement('div'); bg.className = 'modal-bg show'; bg.style.zIndex = 1200;
+    bg.innerHTML = '<div class="modal-box" style="max-width:380px;width:94%"><iframe title="Fiş" style="width:100%;height:60vh;border:0;background:#fff;border-radius:8px"></iframe><div style="display:flex;gap:8px;margin-top:10px">' +
+      (inApp ? '' : '<button class="btn-save" data-a="pr" style="margin:0;flex:1">🖨 Yazdır</button>') + '<button class="btn-save" data-a="x" style="margin:0;flex:1;background:var(--ink-faint)">Kapat</button></div></div>';
+    bg.querySelector('iframe').srcdoc = receiptHtml(r);
+    document.body.appendChild(bg);
+    const close = () => { bg.remove(); document.removeEventListener('keydown', esck); }, esck = ev => { if(ev.key === 'Escape') close(); };
+    document.addEventListener('keydown', esck);
+    bg.addEventListener('click', ev => { const btn = ev.target.closest('button[data-a]'); if(btn && btn.dataset.a === 'pr') printReceipt(r); else if(btn || ev.target === bg) close(); });
   }
   function renderSmKapanan(){
-    const box = $id('kpList'), sum = $id('kpSum'); if(!box) return;
-    if(!kpIsAdmin()){ sum.textContent = ''; box.innerHTML = '<p style="color:var(--ink-faint);padding:12px">Satış ve iptal kayıtları yalnızca yönetici hesabında tutulur; bu bölüm yönetici cihazında görünür.</p>'; return; }
-    const who = new Set(); saleLog.forEach(s => s && s.user && who.add(s.user)); cancelLog.forEach(c => c && c.by && who.add(c.by));
-    const sel = $id('kpWho'), opts = '<option value="">Tüm personel</option>' + [...who].sort().map(w => '<option value="' + esc(w) + '"' + (w === kpF.who ? ' selected' : '') + '>' + esc(w) + '</option>').join('');
-    if(sel.dataset.o !== opts){ sel.dataset.o = opts; sel.innerHTML = opts; }
-    const all = kpList(), rows = all.slice(0, kpF.max); let sn = 0, st = 0, cn = 0, ct = 0; const by = {};
-    all.forEach(x => { const v = kpAmount(x); if(x.t === 'cancel'){ cn++; ct += v; } else if(!x.e.reopened){ sn++; st += v; const u = x.e.user || '—'; by[u] = (by[u] || 0) + v; } });
-    sum.innerHTML = '✅ <b>' + sn + '</b> kapanan fiş · <b>' + money(st) + '</b> &nbsp;|&nbsp; ❌ <b>' + cn + '</b> iptal · <b>' + money(ct) + '</b>' + (Object.keys(by).length ? '<div class="kp-by">' + Object.keys(by).sort((a, b) => by[b] - by[a]).slice(0, 8).map(u => '👤 ' + esc(u) + ' ' + money(by[u])).join(' · ') + '</div>' : '');
-    const html = rows.map(x => {
-      const e = x.e, isS = x.t === 'sale', done = isS ? e.reopened : e.reactivated, it = kpItems(x);
-      return '<div class="kp-row ' + x.t + (done ? ' done' : '') + '"><div class="kp-ic">' + (isS ? '✅' : '❌') + '</div><div class="kp-main"><b>' + esc(kpLabel(x)) + ' · ' + money(kpAmount(x)) + '</b>' +
-        '<span>' + kpWhen(e.ts) + ' · ' + esc((isS ? e.user : e.by) || '—') + (isS ? '' : ' · ' + esc(e.reason || '')) + '</span>' +
-        '<span class="kp-it">' + esc(it.slice(0, 6).join(', ') + (it.length > 6 ? ' +' + (it.length - 6) : '')) + '</span>' +
-        (done ? '<span class="kp-b">' + (isS ? '↩ Yeniden açıldı' : '♻ Yeniden aktifleştirildi') + ' · ' + esc(done.by || '') + ' · ' + kpWhen(done.ts) + '</span>' : '') + '</div>' +
-        '<div style="display:flex;flex-direction:column;gap:6px">' + (isS ? '<button type="button" class="btn-mini kp-act" style="background:var(--ink-faint)" data-kp="pr" data-ts="' + (e.ts || 0) + '">🖨 Fiş</button>' : '') + (isS && !done ? '<button type="button" class="btn-mini kp-act" style="background:var(--ink-faint)" data-kp="pay" data-ts="' + (e.ts || 0) + '">✏ Ödeme</button>' : '') + (done ? '' : '<button type="button" class="btn-mini kp-act" data-kp="re" data-t="' + x.t + '" data-ts="' + (e.ts || 0) + '">' + (isS ? '↩ Yeniden aç' : '♻ Yeniden aktif et') + '</button>') + '</div></div>';
+    const box = $id('kpList'); if(!box) return;
+    if(!kpIsAdmin()){ box.innerHTML = '<p style="color:var(--ink-faint);padding:12px">Satış ve iptal kayıtları yalnızca yönetici hesabında tutulur; bu bölüm yönetici cihazında görünür.</p>'; return; }
+    const html = kpList().map(x => {
+      const e = x.e, isS = x.t === 'sale', done = isS ? e.reopened : e.reactivated, ts = e.ts || 0;
+      return '<div class="kp-row ' + x.t + (done ? ' done' : '') + '"><div class="kp-top"><b>' + esc((e.adNo ? '#' + e.adNo + ' · ' : '') + kpLabel(x)) + '</b><b>' + money(kpAmount(x)) + '</b></div>' +
+        '<div class="kp-sub">' + new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(kpPayText(x)) + (done ? ' · yeniden açıldı' : '') + '</div>' +
+        '<div class="kp-act"><button type="button" class="btn-mini" style="background:var(--ink-faint)" data-kp="view" data-t="' + x.t + '" data-ts="' + ts + '">👁 Fişi gör</button>' +
+        (done ? '' : '<button type="button" class="btn-mini" data-kp="re" data-t="' + x.t + '" data-ts="' + ts + '">↩ Yeniden aç</button>') + '</div></div>';
     }).join('');
-    box.innerHTML = (html || '<p style="color:var(--ink-faint);padding:12px">Bu filtreye uyan kayıt yok.</p>') + (all.length > rows.length ? '<div class="link-btn" id="kpMore">Daha fazla göster (' + (all.length - rows.length) + ')</div>' : '');
+    box.innerHTML = html || '<p style="color:var(--ink-faint);padding:12px">Bugün kayıt yok.</p>';
   }
   function kpKeyOf(rec){
     if(rec.key) return rec.key; const lb = String(rec.label || '');
@@ -7250,21 +7264,11 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   document.addEventListener('click', e => {
     const v = e.target.closest && e.target.closest('#smKapananView'); if(!v) return;
     const kt = e.target.closest('[data-kt]');
-    if(kt){ kpF.type = kt.dataset.kt; kpF.max = 100; v.querySelectorAll('[data-kt]').forEach(b => b.classList.toggle('on', b === kt)); renderSmKapanan(); return; }
-    if(e.target.id === 'kpMore'){ kpF.max += 100; renderSmKapanan(); return; }
-    if(e.target.id === 'kpToday'){ $id('kpFrom').value = kpIso(new Date(dayStart())); $id('kpTo').value = ''; kpF.from = $id('kpFrom').value; kpF.to = ''; kpF.max = 100; renderSmKapanan(); return; }
-    if(e.target.id === 'kpAll'){ ['kpFrom', 'kpTo', 'kpQ'].forEach(i => { $id(i).value = ''; }); kpF.from = kpF.to = kpF.q = kpF.who = ''; kpF.max = 100; renderSmKapanan(); return; }
-    const yb = e.target.closest('[data-kp="pay"]');
-    if(yb){ const rec = saleLog.find(x => x && (x.ts || 0) === +yb.dataset.ts); if(rec) kpPayDialog(rec, false).then(() => renderSmKapanan()); return; }
-    const pb = e.target.closest('[data-kp="pr"]');
-    if(pb){ const rec = saleLog.find(x => x && (x.ts || 0) === +pb.dataset.ts); if(!rec) return; const o = rec.reopened && rec.orig ? rec.orig : rec;
-      printReceipt({ biz: bizName(), date: new Date(rec.ts).toLocaleString('tr-TR'), title: rec.label || '', no: rec.adNo || '', user: rec.user || '', items: arr(rec.lines).length && !rec.reopened ? rec.lines : arr(o.items), gross: o.gross, total: o.total, pays: arr(rec.pays).filter(x => x.amount > 0 || x.refund), note: rec.reopened ? 'Bu fiş sonradan yeniden açıldı' : '' }); return; }
+    if(kt){ kpF.type = kt.dataset.kt; v.querySelectorAll('[data-kt]').forEach(b => b.classList.toggle('on', b === kt)); renderSmKapanan(); return; }
+    const pb = e.target.closest('[data-kp="view"]');
+    if(pb){ const t = pb.dataset.t, rec = (t === 'sale' ? saleLog : cancelLog).find(x => x && (x.ts || 0) === +pb.dataset.ts); if(rec) kpView({ t, e: rec }); return; }
     const b = e.target.closest('[data-kp="re"]'); if(b) kpReopen(b.dataset.t, +b.dataset.ts);
   });
-  ['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
-    const id = e.target && e.target.id; if(!id || ['kpFrom', 'kpTo', 'kpQ', 'kpWho'].indexOf(id) < 0) return;
-    kpF.from = $id('kpFrom').value; kpF.to = $id('kpTo').value; kpF.q = $id('kpQ').value; kpF.who = $id('kpWho').value; kpF.max = 100; renderSmKapanan();
-  }));
 
   // 2) Yemek Kartı ödeme tipi
   const _ept = ensurePayTypes;
