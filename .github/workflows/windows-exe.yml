@@ -1,0 +1,48 @@
+name: Windows programi
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["windows/**", ".github/workflows/windows-exe.yml"]
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Programi derle
+        run: dotnet build windows/SeyirCafe.csproj -c Release -o windows/out
+      - name: Kurulum dosyasini hazirla
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DSurum=1.0.${{ github.run_number }}" windows\kurulum.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Kur, ac ve denetle
+        shell: pwsh
+        env:
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222"
+        run: |
+          Start-Process .\SeyirCafe-Kurulum.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\SeyirCafe\SeyirCafe.exe"
+          if (!(Test-Path $exe)) { throw "kurulum basarisiz" }
+          Start-Process $exe
+          Start-Sleep 40
+          node windows\dene.js
+          $ok = $LASTEXITCODE
+          Stop-Process -Name SeyirCafe -Force -ErrorAction SilentlyContinue
+          exit $ok
+      - uses: actions/upload-artifact@v4
+        with: { name: SeyirCafe-Kurulum, path: SeyirCafe-Kurulum.exe }
+      - name: Kurulum dosyasini siteye ekle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f SeyirCafe-Kurulum.exe
+          git commit -m "Windows kurulum dosyasi guncellendi"
+          git pull --rebase
+          git push
