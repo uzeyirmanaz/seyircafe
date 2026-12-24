@@ -24,9 +24,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Kur, ac ve denetle
         shell: pwsh
-        env:
-          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222"
         run: |
+          # yalnizca bu derleme sunucusunda: programi disaridan denetleyebilmek icin
+          $k = "HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+          New-Item -Path $k -Force | Out-Null
+          New-ItemProperty -Path $k -Name "SeyirCafe.exe" -Value "--remote-debugging-port=9222" -Force | Out-Null
           Start-Process .\SeyirCafe-Kurulum.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
           $exe = "$env:LOCALAPPDATA\Programs\SeyirCafe\SeyirCafe.exe"
           if (!(Test-Path $exe)) { throw "kurulum basarisiz" }
