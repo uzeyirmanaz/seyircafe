@@ -34,6 +34,11 @@ jobs:
           Start-Sleep 40
           node windows\dene.js
           $ok = $LASTEXITCODE
+          if ($ok -ne 0) {
+            Get-Process SeyirCafe -ErrorAction SilentlyContinue | ForEach-Object { "surec: $($_.Id) pencere: $($_.MainWindowTitle)" }
+            Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Select-Object -First 1 | ForEach-Object { "webview: $($_.CommandLine)" }
+            Get-ChildItem "$env:LOCALAPPDATA" -Filter Seyir* | ForEach-Object { "klasor: $($_.Name)" }
+          }
           Stop-Process -Name SeyirCafe -Force -ErrorAction SilentlyContinue
           exit $ok
       - uses: actions/upload-artifact@v4
