@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261229-1">
+<meta name="build" content="20261230-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -8992,6 +8992,34 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       try{ if(staffMode && $id('paymentPanel').getClientRects().length) v = Math.max(0, remainingForKey(currentCartKey)); }catch(e){}
       const t = (Math.round(v * 100) / 100).toFixed(2);
       if(t !== shown){ shown = t; window.chrome.webview.postMessage('tutar:' + t); }
+    }, 300);
+  }
+
+  // ---- tablet müşteri ekranı (ekran.html): kasada ödeme açılan masanın fişi ----
+  // Güvenlik kurallarını değiştirmeden: personelin yazıp tabletin okuyabildiği tek bir 'customerOrders' kaydı kullanılır.
+  if(/SeyirPC/.test(navigator.userAgent)){
+    const YOL = 'customerOrders/kasa-ekran';
+    let son = '', sonZaman = 0;
+    const fis = () => {
+      if(!staffMode || !$id('paymentPanel').getClientRects().length) return null;
+      const key = currentCartKey, cart = carts[key] || []; if(!cart.length) return null;
+      const n2 = v => Math.round((+v || 0) * 100) / 100;
+      let items = cart.map(i => {
+        const q = +i.qty || 1, birim = n2(i.unit), uygun = q >= 1 && q <= 50;
+        const o = { name: String(uygun ? i.name : q + ' × ' + i.name).slice(0, 120), qty: uygun ? q : 1, unit: Math.max(0, uygun ? birim : n2(birim * q)) };
+        return o;
+      });
+      if(items.length > 40){ const kalan = items.slice(39); items = items.slice(0, 39).concat({ name: 'Diğer ürünler', qty: 1, unit: n2(kalan.reduce((s, i) => s + i.qty * i.unit, 0)) }); }
+      const label = /^paket_/.test(key) ? 'Paket' : /^gelal_/.test(key) ? 'Gel-Al' : String(orderLabel(key)).slice(0, 80);
+      return { table: 'kasa', label, status: 'onaylandi', items, note: JSON.stringify({ g: n2(grossTotal(key)), t: n2(cartTotal(key)), p: n2(paidByKey[key]), r: n2(Math.max(0, remainingForKey(key))) }) };
+    };
+    setInterval(() => {
+      if(RT.local || !staffMode && !son) return;
+      let v = null; try{ v = fis(); }catch(e){ console.error(e); }
+      const s = v ? JSON.stringify(v) : '';
+      if(s === son && !(s && Date.now() - sonZaman > 60000)) return;
+      son = s; sonZaman = Date.now();
+      try{ Promise.resolve(v ? RT.set(YOL, Object.assign(v, { ts: Date.now() })) : RT.remove(YOL)).catch(() => {}); }catch(e){}
     }, 300);
   }
 
