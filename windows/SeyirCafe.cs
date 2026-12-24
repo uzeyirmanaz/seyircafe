@@ -2,6 +2,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -43,6 +44,12 @@ class MainForm : Form
     FormBorderStyle oldBorder;
     FormWindowState oldState;
     bool full;
+    readonly CustomerDisplay display = new CustomerDisplay();
+
+    void ShowDisplaySettings()
+    {
+        using (var f = new DisplayForm(display)) f.ShowDialog(this);
+    }
 
     public MainForm()
     {
@@ -53,7 +60,12 @@ class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         WindowState = FormWindowState.Maximized;
         BackColor = Color.White;
-        web.KeyDown += (s, e) => { if (e.KeyCode == Keys.F11) { e.Handled = true; SetFull(!full); } };
+        web.KeyDown += (s, e) =>
+        {
+            if (e.KeyCode == Keys.F11) { e.Handled = true; SetFull(!full); }
+            if (e.KeyCode == Keys.F9) { e.Handled = true; BeginInvoke((Action)ShowDisplaySettings); }
+        };
+        FormClosing += (s, e) => display.Show(0, true);
         Controls.Add(web);
         Load += async (s, e) =>
         {
@@ -82,7 +94,18 @@ class MainForm : Form
     void Setup(CoreWebView2 core)
     {
         var st = core.Settings;
-        st.UserAgent = st.UserAgent + " SeyirPC";
+        st.UserAgent = st.UserAgent + " SeyirPC SeyirEkran";
+        // sayfa müşteri ekranına tutar gönderir
+        core.WebMessageReceived += (s, e) =>
+        {
+            Uri from;
+            if (!Uri.TryCreate(e.Source, UriKind.Absolute, out from) || from.Host != new Uri(Program.Url).Host) return;
+            string m;
+            try { m = e.TryGetWebMessageAsString(); } catch { return; }
+            decimal v;
+            if (m == "ekran-ayari") BeginInvoke((Action)ShowDisplaySettings);
+            else if (m != null && m.StartsWith("tutar:") && decimal.TryParse(m.Substring(6), NumberStyles.Number, CultureInfo.InvariantCulture, out v)) display.Show(v);
+        };
         st.IsStatusBarEnabled = false;
         st.AreDevToolsEnabled = false;
         st.IsSwipeNavigationEnabled = false;   // kaydırma sayfanın kendisinde

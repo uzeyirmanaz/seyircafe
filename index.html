@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261228-1">
+<meta name="build" content="20261229-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1931,6 +1931,7 @@ body.staff.apk-app #smRegionTabs .region-tab{flex:1 0 auto;justify-content:cente
 body.staff.apk-app #smRegionTabs .region-tab{gap:3px;font-size:13px;padding-left:3px!important;padding-right:3px!important}
 body.staff.apk-app #smRegionTabs .badge{margin-left:0;padding-left:4px;padding-right:4px;font-size:11px}
 .apk-only{display:none}
+#userMenu .um-item.disp-only{display:none}body.pc-display #userMenu .um-item.disp-only{display:flex}
 body.pc-app.staff{user-select:none;-webkit-user-select:none}body.pc-app input,body.pc-app textarea{user-select:text;-webkit-user-select:text}
 body.pc-exe:not(.staff) #customerView{visibility:hidden}
 body.pc-exe #loginCancel{display:none}
@@ -2030,6 +2031,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     <div class="um-item apk-only" data-um="pages"><span class="um-ic">☰</span>Tüm sayfalar</div>
     <div class="um-item apk-only" data-um="cols"><span class="um-ic">▦</span>Masa dizilişi<span class="um-fs um-cols"><b data-cols="1">1</b><b data-cols="2">2</b><b data-cols="3">3</b><b data-cols="4">4</b></span></div>
     <div class="um-item pc-only" data-um="install"><span class="um-ic">💻</span>Bilgisayara yükle</div>
+    <div class="um-item disp-only" data-um="display"><span class="um-ic">🖥</span>Müşteri ekranı (fiyat)</div>
     <div class="um-item" data-um="ai"><span class="um-ic">✨</span>Yapay Zeka</div>
     <div class="um-item" data-um="night"><span class="um-ic">🌙</span>Gece Modu<span class="um-sw" id="umNight"></span></div>
     <div class="um-item" data-um="full"><span class="um-ic">⛶</span>Tam Ekran<span class="um-sw" id="umFull"></span></div>
@@ -6793,6 +6795,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const cb = e.target.closest('[data-cols]'); if(cb){ appCols(+cb.dataset.cols); return; }
       const it = e.target.closest('[data-um]'); if(!it) return; const a = it.dataset.um;
       if(a === 'cols') return;
+      if(a === 'display'){ open(false); window.chrome.webview.postMessage('ekran-ayari'); return; }
       if(a === 'install'){ open(false); pcInstall(); return; }
       if(a === 'pages'){ e.stopPropagation(); open(false); $id('sidebar').classList.add('open'); }
       else if(a === 'ai'){ open(false); $id('btnAsk').click(); }
@@ -8979,6 +8982,18 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       document.body.appendChild(box);
     }, 1000);
   })();
+
+  // ---- müşteri fiyat ekranı (yalnızca Windows programı): ödeme açıkken kalan tutar, kapanınca 0 ----
+  if(/SeyirEkran/.test(navigator.userAgent) && window.chrome && window.chrome.webview){
+    document.body.classList.add('pc-display');
+    let shown = null;
+    setInterval(() => {
+      let v = 0;
+      try{ if(staffMode && $id('paymentPanel').getClientRects().length) v = Math.max(0, remainingForKey(currentCartKey)); }catch(e){}
+      const t = (Math.round(v * 100) / 100).toFixed(2);
+      if(t !== shown){ shown = t; window.chrome.webview.postMessage('tutar:' + t); }
+    }, 300);
+  }
 
   smFullApply('siparis-masa');
   bootApp();
