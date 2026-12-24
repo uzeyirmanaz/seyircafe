@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270101-1">
+<meta name="build" content="20270102-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -510,7 +510,7 @@
     background: #1b1b1b; color:#fff; padding: 11px 20px; border-radius: 999px;
     font-size: 0.85rem; font-weight:600; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
     opacity:0; pointer-events:none; transition: opacity .25s ease, transform .25s ease;
-    z-index: 600; white-space: nowrap;
+    z-index: 600; width: max-content; max-width: 92vw; text-align: center; box-sizing: border-box;
   }
   .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
 
@@ -1490,7 +1490,7 @@ body.waiter-only .content{padding:14px 12px 80px!important}
 .modal-bg{ background:rgba(15,27,45,.55); backdrop-filter:blur(2px); }
 .modal-box,.modal-card{ border-radius:14px; border:1px solid var(--line); box-shadow:var(--shadow-lg); }
 .modal-card h2{ font-weight:600; font-size:1.1rem; }
-.toast{ background:#0F1A2C; color:#fff; border-radius:8px; box-shadow:var(--shadow-lg); font-weight:500; }
+.toast{ background:#0F1A2C; color:#fff; border-radius:8px; box-shadow:var(--shadow-lg); font-weight:500; border-radius:14px; }
 
 /* ---------- Mobil ---------- */
 @media (max-width:720px){
@@ -1959,6 +1959,44 @@ body.staff.apk-app.cols-3 .sm-pill .amt, body.staff.apk-app.cols-4 .sm-pill .amt
 body.apk-app.cols-3 .sm-pill .mc-garson, body.apk-app.cols-4 .sm-pill .mc-garson{display:none}
 body.apk-app.cols-3 .sm-pill .mc-timer, body.apk-app.cols-4 .sm-pill .mc-timer{left:6px;bottom:4px;font-size:10px}
 body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
+
+/* mutfak butonu üst çubuktan kaldırıldı; garsonlar ayar menüsünden açar */
+#btnKitchen{display:none!important}
+#userMenu .um-item.waiter-k{display:none}body.waiter-only.can-kitchen #userMenu .um-item.waiter-k{display:flex}
+/* mutfak sayacı */
+.k-timer{float:right;font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums;padding:3px 9px;border-radius:20px;background:var(--panel-2);color:var(--ink)}
+.k-timer.warn{background:#f59e0b;color:#1c1400}.k-timer.late{background:#d32f2f;color:#fff}
+/* adisyon ekranı */
+#screen-order .order-card{padding:14px}
+#screen-order .order-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+#screen-order .om-chip{display:flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:.8rem;color:var(--ink-dim)}
+#screen-order .om-chip input{width:38px;padding:0;margin:0;border:0;background:transparent;font-weight:800;font-size:.9rem;color:var(--ink)}
+#screen-order #orderStatusLabel{margin-left:auto;font-size:.78rem;background:rgba(79,145,48,.14);border-radius:20px;padding:6px 12px}
+#screen-order .oa-top{display:flex;gap:10px;margin:0 0 10px;padding:0;border:0}
+#screen-order .oa-top #btnToggleMenuPicker{flex:2;min-height:46px;font-size:.95rem;border-radius:10px}
+#screen-order .oa-alt{flex:1;min-height:42px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;font:inherit;font-weight:700;font-size:.84rem;cursor:pointer}
+#screen-order .oa-alt.danger{color:#d32f2f}
+#screen-order .oa-tools{display:flex;gap:10px;margin:12px 0 0;padding:0;border:0}
+#screen-order .order-line{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:0 12px;padding:11px 0;cursor:pointer}
+#screen-order .order-line .qty-ctl{gap:2px}
+#screen-order .order-line .qty-ctl .qv{min-width:24px}
+#screen-order .order-line .name{font-weight:700;line-height:1.25}
+#screen-order .order-line .sub{font-size:.74rem;margin-top:2px}
+#screen-order .order-line .ol-sent{color:#4f9130;font-weight:700}
+#screen-order .order-line .ol-by{font-weight:500;font-size:inherit}
+#screen-order .order-line .price{margin:0;white-space:nowrap;font-weight:800;color:var(--ink)}
+#screen-order .ol-note{display:inline-block;margin-top:5px;background:#fff3c4;color:#5c4200;border-radius:6px;padding:3px 8px;font-size:.76rem;font-weight:700}
+#screen-order .ol-more{border:0;background:transparent;color:var(--ink-faint);font-size:1.3rem;font-weight:800;padding:8px 2px;cursor:pointer}
+#screen-order .ol-acts{display:none;grid-column:1/-1;gap:8px;padding-top:10px;cursor:default}
+#screen-order .order-line.open .ol-acts{display:flex}
+#screen-order .ol-acts button{flex:1;min-height:42px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:10px;font:inherit;font-size:.82rem;font-weight:700;opacity:1;cursor:pointer}
+#screen-order .ol-acts .del-btn{color:#d32f2f}
+#screen-order .order-foot{position:sticky;bottom:0;z-index:20;background:var(--panel);margin:12px -14px -14px;padding:10px 14px 14px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;box-shadow:0 -6px 16px rgba(0,0,0,.08)}
+#screen-order .order-total{margin:0 0 8px;padding:0;border:0;align-items:baseline;font-size:1rem}
+#screen-order #orderTotalValue{font-size:1.5rem}
+#screen-order .of-btns{display:flex;gap:10px}
+#screen-order .of-btns button{flex:1;margin:0;min-height:50px;border-radius:10px;font-size:.95rem}
+@media print{#screen-order .oa-tools,#screen-order .oa-top,#screen-order .of-btns,#screen-order .ol-more,#screen-order .ol-acts{display:none!important}#screen-order .order-foot{position:static;box-shadow:none}}
 </style>
 </head>
 <body data-theme="light">
@@ -2031,6 +2069,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     <div class="um-item apk-only" data-um="pages"><span class="um-ic">☰</span>Tüm sayfalar</div>
     <div class="um-item apk-only" data-um="cols"><span class="um-ic">▦</span>Masa dizilişi<span class="um-fs um-cols"><b data-cols="1">1</b><b data-cols="2">2</b><b data-cols="3">3</b><b data-cols="4">4</b></span></div>
     <div class="um-item pc-only" data-um="install"><span class="um-ic">💻</span>Bilgisayara yükle</div>
+    <div class="um-item waiter-k" data-um="kitchen"><span class="um-ic">👨‍🍳</span>Mutfak ekranı</div>
     <div class="um-item disp-only" data-um="display"><span class="um-ic">🖥</span>Müşteri ekranı (fiyat)</div>
     <div class="um-item" data-um="ai"><span class="um-ic">✨</span>Yapay Zeka</div>
     <div class="um-item" data-um="night"><span class="um-ic">🌙</span>Gece Modu<span class="um-sw" id="umNight"></span></div>
@@ -2061,18 +2100,12 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
           <div class="nav-item" data-screen="siparis-masa"><span class="ic">🛒</span>Masalar / Sipariş</div>
         </div>
 
-        <div class="nav-sec nav-acc open">
-          <div class="nav-label" role="button" tabindex="0"><span>Günlük işler</span><span class="chev">▾</span></div>
-          <div class="nav-accbody">
-          <div class="nav-item" data-screen="mutfak"><span class="ic">👨‍🍳</span>Mutfak Ekranı<span class="nb" id="sbK">0</span></div>
-          </div>
-        </div>
-
         <div class="nav-sec nav-acc">
           <div class="nav-label" role="button" tabindex="0"><span>Menü ve müşteri</span><span class="chev">▾</span></div>
           <div class="nav-accbody">
           <div class="nav-item" data-screen="urunler"><span class="ic">🍴</span>Menü / Ürünler</div>
           <div class="nav-item" data-screen="digitalmenu"><span class="ic">📶</span>Dijital Menü / QR</div>
+          <div class="nav-item" data-screen="mutfak"><span class="ic">👨‍🍳</span>Mutfak Ekranı<span class="nb" id="sbK">0</span></div>
           <div class="nav-item" data-screen="musteriler"><span class="ic">👤</span>Müşteriler / Açık Hesap</div>
           </div>
         </div>
@@ -2346,14 +2379,14 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
         <div class="screen ticket-screen" id="screen-order">
           <div class="tb-dark"><span id="btnOrderBack" style="cursor:pointer;">←</span><span id="orderTableTitle">Masa 3</span><span class="pen-btn" id="btnRenameTable" title="Masaya müşteri adı ver" style="display:none">✎</span><span class="spacer"></span><span id="btnQrOpen" style="display:none;cursor:pointer;margin-right:12px;font-size:.85rem" title="Müşterilerin QR ile sipariş vermesini aç / kapat">📲 QR</span><span id="btnPrintOrder" style="cursor:pointer;" title="Yazdır">🖨️</span></div>
           <div class="order-card">
-            <div class="order-meta"><span>Adisyon: <input id="adisyonNo" class="editable-inline" style="width:36px;padding:0;" value="0" readonly></span> <span style="margin-left:10px">Kişi: <input id="guestNo" type="number" min="1" class="editable-inline" style="width:44px;padding:0" value="1"></span><b id="orderStatusLabel">Sipariş Durumu: Hazırlanıyor</b></div>
+            <div class="order-meta"><label class="om-chip">Adisyon <input id="adisyonNo" class="editable-inline" value="0" readonly></label><label class="om-chip">👥 Kişi <input id="guestNo" type="number" min="1" inputmode="numeric" class="editable-inline" value="1"></label><b id="orderStatusLabel">Hazırlanıyor</b></div>
+            <div class="order-add-row oa-top">
+              <button class="btn-mini" id="btnToggleMenuPicker">＋ Ürün Ekle</button>
+              <button type="button" class="oa-alt" id="btnCustomItem">✎ Özel Ürün</button>
+            </div>
             <div id="orderLines"></div>
             <div class="order-empty" id="orderEmptyHint">Sepet boş — menüden ürün ekleyin.</div>
 
-            <div class="order-add-row">
-              <button class="btn-mini" id="btnToggleMenuPicker">🍽️ Menüden Ekle</button>
-              <span class="link-btn muted" id="btnCustomItem">✎ Özel Ürün Ekle</span>
-            </div>
             <div class="menu-picker" id="menuPicker" style="display:none;">
               <div class="mp-head"><b id="mpTitle">🍽️ Menü</b><button class="mp-x" id="mpRename" title="Masaya müşteri adı ver" aria-label="Masa adını değiştir">✎</button><button class="mp-x" id="mpAdisyon" title="Adisyon / taşıma / iptal" aria-label="Adisyon">📋</button><button class="mp-x" id="mpClose" title="İşlem yapmadan çık" aria-label="Çık">✕</button></div>
               <div class="mp-sw"><input id="mpSearch" placeholder="🔍 Ürün ara…" autocomplete="off"><button type="button" id="mpSortBtn" style="display:none">⇅ Sırala</button></div>
@@ -2373,12 +2406,12 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
               </div>
             </div>
 
-            <div class="order-total"><span>Toplam Tutar</span><span id="orderTotalValue">₺0,00</span></div>
-            <button class="btn-save" id="btnSaveOrder">KAYDET</button>
             <div class="mv-hint" id="mvHint" style="display:none"></div>
-            <div class="order-add-row"><button class="btn-mini" id="btnMoveTable">⇄ Ürün / Masa Taşı</button><button class="btn-mini" id="btnCancelOrder">✕ Adisyonu İptal Et</button></div>
-
-            <button class="btn-pay" id="btnTogglePayment">💳 Ödeme Al</button>
+            <div class="order-add-row oa-tools"><button type="button" class="oa-alt" id="btnMoveTable">⇄ Ürün / Masa Taşı</button><button type="button" class="oa-alt danger" id="btnCancelOrder">✕ Adisyonu İptal Et</button></div>
+            <div class="order-foot">
+              <div class="order-total"><span>Toplam</span><span id="orderTotalValue">₺0,00</span></div>
+              <div class="of-btns"><button class="btn-save" id="btnSaveOrder">✓ Kaydet</button><button class="btn-pay" id="btnTogglePayment">💳 Ödeme Al</button></div>
+            </div>
             <div class="payment-panel" id="paymentPanel" style="display:none;">
               <div class="pp-head"><b>💳 Ödeme — <span id="ppTitle"></span></b><button class="mp-x" id="ppClose" aria-label="Kapat">✕</button></div>
               <div class="pp-body">
@@ -3181,16 +3214,22 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     const ed = can('orders');
     cart.forEach(item => {
       const line = document.createElement('div');
-      line.className = 'order-line';
+      const olKey = key + '|' + item.name + '|' + item.unit + '|' + (item.note || '') + '|' + (item.by || '');
+      line.className = 'order-line' + (olOpen === olKey ? ' open' : '');
       const mvOn = can('move') && key.startsWith('table_');
       line.innerHTML = '' +
         '<div class="qty-ctl"><button class="qbtn" data-d="-1">−</button><b class="qv">' + item.qty + '</b><button class="qbtn" data-d="1">+</button></div>' +
-        '<div><div class="name">' + esc(item.name) + '</div><div class="sub">' + esc(item.sub) + ' · ' + fmtTL(item.unit) + (item.sent ? ' · ✔ mutfakta' : '') + '</div>' +
-        (item.by ? '<div class="sub ol-by">👤 ' + esc(item.by) + (item.at ? ' · ' + hhmm(item.at) : '') + '</div>' : '') +
-        (item.note ? '<div class="sub" style="color:var(--red);">📝 ' + esc(item.note) + '</div>' : '') +
-        (ed ? '<span class="link-btn nt">📝 ' + (item.note ? 'Notu düzenle' : 'Not / özellik') + '</span>' : '') + (mvOn ? '<span class="link-btn mvl">⇄ Başka masaya taşı</span>' : '') + '</div>' +
+        '<div class="ol-main"><div class="name">' + esc(item.name) + '</div><div class="sub">' + [item.sub && item.sub !== 'tam' ? esc(item.sub) : '', item.qty !== 1 ? fmtTL(item.unit) + ' / adet' : '', item.sent ? '<span class="ol-sent">✔ mutfakta</span>' : '', item.by ? '<span class="ol-by">' + esc(item.by) + (item.at ? ' ' + hhmm(item.at) : '') + '</span>' : ''].filter(Boolean).join(' · ') + '</div>' +
+        (item.note ? '<div class="ol-note">📝 ' + esc(item.note) + '</div>' : '') + '</div>' +
         '<div class="price">' + fmtTL(item.unit * item.qty) + '</div>' +
-        '<button class="del-btn" title="Satırı sil">🗑</button>';
+        '<button type="button" class="ol-more" aria-label="Ürün işlemleri">⋯</button>' +
+        '<div class="ol-acts">' + (ed ? '<button type="button" class="nt">📝 ' + (item.note ? 'Notu düzenle' : 'Not ekle') + '</button>' : '') + (mvOn ? '<button type="button" class="mvl">⇄ Taşı</button>' : '') + '<button type="button" class="del-btn">🗑 Sil</button></div>';
+      line.addEventListener('click', e => {
+        if(e.target.closest('.qty-ctl,.ol-acts')) return;
+        const on = !line.classList.contains('open');
+        container.querySelectorAll('.order-line.open').forEach(x => x.classList.remove('open'));
+        line.classList.toggle('open', on); olOpen = on ? olKey : '';
+      });
       line.querySelectorAll('.qbtn').forEach(btn => btn.addEventListener('click', () => {
         const dd = parseInt(btn.dataset.d), nq = Math.round((item.qty + dd) * 100) / 100;
         if(!itemChange(item, nq)) return;
@@ -3221,12 +3260,13 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     if(cart.length){
       statusText = paidSoFar > 0 ? 'Kısmi Ödendi (' + fmtTL(paidSoFar) + ' alındı)' : 'Hazırlanıyor';
     }
-    document.getElementById('orderStatusLabel').textContent = 'Sipariş Durumu: ' + statusText;
+    document.getElementById('orderStatusLabel').textContent = statusText;
     document.getElementById('orderEmptyHint').classList.toggle('show', cart.length === 0);
     updateHomeStats();
   }
 
   // ---- quick-add from the menu (mirrors Menü/Ürünler categories) ----
+  let olOpen = '';   // adisyonda işlemleri açık olan satır
   let mpActiveCat = 0, mpSub = -1, mpList = [], mpDraft = [];
   const mpEl = id => document.getElementById(id);
   const draftCount = () => mpDraft.reduce((a, i) => a + i.qty, 0);
@@ -4909,6 +4949,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     try{ custLockRender(); }catch(e){}
     $id('btnCO').style.display = can('orders') ? '' : 'none';
     $id('btnKitchen').style.display = canAny(['kitchen', 'kitchenView']) ? '' : 'none';
+    document.body.classList.toggle('can-kitchen', canAny(['kitchen', 'kitchenView']));
     const kOnly = !!curUser && !curUser.admin && screenAllowed('mutfak') && !Object.keys(SCR_PERM).filter(k => k !== 'mutfak').some(screenAllowed);
     document.body.classList.toggle('kitchen-only', kOnly);
     const wOnly = !!curUser && !curUser.admin && !kOnly && screenAllowed('siparis-masa') && !Object.keys(SCR_PERM).filter(k => ['siparis-masa', 'order', 'mutfak'].indexOf(k) < 0).some(screenAllowed);
@@ -5636,6 +5677,11 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(readySeen && !document.body.classList.contains('kitchen-only')) list.filter(([id]) => !readySeen.has(id)).forEach(([, k]) => appNotify('✔ Sipariş hazır', k.label + (k.grp ? ' · ' + k.grp : '')));
     readySeen = new Set(list.map(([id]) => id));
   }
+  // siparişin üzerinden geçen süre (saat yerine canlı sayaç)
+  const kSecs = ts => Math.max(0, Math.floor((Date.now() - (+ts || Date.now())) / 1000));
+  const kElapsed = ts => { const s = kSecs(ts), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0'); return (h ? h + ':' + p(m) : m) + ':' + p(s % 60); };
+  const kTimeCls = ts => { const s = kSecs(ts); return s >= 1200 ? ' late' : s >= 600 ? ' warn' : ''; };
+  setInterval(() => { document.querySelectorAll('#kitchenList .k-timer').forEach(e => { const ts = +e.dataset.ts; e.textContent = '⏱ ' + kElapsed(ts); e.className = 'k-timer' + kTimeCls(ts); }); }, 1000);
   function renderKitchen(){
     const list = Object.entries(kitchenData || {}).filter(([, k]) => k).sort((a, b) => a[1].ts - b[1].ts);
     const open = list.filter(([, k]) => k.status === 'hazirlaniyor').length;
@@ -5650,7 +5696,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const un = isUnread(k), who = k.src === 'müşteri' ? 'Müşteri (QR)' : (k.by || 'Personel');
       const acts = !kc ? '<div class="k-st">' + (un ? '⏳ Henüz okunmadı' : k.status === 'hazir' ? '✔ Hazır' : '👁 Okundu · hazırlanıyor') + '</div>'
         : '<div class="acts">' + (un ? '<button class="b-read" data-id="' + id + '" data-a="ack">👁 Okudum Anladım</button>' : k.status === 'hazir' ? '<button class="b-no" data-id="' + id + '" data-a="del">Teslim Edildi</button>' : '<button class="b-ok" data-id="' + id + '" data-a="ready">✔ Hazır</button>') + '</div>';
-      return '<div class="k-card ' + (k.status === 'hazir' ? 'hazir ' : '') + (un ? 'new' : '') + '"><b>' + esc(k.label) + '</b> <span class="tag">' + esc(k.grp || '') + '</span> <span class="tag who">👤 ' + esc(who) + '</span><span style="float:right;color:var(--ink-faint);font-size:.8rem;">' + hhmm(k.ts) + '</span>' +
+      return '<div class="k-card ' + (k.status === 'hazir' ? 'hazir ' : '') + (un ? 'new' : '') + '"><b>' + esc(k.label) + '</b> <span class="tag">' + esc(k.grp || '') + '</span> <span class="tag who">👤 ' + esc(who) + '</span><span class="k-timer' + kTimeCls(k.ts) + '" data-ts="' + (+k.ts || 0) + '">⏱ ' + kElapsed(k.ts) + '</span>' +
         arr(k.items).map(i => '<div style="font-size:1.05rem;margin-top:4px;">' + i.qty + '× ' + esc(i.name) + (i.note ? '<div style="font-size:.82rem;color:var(--red);">📝 ' + esc(i.note) + '</div>' : '') + '</div>').join('') +
         (k.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(k.note) + '</div>' : '') + acts + '</div>';
     }).join('') : '<p style="color:var(--ink-faint);">Bekleyen mutfak siparişi yok.</p>';
@@ -6256,7 +6302,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const k = currentCartKey; if(!k || !k.startsWith('table_')) return;
     if(!can('orders')){ showToast('Yetkiniz yok.'); return; }
     const n = +k.slice(6);
-    openForm({ title: 'Masa adı — ' + (tableLabels[n] || ('Masa ' + n)), sub: 'Müşteri adını yazın. Boş bırakırsanız masa kendi adına döner. Hesap kapanınca veya masa taşınınca ad otomatik sıfırlanır.',
+    openForm({ title: 'Masa adı — ' + (tableLabels[n] || ('Masa ' + n)), sub: 'Müşteri adını yazın. Boş bırakırsanız masa kendi adına döner. Masa taşınırsa ad da taşınır; hesap kapanınca silinir.',
       fields: [{ id: 'n', label: 'Müşteri adı', value: tableGuest[n] || '', placeholder: 'ör. Ahmet Bey' }],
       onOk(v){ if(v.n.length > 30) return 'En fazla 30 karakter.'; if(v.n) tableGuest[n] = v.n; else delete tableGuest[n];
         const t = orderLabel(k); $id('orderTableTitle').textContent = t; $id('mpTitle').textContent = '🍽️ ' + t;
@@ -6296,6 +6342,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       paidByKey[tk] = (paidByKey[tk] || 0) + (paidByKey[k] || 0);
       paymentHistoryByKey[tk] = (paymentHistoryByKey[tk] || []).concat(paymentHistoryByKey[k] || []);
       [paidByKey, paymentHistoryByKey, discountByKey, orderOpenedAt, adisyonNoByKey, guestsByKey].forEach(o => delete o[k]);
+      if(tableGuest[srcN] && !tableGuest[t]) tableGuest[t] = tableGuest[srcN];   // müşteri adı yeni masaya gider
       delete tableGuest[srcN]; // eski masa kendi adına döner
       moveKitchen(k, tk);
     }
@@ -6882,6 +6929,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const cb = e.target.closest('[data-cols]'); if(cb){ appCols(+cb.dataset.cols); return; }
       const it = e.target.closest('[data-um]'); if(!it) return; const a = it.dataset.um;
       if(a === 'cols') return;
+      if(a === 'kitchen'){ open(false); $id('btnKitchen').click(); return; }
       if(a === 'display'){ open(false); window.chrome.webview.postMessage('ekran-ayari'); return; }
       if(a === 'install'){ open(false); pcInstall(); return; }
       if(a === 'pages'){ e.stopPropagation(); open(false); $id('sidebar').classList.add('open'); }
