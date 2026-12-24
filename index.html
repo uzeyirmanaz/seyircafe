@@ -22,10 +22,10 @@
   if(u){ var l = document.createElement('link'); l.rel = 'preconnect'; l.href = u; l.crossOrigin = 'anonymous'; document.head.appendChild(l); }
   window.__pubP = (u && /^https?:/.test(location.protocol)) ? fetch(u + '/public.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }) : Promise.resolve(null);
 })();</script>
-<style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
+<style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261227-1">
+<meta name="build" content="20261228-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1931,6 +1931,9 @@ body.staff.apk-app #smRegionTabs .region-tab{flex:1 0 auto;justify-content:cente
 body.staff.apk-app #smRegionTabs .region-tab{gap:3px;font-size:13px;padding-left:3px!important;padding-right:3px!important}
 body.staff.apk-app #smRegionTabs .badge{margin-left:0;padding-left:4px;padding-right:4px;font-size:11px}
 .apk-only{display:none}
+body.pc-app.staff{user-select:none;-webkit-user-select:none}body.pc-app input,body.pc-app textarea{user-select:text;-webkit-user-select:text}
+body.pc-exe:not(.staff) #customerView{visibility:hidden}
+body.pc-exe #loginCancel{display:none}
 #userMenu .um-item.pc-only{display:none}body.can-install #userMenu .um-item.pc-only{display:flex}
 body.apk-app .um-item.apk-only{display:flex}
 body.apk-app.waiter-only .um-item[data-um="pages"], body.apk-app.kitchen-only .um-item[data-um="pages"]{display:none}
@@ -8811,31 +8814,61 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     return false;
   };
 
+  // kaydırma: ana masa ekranında bölge değiştirir, diğer yerlerde geri döner (dx<0 sola, dx>0 sağa)
+  function appSwipe(dx, st){
+    if(!staffMode || !st || !st.closest || st.closest('input, textarea, select, .modal-bg')) return false;
+    for(let el = st; el && el !== document.body; el = el.parentElement){ if(el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return false; }
+    const um = $id('userMenu'), sb = $id('sidebar');
+    if(um.classList.contains('show')){ if(dx > 0) um.classList.remove('show'); return dx > 0; }
+    if(sb.classList.contains('open')){ if(dx < 0) sb.classList.remove('open'); return dx < 0; }
+    const sm = $id('screen-siparis-masa');
+    if(sm.classList.contains('show') && !appShown('menuPicker') && $id('smBolgelerView').style.display !== 'none'){
+      const ok = regions.map((r, i) => i).filter(i => regionAllowed(regions[i])), at = ok.indexOf(smActiveRegion), next = ok[at + (dx < 0 ? 1 : -1)];
+      if(next !== undefined){ smActiveRegion = next; renderSmRegionTabs(); renderSmTableGrid(); }
+      return true;
+    }
+    return dx > 0 ? window.appBack() : false;
+  }
+  function appTouchSwipe(){
+    let sx = 0, sy = 0, st = null;
+    document.addEventListener('touchstart', e => { st = e.touches.length === 1 ? e.target : null; if(st){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if(!st) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if(Math.abs(dx) >= 70 && Math.abs(dx) >= 2 * Math.abs(dy)) appSwipe(dx, st);
+    }, { passive: true });
+  }
+
+  // ---- bilgisayar uygulaması: fare / dokunmatik yüzey / ok tuşu ile kaydırma ----
+  if(window.__isApp && !/SeyirGarson/.test(navigator.userAgent)){
+    document.body.classList.add('pc-app');
+    appTouchSwipe();
+    let down = null, eat = false, acc = 0, accT = 0, lock = 0;
+    const typing = el => el && el.closest && el.closest('input, textarea, select, [contenteditable="true"], [draggable="true"], canvas');
+    document.addEventListener('mousedown', e => { eat = false; down = e.button === 0 && !typing(e.target) ? { x: e.clientX, y: e.clientY, t: e.target, at: Date.now() } : null; }, true);
+    document.addEventListener('mouseup', e => {
+      if(!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y, d = down; down = null;
+      if(Date.now() - d.at < 900 && Math.abs(dx) >= 120 && Math.abs(dx) >= 2 * Math.abs(dy) && appSwipe(dx, d.t)){ eat = true; setTimeout(() => { eat = false; }, 50); }
+    }, true);
+    window.addEventListener('click', e => { if(eat){ eat = false; e.stopPropagation(); e.preventDefault(); } }, true);   // kaydırma, altındaki düğmeye basmış sayılmasın
+    window.addEventListener('wheel', e => {   // dokunmatik yüzeyde iki parmak
+      if(e.ctrlKey || Math.abs(e.deltaX) <= 2 * Math.abs(e.deltaY)) return;
+      const now = Date.now(); if(now < lock){ lock = now + 250; return; }
+      if(now - accT > 300) acc = 0; accT = now; acc += e.deltaX;
+      if(Math.abs(acc) > 120){ const dx = -acc; acc = 0; if(appSwipe(dx, e.target)) lock = now + 600; }
+    }, { passive: true });
+    document.addEventListener('keydown', e => {
+      if((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || typing(e.target) || document.querySelector('.modal-bg.show')) return;
+      appSwipe(e.key === 'ArrowLeft' ? 1 : -1, document.body);
+    });
+  }
+
   // ---- Android uygulaması: doğrudan giriş ekranı, ödeme kapalı, giriş varken arka planda dinleme ----
   if(/SeyirGarson/.test(navigator.userAgent)){
     document.body.classList.add('apk-app');
     let saved = 2; try{ saved = +localStorage.getItem('posCols') || 2; }catch(e){}
     appCols(saved);
-    // kaydırma: ana masa ekranında bölge değiştirir, diğer yerlerde geri döner
-    let sx = 0, sy = 0, st = null;
-    document.addEventListener('touchstart', e => { st = e.touches.length === 1 ? e.target : null; if(st){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
-    document.addEventListener('touchend', e => {
-      if(!st || !staffMode) return;
-      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-      if(Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
-      if(st.closest('input, textarea, select, .modal-bg')) return;
-      for(let el = st; el && el !== document.body; el = el.parentElement){ if(el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return; }
-      const um = $id('userMenu'), sb = $id('sidebar');
-      if(um.classList.contains('show')){ if(dx > 0) um.classList.remove('show'); return; }
-      if(sb.classList.contains('open')){ if(dx < 0) sb.classList.remove('open'); return; }
-      const sm = $id('screen-siparis-masa');
-      if(sm.classList.contains('show') && !appShown('menuPicker') && $id('smBolgelerView').style.display !== 'none'){
-        const ok = regions.map((r, i) => i).filter(i => regionAllowed(regions[i])), at = ok.indexOf(smActiveRegion), next = ok[at + (dx < 0 ? 1 : -1)];
-        if(next !== undefined){ smActiveRegion = next; renderSmRegionTabs(); renderSmTableGrid(); }
-        return;
-      }
-      if(dx > 0) window.appBack();
-    }, { passive: true });
+    appTouchSwipe();
     let on = false;
     setInterval(() => {
       const now = !!(staffMode && curUser);
@@ -8888,6 +8921,10 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   if(window.__isApp && !/SeyirGarson/.test(navigator.userAgent)){
     setInterval(() => { if(staffMode && curUser){ try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} } }, 1000);   // yalnızca Çıkış siler
     setTimeout(() => { if(!staffMode && !document.documentElement.classList.contains('restoring')) $id('loginModal').classList.add('show'); }, 2500);
+    if(/SeyirPC/.test(navigator.userAgent)){
+      document.body.classList.add('pc-exe');
+      setInterval(() => { if(!staffMode && !document.documentElement.classList.contains('restoring') && !document.querySelector('.modal-bg.show')) $id('loginModal').classList.add('show'); }, 2000);
+    }
   }
 
   // ---- kayıtlı veriyi yükle ----
@@ -8916,6 +8953,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
 
   // ---- bilgisayara uygulama olarak yükleme ----
   async function pcInstall(){
+    if(window.__winExe){ const a = document.createElement('a'); a.href = 'SeyirCafe-Kurulum.exe'; a.download = 'SeyirCafe-Kurulum.exe'; document.body.appendChild(a); a.click(); a.remove(); return; }
     const ev = window.__bip;
     if(ev){ window.__bip = null; try{ ev.prompt(); await ev.userChoice; }catch(e){} return; }
     await uiConfirm('Chrome: sağ üstteki ⋮ menüsü → “Yayınla, kaydet ve paylaş” → “Sayfayı uygulama olarak yükle”.\n\nEdge: ⋯ menüsü → “Uygulamalar” → “Bu siteyi uygulama olarak yükle”.\n\nYükledikten sonra masaüstündeki SEYİR CAFE simgesinden açın; ilk girişten sonra şifre sorulmaz.');
@@ -8923,6 +8961,11 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   (function(){
     if(window.__isApp || /Android|iPhone|iPad/i.test(navigator.userAgent) || !/^https?:/.test(location.protocol) || window.__cfgId) return;
     document.body.classList.add('can-install');
+    if(/Windows/i.test(navigator.userAgent)) fetch('SeyirCafe-Kurulum.exe', { method: 'HEAD', cache: 'no-store' }).then(r => {
+      if(!r.ok || /text\/html/i.test(r.headers.get('content-type') || '')) return;
+      window.__winExe = true; try{ closed = localStorage.getItem('posExeNo') === '1'; }catch(e){ closed = false; } if(box){ box.remove(); box = null; }
+      const m = document.querySelector('[data-um="install"]'); if(m) m.lastChild.textContent = 'Windows programını indir';
+    }).catch(() => {});
     window.addEventListener('appinstalled', () => { document.body.classList.remove('can-install'); try{ localStorage.setItem('posPcNo', '1'); }catch(e){} });
     let box = null, closed = false; try{ closed = localStorage.getItem('posPcNo') === '1'; }catch(e){}
     setInterval(() => {
@@ -8930,9 +8973,9 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       if(box) return;
       box = document.createElement('div');
       box.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:900;display:flex;gap:8px';
-      box.innerHTML = '<button type="button" class="btn-save" data-a="in" style="margin:0;width:auto">💻 Bilgisayara uygulama olarak yükle</button><button type="button" class="btn-save" data-a="x" aria-label="Kapat" style="margin:0;width:auto;background:var(--ink-faint)">✕</button>';
+      box.innerHTML = '<button type="button" class="btn-save" data-a="in" style="margin:0;width:auto">' + (window.__winExe ? '💻 Windows programını indir' : '💻 Bilgisayara uygulama olarak yükle') + '</button><button type="button" class="btn-save" data-a="x" aria-label="Kapat" style="margin:0;width:auto;background:var(--ink-faint)">✕</button>';
       box.querySelector('[data-a="in"]').onclick = pcInstall;
-      box.querySelector('[data-a="x"]').onclick = () => { closed = true; try{ localStorage.setItem('posPcNo', '1'); }catch(e){} };
+      box.querySelector('[data-a="x"]').onclick = () => { closed = true; try{ localStorage.setItem(window.__winExe ? 'posExeNo' : 'posPcNo', '1'); }catch(e){} };
       document.body.appendChild(box);
     }, 1000);
   })();
@@ -8975,7 +9018,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     const sub = document.getElementById('sbSub');
     if(sub){ let nm = ''; try{ nm = (settings && settings.restName) || (APP_CONFIG.brand && APP_CONFIG.brand.name) || ''; }catch(e){} if(sub.dataset.n !== nm){ sub.dataset.n = nm; sub.innerHTML = '<span></span><small>v1.0</small>'; sub.firstChild.textContent = nm; } }
     setIcon($('#btnMenu'), 'menu'); setIcon($('#btnRefresh'), 'refresh');
-    setIcon($('#btnCO'), 'notifications'); setIcon($('#btnKitchen'), 'restaurant'); setIcon($('#btnUserMenu'), /SeyirGarson/.test(navigator.userAgent) ? 'settings' : 'more_vert');
+    setIcon($('#btnCO'), 'notifications'); setIcon($('#btnKitchen'), 'restaurant'); setIcon($('#btnUserMenu'), /SeyirGarson|SeyirPC/.test(navigator.userAgent) ? 'settings' : 'more_vert');
     document.querySelectorAll('.screen[id^="screen-"]').forEach(s => { const pi = s.querySelector('.panel-head .pi, .settings-head .icn'); const n = NAV[s.id.slice(7)]; if(pi && n && !pi.dataset.t){ pi.innerHTML = mi(n); pi.dataset.t = '1'; } });
     document.querySelectorAll('#screen-home .stat-card .swatch').forEach((s, i) => { if(!s.dataset.t){ s.innerHTML = mi(SW[i] || 'insights'); s.dataset.t = '1'; } });
     try{ homeClosed(); }catch(e){}
