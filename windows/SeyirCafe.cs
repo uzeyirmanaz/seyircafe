@@ -61,7 +61,9 @@ class MainForm : Form
             {
                 var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SeyirCafeVeri");
                 // sesli uyarı tıklama beklemesin; pencere simge durumundayken de eşitleme ve uyarı sürsün
-                var opt = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows");
+                var args = "--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";
+                if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true") args += " --remote-debugging-port=9222";   // yalnızca derleme sunucusundaki otomatik denetim
+                var opt = new CoreWebView2EnvironmentOptions(args);
                 var env = await CoreWebView2Environment.CreateAsync(null, data, opt);
                 await web.EnsureCoreWebView2Async(env);
                 Setup(web.CoreWebView2);
