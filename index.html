@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261230-1">
+<meta name="build" content="20261231-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -3355,8 +3355,9 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     renderPaymentMethods();
     fillDiscSel();
     const hist = paymentHistoryByKey[key] || [];
-    document.getElementById('ppHistory').innerHTML = hist.map(h =>
-      '<div class="pp-hist-item"><span>✓ ' + esc(h.method) + '</span><span>₺' + h.amount.toLocaleString('tr-TR', {minimumFractionDigits:2}) + '</span></div>'
+    document.getElementById('ppHistory').innerHTML = hist.map((h, i) =>
+      '<div class="pp-hist-item" style="align-items:center;gap:8px"><span style="flex:1">✓ ' + esc(h.method) + '</span><span>₺' + h.amount.toLocaleString('tr-TR', {minimumFractionDigits:2}) + '</span>' +
+      (!h.refund && h.amount > 0 && can('cancel') ? '<button type="button" class="btn-mini" data-undo="' + i + '" style="margin:0;padding:9px 12px;white-space:nowrap">↩ Geri al</button>' : '') + '</div>'
     ).join('');
   }
 
@@ -5788,6 +5789,34 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     else { updateHomeStats(); renderGunSonu(); renderOrderLines(); renderPaymentPanel(); showToast((o.waive ? 'İkram' : method) + ' ile ' + money(amount) + ' işlendi. Kalan: ' + money(nr)); }
     saveState();
   }
+  // ---- yanlış alınan ödemeyi geri alma (kayıt silinmez: ciroya eksi düzeltme satırı yazılır) ----
+  async function undoPayment(i){
+    if(!can('cancel')){ showToast('Ödemeyi geri alma yetkiniz yok (iptal yetkisi gerekir).'); return; }
+    const key = currentCartKey, h = (paymentHistoryByKey[key] || [])[i];
+    if(!h || h.refund || !(h.amount > 0)) return;
+    const sig = JSON.stringify(h), amount = +h.amount, label = orderLabel(key);
+    if(!await uiConfirm(label + '\n' + h.method + ' · ' + money(amount) + '\n\nBu ödeme geri alınsın mı? Tutar adisyonda tekrar ödenecek olarak görünür.')) return;
+    if(!(await askManagerPin())){ showToast('PIN hatalı, işlem yapılmadı.'); return; }
+    const hist = paymentHistoryByKey[key] || [], at = hist.findIndex(x => JSON.stringify(x) === sig);
+    if(at < 0){ showToast('Bu ödeme artık listede değil.'); return; }
+    const method = String(h.method);
+    let cust = null;
+    if(/^Açık Hesap/.test(method)){
+      cust = customers.find(c => c.name === method.replace(/^Açık Hesap · /, ''));
+      if(!cust){ showToast('Açık hesap müşterisi bulunamadı; bakiye düzeltilemediği için geri alınmadı.'); return; }
+      if(cust.balance + 0.005 < amount){ showToast(cust.name + ' bu borcun bir kısmını ödemiş; önce müşteri hesabını kontrol edin.', 4000); return; }
+      cust.balance = Math.round((cust.balance - amount) * 100) / 100;
+    }
+    hist.splice(at, 1);
+    paidByKey[key] = Math.max(0, Math.round(((paidByKey[key] || 0) - amount) * 100) / 100);
+    if(h.waive) logPriv('waiveLog', { ts: Date.now(), amount: -amount, reason: 'Geri alındı', label, user: uname(), fix: true });
+    else logPriv('payLog', { ts: Date.now(), amount: -amount, method: cust ? 'Açık Hesap' : method, label, user: uname(), fix: true });
+    audit('Ödeme', label + ': ' + money(amount) + ' ' + method + ' geri alındı');
+    lastSaved = ''; try{ recomputeStats(); }catch(e){} updateHomeStats(); renderGunSonu(); renderCustomers(); renderOrderLines(); renderPaymentPanel(); saveState();
+    showToast(money(amount) + ' ' + method + ' ödemesi geri alındı.');
+  }
+  $id('ppHistory').addEventListener('click', e => { const b = e.target.closest('[data-undo]'); if(b) undoPayment(+b.dataset.undo); });
+
   function finalizeOrder(key, msg){
     const hist = paymentHistoryByKey[key] || [], wv = hist.filter(h => h.waive).reduce((s, h) => s + h.amount, 0);
     logPriv('saleLog', { ts: Date.now(), label: orderLabel(key), total: cartTotal(key), gross: grossTotal(key), waived: wv, guests: Math.max(1, parseInt(guestsByKey[key]) || 1), user: uname(),
@@ -6731,7 +6760,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const R = n => rows[n || '—'] || (rows[n || '—'] = { n: n || '—', rc: 0, ciro: 0, guests: 0, qty: 0, line: 0, cn: 0, ct: 0, wn: 0, wt: 0, refund: 0 });
     saleLog.forEach(s => { if(!s || s.reopened || !inR(s.ts || 0)) return; const r = R(s.user); r.rc++; r.ciro += +s.total || 0; r.guests += +s.guests || 0; arr(s.items).forEach(i => { const q = R(i.by); q.qty += +i.qty || 0; q.line += (+i.qty || 0) * (+i.unit || 0); }); });
     cancelLog.forEach(c => { if(!c || !inR(c.ts || 0)) return; const r = R(c.by); r.cn++; r.ct += +c.total || 0; });
-    waiveLog.forEach(w => { if(!w || !inR(w.ts || 0)) return; const r = R(w.user); r.wn++; r.wt += +w.amount || 0; });
+    waiveLog.forEach(w => { if(!w || !inR(w.ts || 0)) return; const r = R(w.user); r.wn += +w.amount < 0 ? -1 : 1; r.wt += +w.amount || 0; });
     payLog.forEach(x => { if(x && x.refund && inR(x.ts || 0)) R(x.user).refund += -(+x.amount || 0); });
     return Object.values(rows).sort((x, y) => y.ciro - x.ciro || y.line - x.line);
   }
@@ -7271,6 +7300,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     lastSaved = ''; renderTableGrid(); renderSiparisMasa(); updateHomeStats(); renderGunSonu(); saveState(); renderSmKapanan();
     showToast(orderLabel(key) + ' yeniden açıldı' + (temp ? ' (geçici alanda)' : '') + (legacy ? ' (eski kayıt)' : '') + '.', 3800);
     openOrder(key, orderLabel(key), 'siparis-masa');
+    if(t === 'sale' && can('pay')){ $id('paymentPanel').style.display = 'block'; renderPaymentPanel(); }
   }
   document.addEventListener('click', e => {
     const v = e.target.closest && e.target.closest('#smKapananView'); if(!v) return;
