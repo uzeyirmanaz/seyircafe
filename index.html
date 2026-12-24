@@ -22,10 +22,10 @@
   if(u){ var l = document.createElement('link'); l.rel = 'preconnect'; l.href = u; l.crossOrigin = 'anonymous'; document.head.appendChild(l); }
   window.__pubP = (u && /^https?:/.test(location.protocol)) ? fetch(u + '/public.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }) : Promise.resolve(null);
 })();</script>
-<style>html.restoring #customerView{display:none!important}</style><script>try{if(/SeyirGarson/.test(navigator.userAgent)&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
+<style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261226-1">
+<meta name="build" content="20261227-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -35,8 +35,10 @@
 <link rel="apple-touch-icon" id="appleIcon" href="data:,">
 <script>(function(){ try{ const c = document.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d');
   x.fillStyle = '#0F1A2C'; x.fillRect(0,0,192,192); x.fillStyle = '#fff'; x.font = '800 92px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(APP_CONFIG.brand.initials, 96, 100);
-  const u = c.toDataURL('image/png'); document.getElementById('appleIcon').href = u;
-  if(/^https?:/.test(location.protocol)){ const m = { name:APP_CONFIG.brand.name, short_name:String(APP_CONFIG.brand.line1 || APP_CONFIG.brand.name).slice(0, 12), start_url: location.origin + location.pathname + (window.__cfgId ? '?i=' + window.__cfgId : ''), scope: location.origin + location.pathname.replace(/[^\/]*$/, ''), display:'standalone', background_color:'#ffffff', theme_color:'#0F1A2C', lang:'tr', icons:[{ src:u, sizes:'192x192', type:'image/png', purpose:'any' }] };
+  const own = !window.__cfgId && /^https?:/.test(location.protocol);
+  const u = c.toDataURL('image/png'); document.getElementById('appleIcon').href = own ? 'icon-192.png' : u;
+  if(own){ const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }
+  else if(/^https?:/.test(location.protocol)){ const m = { name:APP_CONFIG.brand.name, short_name:String(APP_CONFIG.brand.line1 || APP_CONFIG.brand.name).slice(0, 12), start_url: location.origin + location.pathname + (window.__cfgId ? '?i=' + window.__cfgId : ''), scope: location.origin + location.pathname.replace(/[^\/]*$/, ''), display:'standalone', background_color:'#ffffff', theme_color:'#0F1A2C', lang:'tr', icons:[{ src:u, sizes:'192x192', type:'image/png', purpose:'any' }] };
     const l = document.createElement('link'); l.rel = 'manifest'; l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type:'application/manifest+json' })); document.head.appendChild(l); }
 }catch(e){} })();</script>
 <meta name="theme-color" content="#0F1A2C">
@@ -1929,6 +1931,7 @@ body.staff.apk-app #smRegionTabs .region-tab{flex:1 0 auto;justify-content:cente
 body.staff.apk-app #smRegionTabs .region-tab{gap:3px;font-size:13px;padding-left:3px!important;padding-right:3px!important}
 body.staff.apk-app #smRegionTabs .badge{margin-left:0;padding-left:4px;padding-right:4px;font-size:11px}
 .apk-only{display:none}
+#userMenu .um-item.pc-only{display:none}body.can-install #userMenu .um-item.pc-only{display:flex}
 body.apk-app .um-item.apk-only{display:flex}
 body.apk-app.waiter-only .um-item[data-um="pages"], body.apk-app.kitchen-only .um-item[data-um="pages"]{display:none}
 body.apk-app .um-item[data-um="full"], body.apk-app .um-item[data-um="sound"]{display:none}
@@ -2023,6 +2026,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     <div class="um-head" id="umWho"></div>
     <div class="um-item apk-only" data-um="pages"><span class="um-ic">☰</span>Tüm sayfalar</div>
     <div class="um-item apk-only" data-um="cols"><span class="um-ic">▦</span>Masa dizilişi<span class="um-fs um-cols"><b data-cols="1">1</b><b data-cols="2">2</b><b data-cols="3">3</b><b data-cols="4">4</b></span></div>
+    <div class="um-item pc-only" data-um="install"><span class="um-ic">💻</span>Bilgisayara yükle</div>
     <div class="um-item" data-um="ai"><span class="um-ic">✨</span>Yapay Zeka</div>
     <div class="um-item" data-um="night"><span class="um-ic">🌙</span>Gece Modu<span class="um-sw" id="umNight"></span></div>
     <div class="um-item" data-um="full"><span class="um-ic">⛶</span>Tam Ekran<span class="um-sw" id="umFull"></span></div>
@@ -5144,7 +5148,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
         if(u.uid){
           if(RT.local || !RT.uid || RT.uid() !== u.uid){ sessionStorage.removeItem('posUser'); return; }
           let r = null, offline = false; try{ r = await RT.get('staffRoles/' + u.uid); }catch(e){ offline = true; }
-          if(offline && /SeyirGarson/.test(navigator.userAgent)) return;   // internet yoksa oturum silinmez, sonraki açılışta denenir
+          if(offline && window.__isApp) return;   // internet yoksa oturum silinmez, sonraki açılışta denenir
           if(!r || r.blocked === true){ sessionStorage.removeItem('posUser'); try{ RT.staffLogout && RT.staffLogout(); }catch(e){} return; }
           u.ad = r.ad; u.gorev = r.gorev; u.bolge = r.bolge || '';
           if(u.owner){ if(r.owner !== true){ sessionStorage.removeItem('posUser'); try{ RT.staffLogout && RT.staffLogout(); }catch(e){} return; } RT.setOwner && RT.setOwner(u.uid); }
@@ -6786,6 +6790,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const cb = e.target.closest('[data-cols]'); if(cb){ appCols(+cb.dataset.cols); return; }
       const it = e.target.closest('[data-um]'); if(!it) return; const a = it.dataset.um;
       if(a === 'cols') return;
+      if(a === 'install'){ open(false); pcInstall(); return; }
       if(a === 'pages'){ e.stopPropagation(); open(false); $id('sidebar').classList.add('open'); }
       else if(a === 'ai'){ open(false); $id('btnAsk').click(); }
       else if(a === 'night'){ $id('eyeToggle').click(); render(); }
@@ -8879,6 +8884,12 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     }, { passive: true });
   }
 
+  // ---- bilgisayar / ana ekran uygulaması: cihaz hatırlanır, doğrudan giriş ekranı ----
+  if(window.__isApp && !/SeyirGarson/.test(navigator.userAgent)){
+    setInterval(() => { if(staffMode && curUser){ try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} } }, 1000);   // yalnızca Çıkış siler
+    setTimeout(() => { if(!staffMode && !document.documentElement.classList.contains('restoring')) $id('loginModal').classList.add('show'); }, 2500);
+  }
+
   // ---- kayıtlı veriyi yükle ----
   try{
     const raw = localStorage.getItem(STORE_KEY); let s = null;
@@ -8899,6 +8910,29 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:900;display:flex;gap:8px';
       box.innerHTML = '<a class="btn-save" href="' + APK + '" download style="margin:0;flex:1;text-align:center;text-decoration:none">📲 Garson uygulamasını indir (APK)</a><button type="button" class="btn-save" aria-label="Kapat" style="margin:0;width:auto;background:var(--ink-faint)">✕</button>';
       box.querySelector('button').onclick = () => { closed = true; };
+      document.body.appendChild(box);
+    }, 1000);
+  })();
+
+  // ---- bilgisayara uygulama olarak yükleme ----
+  async function pcInstall(){
+    const ev = window.__bip;
+    if(ev){ window.__bip = null; try{ ev.prompt(); await ev.userChoice; }catch(e){} return; }
+    await uiConfirm('Chrome: sağ üstteki ⋮ menüsü → “Yayınla, kaydet ve paylaş” → “Sayfayı uygulama olarak yükle”.\n\nEdge: ⋯ menüsü → “Uygulamalar” → “Bu siteyi uygulama olarak yükle”.\n\nYükledikten sonra masaüstündeki SEYİR CAFE simgesinden açın; ilk girişten sonra şifre sorulmaz.');
+  }
+  (function(){
+    if(window.__isApp || /Android|iPhone|iPad/i.test(navigator.userAgent) || !/^https?:/.test(location.protocol) || window.__cfgId) return;
+    document.body.classList.add('can-install');
+    window.addEventListener('appinstalled', () => { document.body.classList.remove('can-install'); try{ localStorage.setItem('posPcNo', '1'); }catch(e){} });
+    let box = null, closed = false; try{ closed = localStorage.getItem('posPcNo') === '1'; }catch(e){}
+    setInterval(() => {
+      if(closed || !staffMode || !document.body.classList.contains('can-install')){ if(box){ box.remove(); box = null; } return; }
+      if(box) return;
+      box = document.createElement('div');
+      box.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:900;display:flex;gap:8px';
+      box.innerHTML = '<button type="button" class="btn-save" data-a="in" style="margin:0;width:auto">💻 Bilgisayara uygulama olarak yükle</button><button type="button" class="btn-save" data-a="x" aria-label="Kapat" style="margin:0;width:auto;background:var(--ink-faint)">✕</button>';
+      box.querySelector('[data-a="in"]').onclick = pcInstall;
+      box.querySelector('[data-a="x"]').onclick = () => { closed = true; try{ localStorage.setItem('posPcNo', '1'); }catch(e){} };
       document.body.appendChild(box);
     }, 1000);
   })();
