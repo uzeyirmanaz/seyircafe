@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20261231-2">
+<meta name="build" content="20261231-3">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2752,7 +2752,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
             <div class="panel-head"><div class="pi">💲</div><div><h2>Gün Sonu Raporu</h2><p>Bugünkü kasa dökümü</p></div><button class="btn-mini" id="btnGsCsv">⬇ CSV</button><button class="btn-mini" id="btnCloseDay">Günü Kapat</button></div>
             <div class="plist">
               <div class="prow"><span class="pic">💵</span><div class="pmain"><b>Nakit</b></div><span class="pval" id="gsCashValue">₺0,00</span></div>
-              <div class="prow"><span class="pic">💳</span><div class="pmain"><b>Kart / Diğer</b></div><span class="pval" id="gsCardValue">₺0,00</span></div>
+              <div id="gsMethods" style="display:contents"></div>
               <div class="prow"><span class="pic">👥</span><div class="pmain"><b>Ağırlanan misafir</b></div><span class="pval" id="gsGuestValue">0</span></div>
               <div class="prow"><span class="pic">Σ</span><div class="pmain"><b>Toplam satış</b></div><span class="pval" id="gsTotalValue">₺0,00</span></div>
               <div class="prow"><span class="pic">📒</span><div class="pmain"><b>Açık hesaba yazılan</b><span>Tahsil edilmedi, müşteri bakiyesine eklendi</span></div><span class="pval" id="gsOpen">₺0,00</span></div>
@@ -4320,10 +4320,23 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     const expenseTotal = giderler.filter(g => g.date === new Date().toLocaleDateString('tr-TR')).reduce((s, g) => s + g.amount, 0);
     document.getElementById('homeExpenseValue').textContent = '₺' + expenseTotal.toLocaleString('tr-TR', {minimumFractionDigits:2});
   }
+  // ---- ödeme türü dökümü: "Kart / Diğer" yerine her tür kendi adıyla ----
+  function payBreakdown(pays){ const m = {}; pays.forEach(p => { if(!p) return; const k = String(p.method || 'Belirtilmemiş'); m[k] = (m[k] || 0) + (+p.amount || 0); }); Object.keys(m).forEach(k => { m[k] = Math.round(m[k] * 100) / 100; }); return m; }
+  // Nakit ve Açık Hesap dışındaki türler: açık olan ödeme tipleri + tutarı olanlar (büyükten küçüğe)
+  function otherMethods(m){
+    const set = new Set((payTypes || []).filter(p => p.on).map(p => p.name)); Object.keys(m).forEach(k => { if(Math.abs(m[k]) > 0.005) set.add(k); });
+    return [...set].filter(k => k !== 'Nakit' && k !== 'Açık Hesap').sort((a, b) => (m[b] || 0) - (m[a] || 0));
+  }
+  const payIcon = n => /iban|havale|eft/i.test(n) ? '🏦' : /yemek|multinet|ticket|sodexo|pluxee|metropol|edenred/i.test(n) ? '🍽️' : /kart/i.test(n) ? '💳' : '💰';
+  function renderPayMethods(){
+    const box = document.getElementById('gsMethods'); if(!box) return;
+    const m = payBreakdown(todayPays());
+    box.innerHTML = otherMethods(m).map(k => '<div class="prow"><span class="pic">' + payIcon(k) + '</span><div class="pmain"><b>' + esc(k) + '</b></div><span class="pval">₺' + (m[k] || 0).toLocaleString('tr-TR', {minimumFractionDigits:2}) + '</span></div>').join('');
+  }
   function renderGunSonu(){
     recomputeStats();
     document.getElementById('gsCashValue').textContent = '₺' + dailyStats.cashTotal.toLocaleString('tr-TR', {minimumFractionDigits:2});
-    document.getElementById('gsCardValue').textContent = '₺' + dailyStats.cardTotal.toLocaleString('tr-TR', {minimumFractionDigits:2});
+    try{ renderPayMethods(); }catch(e){ console.error(e); }
     document.getElementById('gsGuestValue').textContent = String(dailyStats.guests);
     document.getElementById('gsTotalValue').textContent = '₺' + dailyStats.sales.toLocaleString('tr-TR', {minimumFractionDigits:2});
     try{ renderGunSonuExtra(); }catch(e){}
@@ -6020,7 +6033,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const wv = todayWaives().reduce((s, p) => s + p.amount, 0), kdv = todayKdv(), exp = todayExpense(), col = todayCols().reduce((s, p) => s + p.amount, 0);
     $id('gsOpen').textContent = money(dailyStats.openTotal || 0); $id('gsWaive').textContent = money(wv); $id('gsKdv').textContent = money(kdv);
     $id('gsExp').textContent = money(exp); $id('gsCol').textContent = money(col); $id('gsNet').textContent = money(dailyStats.sales - (dailyStats.openTotal || 0) - exp);
-    $id('repDays').innerHTML = dayReports.length ? dayReports.slice(0, 30).map(d => '<div class="prow"><span class="pic">📅</span><div class="pmain"><b>' + new Date(d.ts).toLocaleDateString('tr-TR') + ' ' + hhmm(d.ts) + '</b><span>Nakit ' + money(d.cash) + ' · Kart/Diğer ' + money(d.card) + ' · Açık hesap ' + money(d.open) + ' · ' + d.orders + ' adisyon · ' + d.guests + ' misafir · Gider ' + money(d.expense) + ' · KDV ' + money(d.kdv) + (d.counted != null ? ' · Sayılan nakit ' + money(d.counted) + ' (fark ' + (d.diff > 0 ? '+' : '') + money(d.diff) + ')' : '') + '</span></div><span class="pval">' + money(d.sales) + '</span></div>').join('') : '<p style="color:var(--ink-faint);padding:8px;">Henüz kapatılmış gün yok.</p>';
+    $id('repDays').innerHTML = dayReports.length ? dayReports.slice(0, 30).map(d => '<div class="prow"><span class="pic">📅</span><div class="pmain"><b>' + new Date(d.ts).toLocaleDateString('tr-TR') + ' ' + hhmm(d.ts) + '</b><span>Nakit ' + money(d.cash) + (d.types ? arr(d.types).map(t => ' · ' + esc(t.m) + ' ' + money(t.v)).join('') : d.card ? ' · Kart ve diğer (eski kayıt) ' + money(d.card) : '') + ' · Açık hesap ' + money(d.open) + ' · ' + d.orders + ' adisyon · ' + d.guests + ' misafir · Gider ' + money(d.expense) + ' · KDV ' + money(d.kdv) + (d.counted != null ? ' · Sayılan nakit ' + money(d.counted) + ' (fark ' + (d.diff > 0 ? '+' : '') + money(d.diff) + ')' : '') + '</span></div><span class="pval">' + money(d.sales) + '</span></div>').join('') : '<p style="color:var(--ink-faint);padding:8px;">Henüz kapatılmış gün yok.</p>';
   }
   function closeDay(){
     recomputeStats();
@@ -6031,7 +6044,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       fields: [{ id: 'cnt', label: 'Kasada sayılan nakit (₺)', type: 'number', step: '0.01', value: '' }, { id: 'note', label: 'Not (isteğe bağlı)', value: '' }], okText: 'Günü kapat',
       onOk(v){
         const has = Number.isFinite(v.cnt), diff = has ? Math.round((v.cnt - expected) * 100) / 100 : null;
-        const rep = { ts: Date.now(), sales: dailyStats.sales, cash: dailyStats.cashTotal, card: dailyStats.cardTotal, open: dailyStats.openTotal || 0, guests: dailyStats.guests, orders: todaySales().length, expense: todayExpense(), kdv: todayKdv() };
+        const rep = { ts: Date.now(), sales: dailyStats.sales, cash: dailyStats.cashTotal, card: dailyStats.cardTotal, types: Object.entries(payBreakdown(todayPays())).filter(([k, v]) => k !== 'Nakit' && k !== 'Açık Hesap' && Math.abs(v) > 0.005).map(([m, v]) => ({ m, v })), open: dailyStats.openTotal || 0, guests: dailyStats.guests, orders: todaySales().length, expense: todayExpense(), kdv: todayKdv() };
         if(has){ rep.counted = v.cnt; rep.expected = expected; rep.diff = diff; rep.by = uname(); if(v.note) rep.note = v.note; }
         dayReports.unshift(rep); closedAt = Date.now();
         audit('Gün sonu', 'Gün kapatıldı' + (has ? ' · sayılan nakit ' + tl(v.cnt) + ', fark ' + (diff > 0 ? '+' : '') + tl(diff) : ''));
@@ -8258,8 +8271,8 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   const ctDiff = (a, b) => Math.round((ctDate(b) - ctDate(a)) / 864e5);
   const ctShort = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + '₺' + (a >= 1e6 ? (a / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' Mn' : Math.round(a).toLocaleString('tr-TR')); };
   function ctData(){
-    const D = {}, get = k => D[k] || (D[k] = { sales: 0, cash: 0, open: 0, exp: 0, n: 0, guests: 0, waive: 0 });
-    payLog.forEach(p => { if(!p || !p.ts) return; const o = get(ctBizKey(p.ts)), a = +p.amount || 0; o.sales += a; if(p.method === 'Nakit') o.cash += a; else if(p.method === 'Açık Hesap') o.open += a; });
+    const D = {}, get = k => D[k] || (D[k] = { sales: 0, cash: 0, open: 0, exp: 0, n: 0, guests: 0, waive: 0, m: {} });
+    payLog.forEach(p => { if(!p || !p.ts) return; const o = get(ctBizKey(p.ts)), a = +p.amount || 0; o.sales += a; if(p.method === 'Nakit') o.cash += a; else if(p.method === 'Açık Hesap') o.open += a; else { const k = String(p.method || 'Belirtilmemiş'); o.m[k] = (o.m[k] || 0) + a; } });
     saleLog.forEach(x => { if(!x || !x.ts) return; const o = get(ctBizKey(x.ts)); o.n++; o.guests += (+x.guests || 0); });
     waiveLog.forEach(x => { if(x && x.ts) get(ctBizKey(x.ts)).waive += (+x.amount || 0); });
     giderler.forEach(g => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(g.date || '')); if(m) get(m[3] + '-' + ct2(m[2]) + '-' + ct2(m[1])).exp += (+g.amount || 0); });
@@ -8278,8 +8291,8 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     return [t, t];
   }
   function ctSum(D, a, b){
-    const r = { sales: 0, cash: 0, open: 0, exp: 0, n: 0, guests: 0, waive: 0, days: 0, best: null };
-    Object.keys(D).forEach(k => { if(k < a || k > b) return; const o = D[k]; ['sales', 'cash', 'open', 'exp', 'n', 'guests', 'waive'].forEach(f => { r[f] += o[f]; }); if(o.sales > 0){ r.days++; if(!r.best || o.sales > r.best.v) r.best = { k, v: o.sales }; } });
+    const r = { sales: 0, cash: 0, open: 0, exp: 0, n: 0, guests: 0, waive: 0, days: 0, best: null, m: {} };
+    Object.keys(D).forEach(k => { if(k < a || k > b) return; const o = D[k]; ['sales', 'cash', 'open', 'exp', 'n', 'guests', 'waive'].forEach(f => { r[f] += o[f]; }); Object.keys(o.m).forEach(x => { r.m[x] = (r.m[x] || 0) + o.m[x]; }); if(o.sales > 0){ r.days++; if(!r.best || o.sales > r.best.v) r.best = { k, v: o.sales }; } });
     r.card = r.sales - r.cash - r.open; r.net = r.sales - r.open - r.exp; return r;
   }
   function ctBuckets(D, a, b, g){
@@ -8314,19 +8327,21 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     document.querySelectorAll('#ctSeg button').forEach(x => x.classList.toggle('on', x.dataset.g === g));
     const D = ctData(), T = ctSum(D, a, b), pa = ctAdd(a, -nd), pb = ctAdd(a, -1), PV = ctSum(D, pa, pb), B = ctBuckets(D, a, b, g);
     const dl = (v, pv) => pv > 0 ? '<em class="' + (v >= pv ? 'up' : 'dn') + '">' + (v >= pv ? '▲ ' : '▼ ') + Math.abs((v - pv) / pv * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + '% önceki dönem (' + money(pv) + ')</em>' : '<em>Önceki dönemde veri yok</em>';
+    const mt = otherMethods(T.m);
     const K = (l, v, x, cls) => '<div class="ct-kpi ' + (cls || '') + '"><small>' + l + '</small><b>' + v + '</b>' + (x || '') + '</div>';
     $id('ctKpis').innerHTML = K('Toplam ciro', money(T.sales), dl(T.sales, PV.sales), 'main') + K('Net kazanç', money(T.net), '<em>ciro − açık hesap − gider</em>') + K('Gider', money(T.exp), dl(T.exp, PV.exp).replace(/class="(up|dn)"/, 'class=""')) +
-      K('Nakit', money(T.cash)) + K('Kart / Diğer', money(T.card)) + K('Açık hesap', money(T.open)) + K('Adisyon', String(T.n), '<em>ortalama ' + money(T.n ? T.sales / T.n : 0) + '</em>') + K('Misafir', String(T.guests), '<em>kişi başı ' + money(T.guests ? T.sales / T.guests : 0) + '</em>') +
+      K('Nakit', money(T.cash)) + mt.map(x => K(esc(x), money(T.m[x] || 0))).join('') + K('Açık hesap', money(T.open)) + K('Adisyon', String(T.n), '<em>ortalama ' + money(T.n ? T.sales / T.n : 0) + '</em>') + K('Misafir', String(T.guests), '<em>kişi başı ' + money(T.guests ? T.sales / T.guests : 0) + '</em>') +
       K('Günlük ortalama', money(T.days ? T.sales / T.days : 0), '<em>' + T.days + ' satışlı gün</em>') + K('En yüksek gün', T.best ? money(T.best.v) : '—', T.best ? '<em>' + ctDate(T.best.k).toLocaleDateString('tr-TR') + '</em>' : '') + K('İkram / ödenmez', money(T.waive));
     const fd = k => ctDate(k).toLocaleDateString('tr-TR');
     $id('ctChartTitle').textContent = (g === 'day' ? 'Günlük' : g === 'month' ? 'Aylık' : 'Yıllık') + ' ciro';
     $id('ctChartSub').textContent = fd(a) + ' – ' + fd(b) + ' · ' + nd + ' gün';
     $id('ctChart').innerHTML = T.sales || T.exp || T.n ? ctSvg(B) : '<div class="ct-empty">Bu aralıkta ödeme kaydı yok.</div>';
     const c = x => x ? money(x) : '<span class="zero">—</span>';
-    $id('ctTable').innerHTML = '<table class="ct-table"><thead><tr><th>Dönem</th><th>Ciro</th><th>Nakit</th><th>Kart/Diğer</th><th>Açık hesap</th><th>Gider</th><th>Net</th><th>Adisyon</th></tr></thead><tbody>' +
-      B.slice().reverse().map(x => '<tr><td>' + esc(x.label) + '</td><td>' + c(x.sales) + '</td><td>' + c(x.cash) + '</td><td>' + c(x.card) + '</td><td>' + c(x.open) + '</td><td>' + c(x.exp) + '</td><td>' + (x.sales || x.exp ? money(x.net) : '<span class="zero">—</span>') + '</td><td>' + (x.n || '<span class="zero">—</span>') + '</td></tr>').join('') +
-      '</tbody><tfoot><tr><td>Toplam</td><td>' + money(T.sales) + '</td><td>' + money(T.cash) + '</td><td>' + money(T.card) + '</td><td>' + money(T.open) + '</td><td>' + money(T.exp) + '</td><td>' + money(T.net) + '</td><td>' + T.n + '</td></tr></tfoot></table>';
-    ctLast = { B, T, a, b, g };
+    const head = mt.map(x => '<th>' + esc(x) + '</th>').join('');
+    $id('ctTable').innerHTML = '<table class="ct-table"><thead><tr><th>Dönem</th><th>Ciro</th><th>Nakit</th>' + head + '<th>Açık hesap</th><th>Gider</th><th>Net</th><th>Adisyon</th></tr></thead><tbody>' +
+      B.slice().reverse().map(x => '<tr><td>' + esc(x.label) + '</td><td>' + c(x.sales) + '</td><td>' + c(x.cash) + '</td>' + mt.map(k => '<td>' + c(x.m[k]) + '</td>').join('') + '<td>' + c(x.open) + '</td><td>' + c(x.exp) + '</td><td>' + (x.sales || x.exp ? money(x.net) : '<span class="zero">—</span>') + '</td><td>' + (x.n || '<span class="zero">—</span>') + '</td></tr>').join('') +
+      '</tbody><tfoot><tr><td>Toplam</td><td>' + money(T.sales) + '</td><td>' + money(T.cash) + '</td>' + mt.map(k => '<td>' + money(T.m[k] || 0) + '</td>').join('') + '<td>' + money(T.open) + '</td><td>' + money(T.exp) + '</td><td>' + money(T.net) + '</td><td>' + T.n + '</td></tr></tfoot></table>';
+    ctLast = { B, T, a, b, g, mt };
   }
   $id('ctPills').addEventListener('click', e => { const bt = e.target.closest('[data-p]'); if(!bt) return; ctPreset = bt.dataset.p; ctGroup = ''; const r = ctPresetRange(ctPreset); $id('ctFrom').value = r[0]; $id('ctTo').value = r[1]; renderCiro(); });
   ['ctFrom', 'ctTo'].forEach(i => $id(i).addEventListener('change', () => { ctPreset = ''; ctGroup = ''; renderCiro(); }));
@@ -8340,8 +8355,9 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   });
   $id('ctChart').addEventListener('pointerleave', () => { const t = $id('ctTip'); if(t) t.style.display = 'none'; });
   $id('ctCsv').addEventListener('click', () => {
-    if(!ctLast) return; const r = [['Dönem', 'Ciro', 'Nakit', 'Kart/Diğer', 'Açık hesap', 'Gider', 'Net', 'Adisyon']];
-    ctLast.B.forEach(x => r.push([x.label, x.sales, x.cash, x.card, x.open, x.exp, x.net, x.n])); const T = ctLast.T; r.push(['TOPLAM', T.sales, T.cash, T.card, T.open, T.exp, T.net, T.n]);
+    if(!ctLast) return; const mt = ctLast.mt, r = [['Dönem', 'Ciro', 'Nakit'].concat(mt, ['Açık hesap', 'Gider', 'Net', 'Adisyon'])];
+    const line = (l, x) => [l, x.sales, x.cash].concat(mt.map(k => x.m[k] || 0), [x.open, x.exp, x.net, x.n]);
+    ctLast.B.forEach(x => r.push(line(x.label, x))); r.push(line('TOPLAM', ctLast.T));
     downloadFile('ciro-' + ctLast.a + '_' + ctLast.b + '.csv', csvOf(r));
   });
     // ======================================================================
