@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270102-1">
+<meta name="build" content="20270103-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1997,6 +1997,35 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
 #screen-order .of-btns{display:flex;gap:10px}
 #screen-order .of-btns button{flex:1;margin:0;min-height:50px;border-radius:10px;font-size:.95rem}
 @media print{#screen-order .oa-tools,#screen-order .oa-top,#screen-order .of-btns,#screen-order .ol-more,#screen-order .ol-acts{display:none!important}#screen-order .order-foot{position:static;box-shadow:none}}
+
+/* kullanıcılar ve yetkiler */
+.um-wrap{max-width:620px;margin:0 auto}
+.um-wrap h2{margin:0;font-size:1.15rem}.um-wrap h4{margin:18px 4px 8px;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint)}
+.usr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.usr-head p{margin:3px 0 0;font-size:.82rem;color:var(--ink-faint)}
+.usr-new,.usr-save{border:0;border-radius:12px;background:#d32f2f;color:#fff;font:inherit;font-weight:800;cursor:pointer;min-height:46px;padding:0 18px}
+.usr-list,.pm-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.usr{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.usr:first-child{border-top:0}.usr:hover{background:var(--panel-2)}
+.usr-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel-2);border:1px solid var(--line);font-weight:800;flex:none}
+.usr.dim .usr-av,.usr.dim .usr-main{opacity:.5}
+.usr-main{flex:1;min-width:0}.usr-main b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.usr-main small{color:var(--ink-faint);font-size:.8rem}
+.usr-st{font-size:.72rem;font-weight:800;border-radius:20px;padding:4px 10px;white-space:nowrap}.usr-st.on{background:rgba(79,145,48,.14);color:#4f9130}.usr-st.off{background:rgba(211,47,47,.12);color:#d32f2f}.usr-st.old{background:#fff3c4;color:#5c4200}
+.usr-go{color:var(--ink-faint);font-size:1.2rem}.usr-empty{padding:18px;margin:0;color:var(--ink-faint)}
+.usr-link{display:block;border:0;background:transparent;color:var(--ink-dim);font:inherit;font-weight:700;font-size:.86rem;padding:14px 4px;cursor:pointer}.pm-back{padding-top:0}
+.usr-warn{display:flex;align-items:center;gap:12px;background:#fff3c4;color:#5c4200;border-radius:12px;padding:12px 14px;margin:0 0 14px}.usr-warn div{flex:1}.usr-warn span{display:block;font-size:.8rem}.usr-warn button{border:0;border-radius:10px;background:#5c4200;color:#fff;font:inherit;font-weight:800;min-height:40px;padding:0 14px;cursor:pointer}
+.modal-box.usr-box{width:min(440px,94vw);max-height:92vh;overflow:auto;text-align:left;box-sizing:border-box}
+.usr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.usr-top h3{margin:0}.usr-x{border:0;background:var(--panel-2);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer}
+.usr-lb{display:block;margin:12px 0 5px;font-size:.76rem;font-weight:700;color:var(--ink-faint)}
+.usr-box input,.usr-box select{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+.usr-chips{display:flex;flex-wrap:wrap;gap:8px}.usr-chips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:22px;min-height:40px;padding:0 14px;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}.usr-chips button.on{background:#d32f2f;border-color:#d32f2f;color:#fff}
+.usr-can{margin:8px 2px 0;font-size:.78rem;color:var(--ink-faint);line-height:1.45}
+.usr-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}.pm-card .usr-row:first-child{border-top:0}.usr-box .usr-row{padding:14px 0 0;border:0}
+.usr-row>span{flex:1}.usr-row b{display:block;font-size:.92rem}.usr-row small{display:block;color:var(--ink-faint);font-size:.78rem;line-height:1.35}
+.pm-sw{position:relative;flex:none;width:52px;height:30px;border-radius:30px;border:0;background:#bdb6ae;cursor:pointer;padding:0}.pm-sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.pm-sw.on{background:#4f9130}.pm-sw.on::after{left:25px}
+.pm-seg{display:flex;gap:6px;padding:8px}.pm-seg button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:.83rem;font-weight:700;cursor:pointer}.pm-seg button.on{background:#d32f2f;border-color:#d32f2f;color:#fff}
+.pm-note{margin:12px 4px 0;font-size:.8rem;color:var(--ink-faint)}
+.usr-err{color:#d32f2f;font-size:.84rem;min-height:18px;margin:10px 0 4px}.usr-save{width:100%;min-height:50px}.usr-save:disabled{opacity:.6}
+.usr-del{width:100%;margin-top:8px;border:0;background:transparent;color:#d32f2f;font:inherit;font-weight:700;min-height:44px;cursor:pointer}
 </style>
 </head>
 <body data-theme="light">
@@ -2307,52 +2336,17 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
 
         <!-- USERS -->
         <div class="screen" id="screen-users">
-          <div class="panel-card">
-            <div class="panel-head"><div class="pi">👥</div><div><h2>Kullanıcılar</h2><p>Kayıtlı kullanıcılar</p></div></div>
-            <div class="plist" id="usersList">
-              
-            </div>
-          </div>
-          <div class="modal-card">
-            <h2>Kullanıcı Ekle</h2>
-            <p class="sub">Yeni eklemek istediğiniz kullanıcının bilgilerini giriniz</p>
-            <div class="field"><label>Görev Seçiniz</label>
-              <select id="selGorev">
-                <option>Garson</option>
-                
-                <option>Kasa</option>
-                <option>Müdür</option>
-                <option>Çağrı Merkezi</option>
-                <option>Mutfak</option>
-              </select>
-            </div>
-            <div class="field-row">
-              <div class="field"><label>Ad Soyad</label><input id="inpAdSoyad" placeholder=""></div>
-              <div class="field"><label>E-Mail (İsteğe Bağlı)</label><input id="inpEmail" placeholder=""></div>
-            </div>
-            <div class="field-row">
-              <div class="field"><label>Telefon (İsteğe Bağlı)</label><input id="inpTelefon" placeholder="+90"></div>
-              <div class="field"><label>Şifre (en az 6 karakter)</label><input id="inpSifre" type="password" placeholder="••••" autocomplete="new-password"></div>
-            </div>
-            <div class="field"><label>Bölge Seçiniz</label>
-              <select id="selBolge">
-                <option>—</option>
-                <option>Salon</option>
-                <option>Bahçe</option>
-                <option>Teras</option>
-              </select>
-            </div>
-            <div class="toggle-row"><div class="mini-toggle off" id="tglBlocked" data-toggle><span class="k"></span></div><div class="name">Kullanıcı girişi engellensin</div></div>
-            <div style="font-size:.78rem;color:var(--ink-faint);margin-top:4px;">Personel <b>Ad Soyad + şifre</b> ile girer. Şifre en az 6 karakter olmalı (Sunucu hesabı bunu şart koşar). Şifre veritabanına yazılmaz.</div>
-            <div id="usrErr" style="color:var(--red);font-size:.85rem;min-height:18px;margin:6px 0;"></div>
-            <button class="btn-add" id="btnEkleKullanici">Ekle</button>
-            <div style="clear:both;"></div>
+          <div class="um-wrap">
+            <div class="usr-warn" id="usrLegacy" style="display:none"><div><b>Eski ortak giriş açık</b><span>Bu açıkken silinen bir kullanıcı da verilere ulaşabilir. Kapatmanızı öneririz.</span></div><button type="button" id="btnLegacyOff">Kapat</button></div>
+            <div class="usr-head"><div><h2>Kullanıcılar</h2><p id="usrCount"></p></div><button type="button" class="usr-new" id="btnUserNew">＋ Yeni kullanıcı</button></div>
+            <div class="usr-list" id="usersList"></div>
+            <button type="button" class="usr-link" id="btnGoPerms">🛡️ Görev yetkilerini düzenle ›</button>
           </div>
         </div>
 
         <!-- PERMISSIONS -->
         <div class="screen" id="screen-perms">
-          <div class="perm-table" id="permBox"></div>
+          <div class="um-wrap" id="permBox"></div>
         </div>
 
         <!-- TABLES / SALON -->
@@ -3371,7 +3365,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
   mpEl('ppClose').addEventListener('click', () => { mpEl('paymentPanel').style.display = 'none'; });
   document.addEventListener('keydown', e => { if(e.key === 'Escape'){ mpEl('paymentPanel').style.display = 'none'; mpEl('mpCart').classList.remove('show'); } });
   document.getElementById('btnCustomItem').addEventListener('click', () => {
-    if(!can('orders')) return;
+    if(!can('orders') || !can('custom')){ showToast('Özel ürün girme yetkiniz yok.'); return; }
     openForm({ title: 'Özel Ürün', fields: [{ id: 'n', label: 'Ürün adı' }, { id: 'u', label: 'Birim fiyat (₺)', type: 'number', step: '0.01', value: 0 }, { id: 'q', label: 'Adet', type: 'number', value: 1 }],
       onOk(v){ if(!v.n) return 'Ürün adı gerekli.'; if(!(v.u >= 0) || !(v.q > 0)) return 'Fiyat ve adet geçerli olmalı.';
         carts[currentCartKey].push({ name: v.n, sub: 'tam', unit: Math.round(v.u * 100) / 100, qty: v.q, by: uname(), at: Date.now() }); afterOrderChange(); showToast(v.n + ' eklendi.'); } });
@@ -4883,9 +4877,10 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
   const ROLES = ['Garson', 'Kurye', 'Kasa', 'Müdür', 'Çağrı Merkezi', 'Mutfak'];
   const PERM_DEFS = [
     ['orders', 'Sipariş alma / adisyon düzenleme', 'Masa, paket ve gel-al adisyonuna ürün ekleme, not yazma, mutfağa gönderme', [1, 0, 1, 1, 1, 0]],
-    ['pay', 'Ödeme alma', 'Tahsilat, hesap bölme, açık hesaba yazma', [1, 1, 1, 1, 1, 0]],
+    ['pay', 'Ödeme alma', 'Tahsilat, hesap bölme, açık hesaba yazma', [0, 1, 1, 1, 1, 0]],
     ['discount', 'İndirim ve ikram', 'İndirim uygulama, ödenmez / ikram işaretleme', [0, 0, 1, 1, 0, 0]],
     ['cancel', 'İptal yetkisi', 'Adisyon iptali ve mutfağa gitmiş ürünü silme / azaltma', [0, 0, 1, 1, 0, 0]],
+    ['custom', 'Özel ürün girme', 'Menüde olmayan ürünü adı ve fiyatıyla elle yazma', [0, 0, 1, 1, 0, 0]],
     ['move', 'Masa taşıma / birleştirme', 'Adisyonu başka masaya taşıma', [1, 0, 1, 1, 1, 0]],
     ['kitchen', 'Mutfak ekranı (işlem yapabilir)', '"Okudum anladım", hazır / teslim işaretleme ve sesli uyarı', [0, 0, 0, 1, 0, 1]],
     ['kitchenView', 'Mutfak ekranını görme (müdahale edemez)', 'Mutfak siparişlerini yalnızca izler; işaretleme yapamaz, uyarı sesi çıkmaz', [0, 0, 1, 1, 0, 1]],
@@ -4898,8 +4893,9 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     ['users', 'Kullanıcı ve yetki yönetimi', 'Kullanıcı ekleme, şifre, yetki tablosu', [0, 0, 0, 1, 0, 0]],
     ['settings', 'Ayarlar ve dijital menü', 'Restoran ayarları, ödeme tipleri, QR menü', [0, 0, 0, 1, 0, 0]]
   ];
+  const PERM_SHORT = { orders: 'sipariş', pay: 'ödeme', discount: 'indirim/ikram', cancel: 'iptal', custom: 'özel ürün', move: 'masa taşıma', kitchen: 'mutfak işlemi', kitchenView: 'mutfağı görme', customers: 'müşteriler', expenses: 'gider', stock: 'stok', reports: 'raporlar', tables: 'masa düzeni', menu: 'menü', users: 'kullanıcılar', settings: 'ayarlar' };
   const SCR_PERM = {
-    home: 'reports', 'siparis-masa': 'orders', order: ['orders', 'pay'], mutfak: ['kitchen', 'kitchenView'], stok: 'stock',
+    home: 'reports', 'siparis-masa': ['orders', 'pay'], order: ['orders', 'pay'], mutfak: ['kitchen', 'kitchenView'], stok: 'stock',
     tables: 'tables', urunler: 'menu', birimler: 'menu', ozellikler: 'menu', kdv: 'menu', indirimler: 'menu', mutfakgruplari: 'menu', odenmezler: 'menu',
     digitalmenu: 'settings', ai: 'settings', settings: 'settings', musteriler: 'customers', gider: 'expenses', zayi: 'expenses', users: 'users', perms: 'users',
     ciro: 'reports', 'rapor-urun': 'reports', 'rapor-gunsonu': 'reports', 'rapor-vardiya': 'reports', 'rapor-personel': 'reports', 'rapor-istatistik': 'reports', 'rapor-fire': 'reports'
@@ -4908,6 +4904,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
   perms = defaultPerms();
   function normPerms(src){
     const p = defaultPerms();
+    if(src && typeof src === 'object' && !src.custom && Array.isArray(src.pay)) src = Object.assign({}, src, { pay: ROLES.map((r, i) => r === 'Garson' ? 0 : src.pay[i]) });   // eski kayıt: garson uygulamada zaten ödeme alamıyordu
     if(src && typeof src === 'object') Object.keys(p).forEach(k => { if(Array.isArray(src[k])) p[k] = ROLES.map((r, i) => src[k][i] ? 1 : (src[k][i] === 0 ? 0 : p[k][i])); });
     if(src && typeof src === 'object' && !Array.isArray(src.kitchenView) && Array.isArray(src.kitchen)){   // eski kayıt: mutfak izni yalnızca Müdür/Mutfak'ta işlem, diğerleri izleme
       p.kitchenView = ROLES.map((r, i) => src.kitchen[i] ? 1 : 0);
@@ -4915,7 +4912,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     }
     return p;
   }
-  const PRIV_PERMS = ['reports', 'expenses'];   // ciro / rapor / gider: canlı bağlantıda personel hesabına hiçbir zaman açılmaz
+  const PRIV_PERMS = ['reports', 'expenses', 'users'];   // ciro / rapor / gider: canlı bağlantıda personel hesabına hiçbir zaman açılmaz
   function can(p){
     if(!curUser) return false; if(curUser.admin) return true;
     if(!RT.local && PRIV_PERMS.indexOf(p) >= 0) return false;
@@ -4953,10 +4950,14 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     const kOnly = !!curUser && !curUser.admin && screenAllowed('mutfak') && !Object.keys(SCR_PERM).filter(k => k !== 'mutfak').some(screenAllowed);
     document.body.classList.toggle('kitchen-only', kOnly);
     const wOnly = !!curUser && !curUser.admin && !kOnly && screenAllowed('siparis-masa') && !Object.keys(SCR_PERM).filter(k => ['siparis-masa', 'order', 'mutfak'].indexOf(k) < 0).some(screenAllowed);
-    document.body.classList.toggle('no-pay', wOnly || kOnly || (!!curUser && !curUser.admin && curUser.gorev === 'Garson'));
+    document.body.classList.toggle('no-pay', !!curUser && !can('pay'));
     document.body.classList.toggle('waiter-only', wOnly); if(wOnly){ try{ smShowTab('b'); }catch(e){} }
     { const ni = document.querySelector('.sidebar .nav-item[data-screen="istekler"]'); if(ni) ni.style.display = kpIsRoot() ? '' : 'none'; try{ reqListen(); reqRender(); }catch(e){} }
     if(kOnly) keepAwake();
+    if(staffMode && curUser){
+      const sh = document.querySelector('.screen.show'), nm = sh ? sh.id.slice(7) : '';
+      if(nm && SCR_PERM[nm] && !screenAllowed(nm)) goHome(); else if(nm === 'order') applyOrderPerms();
+    }
     if($id('rtMode') && curUser) $id('rtMode').textContent = '👤 ' + curUser.ad + ' · ' + roleLabel(curUser) + '   ' + (RT.local ? '● Yerel mod' : '● Canlı');
   }
   // sayfa yenilenince kalınan ekrana dön (sipariş/adisyon ekranı bağlam istediği için hariç)
@@ -4973,6 +4974,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
   function applyOrderPerms(){
     const key = currentCartKey, ed = can('orders');
     $id('btnToggleMenuPicker').parentElement.style.display = ed ? '' : 'none';
+    $id('btnCustomItem').style.display = can('custom') ? '' : 'none';
     $id('btnSaveOrder').style.display = ed ? '' : 'none';
     $id('btnTogglePayment').style.display = can('pay') ? '' : 'none';
     $id('btnCancelOrder').style.display = can('cancel') ? '' : 'none';
@@ -4992,7 +4994,7 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
     try{ setTimeout(kAlarmSync, 0); }catch(e){}
     if(n === 'paketler') renderPaketler();
     if(n === 'perms') renderPerms();
-    if(n === 'users'){ fillBolge(); renderUsers(); }
+    if(n === 'users') usersOpen();
     if(n === 'mutfak') renderKitchen();
     if(n === 'mutfakgruplari') renderMutfakRows();
     if(n === 'musteriler') renderCustomers();
@@ -5219,14 +5221,37 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
       $id('loginModal').classList.remove('show'); $id('loginPass').value = ''; if($id('loginName')) $id('loginName').value = ''; enterStaff(); saveState();
     } finally { loginBusy = false; }
   }
-  // kişiye özel hesapla girenin kaydı silinir/engellenirse oturum anında kapanır
-  function watchRole(){
-    if(!curUser || !curUser.uid || RT.local) return;
-    RT.on('staffRoles/' + curUser.uid, v => {
-      if(!v || v.blocked === true || (curUser && curUser.owner && v.owner !== true)){ try{ RT.staffLogout && RT.staffLogout(); }catch(e){} try{ localStorage.removeItem('posKeep'); }catch(e){} sessionStorage.removeItem('posUser'); showToast('Erişiminiz kapatıldı.'); setTimeout(() => location.reload(), 800); }
-      else if(curUser){ curUser.gorev = v.gorev; curUser.bolge = v.bolge || ''; }
-    });
+  // kullanıcı silinir / engellenir / şifresi değişirse açık oturumu hemen kapanır
+  let kicked = false;
+  async function kickOut(){
+    if(kicked) return; kicked = true; curUser = null;
+    try{ localStorage.removeItem('posKeep'); }catch(e){} try{ sessionStorage.removeItem('posUser'); }catch(e){}
+    showToast('Erişiminiz kapatıldı.');
+    try{ await Promise.race([RT.staffLogout && RT.staffLogout(), new Promise(r => setTimeout(r, 2000))]); }catch(e){}
+    setTimeout(() => location.reload(), 900);
   }
+  function watchRole(){
+    if(!curUser || RT.local || !RT.on) return;
+    const me = curUser;
+    if(me.uid){
+      let mine = 0, latest = 0;
+      const stale = () => { if(!me.owner && mine && latest > mine) kickOut(); };
+      RT.on('staffRoles/' + me.uid, v => {
+        if(!v || v.blocked === true || (me.owner && v.owner !== true)){ kickOut(); return; }
+        mine = v.v || 1; stale();
+        if(curUser === me && (me.gorev !== v.gorev || (me.bolge || '') !== (v.bolge || ''))){
+          me.gorev = v.gorev; me.bolge = v.bolge || '';
+          try{ sessionStorage.setItem('posUser', JSON.stringify(me)); }catch(e){}
+          applyPerms(); renderSiparisMasa(); showToast('Yetkileriniz güncellendi.');
+        }
+      });
+      if(!me.owner) RT.on('staffVer/' + normName(me.ad), n => { latest = +n || 0; stale(); });
+    } else if(!me.admin){   // eski usul giriş
+      RT.on('staffVer/' + normName(me.ad), n => { if(+n >= 1) kickOut(); });
+      if(me.h) RT.on(SD + me.h, e => { if(e && e.blocked) kickOut(); });
+    }
+  }
+  async function staffVerOf(name){ try{ return +(await RT.get('staffVer/' + normName(name))) || 0; }catch(e){ return 0; } }
   async function restoreSession(){
     try{
       const u = JSON.parse(sessionStorage.getItem('posUser') || 'null'); if(!u) return;
@@ -5236,10 +5261,11 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
           if(RT.local || !RT.uid || RT.uid() !== u.uid){ sessionStorage.removeItem('posUser'); return; }
           let r = null, offline = false; try{ r = await RT.get('staffRoles/' + u.uid); }catch(e){ offline = true; }
           if(offline && window.__isApp) return;   // internet yoksa oturum silinmez, sonraki açılışta denenir
-          if(!r || r.blocked === true){ sessionStorage.removeItem('posUser'); try{ RT.staffLogout && RT.staffLogout(); }catch(e){} return; }
+          if(!r || r.blocked === true || (!u.owner && await staffVerOf(r.ad) > (r.v || 1))){ sessionStorage.removeItem('posUser'); try{ localStorage.removeItem('posKeep'); }catch(e){} try{ RT.staffLogout && RT.staffLogout(); }catch(e){} return; }
           u.ad = r.ad; u.gorev = r.gorev; u.bolge = r.bolge || '';
           if(u.owner){ if(r.owner !== true){ sessionStorage.removeItem('posUser'); try{ RT.staffLogout && RT.staffLogout(); }catch(e){} return; } RT.setOwner && RT.setOwner(u.uid); }
         } else {
+          if(!RT.local && await staffVerOf(u.ad) >= 1){ sessionStorage.removeItem('posUser'); try{ localStorage.removeItem('posKeep'); }catch(e){} return; }
           const rec = staffUsers.find(x => x.ad === u.ad || (u.h && x.h === u.h));
           if(rec){ if(rec.blocked){ sessionStorage.removeItem('posUser'); return; } u.gorev = rec.gorev; u.bolge = rec.bolge || ''; }
           else if(!RT.local && u.h){
@@ -6016,82 +6042,150 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   async function pullStaffRoles(){
     if(RT.local || !(RT.isAdmin && RT.isAdmin())) return;
     try{
-      const r = await RT.get('staffRoles') || {};
+      const r = await RT.get('staffRoles') || {}, vers = await RT.get('staffVer') || {};
+      // silinmiş ya da şifresi değişmiş kişilerden kalan eski hesaplar temizlenir
+      for(const id of Object.keys(r)){
+        const x = r[id]; if(!x || !x.ad || x.owner === true) continue;
+        if((x.v || 1) < (+vers[normName(x.ad)] || 0)){ try{ await RT.remove('staffRoles/' + id); }catch(e){} delete r[id]; }
+      }
       Object.keys(r).forEach(id => {
         const x = r[id]; if(!x || !x.ad || x.owner === true) return;
         let u = staffUsers.find(s => s.uid === id) || staffUsers.find(s => normName(s.ad) === normName(x.ad));
         if(!u){ u = { ad: x.ad, tel: '', email: '' }; staffUsers.push(u); }
         Object.assign(u, { uid: id, v: x.v || 1, ad: x.ad, gorev: x.gorev, bolge: x.bolge || '', blocked: x.blocked === true }); delete u.h; delete u.sifre;
       });
-      staffUsers = staffUsers.filter(u => u.uid ? !!r[u.uid] : !staffUsers.some(o => o.uid && normName(o.ad) === normName(u.ad)));
+      staffUsers = staffUsers.filter(u => u.uid ? !!r[u.uid] : !(+vers[normName(u.ad)] >= 1) && !staffUsers.some(o => o.uid && r[o.uid] && normName(o.ad) === normName(u.ad)));
       renderUsers(); saveState();
     }catch(e){ console.error('staffRoles okunamadı:', e); }
   }
-  function fillBolge(){ const cur = $id('selBolge').value; $id('selBolge').innerHTML = '<option>—</option>' + regions.map(r => '<option>' + esc(r.name) + '</option>').join(''); if(cur) $id('selBolge').value = cur; }
-  function renderUsers(){
-    $id('usersList').innerHTML = staffUsers.map((u, i) => '<div class="prow" style="flex-wrap:wrap;gap:4px;"><span class="pic">👤</span><div class="pmain" style="flex:1;min-width:150px;"><b>' + esc(u.ad) + (u.blocked ? ' <span class="badge">Engelli</span>' : '') + (!RT.local && !u.uid ? ' <span class="badge">Eski giriş</span>' : '') + '</b><span>' + esc(u.gorev) + (u.bolge && u.bolge !== '—' ? ' · ' + esc(u.bolge) : '') + (u.tel ? ' · ' + esc(u.tel) : '') + '</span></div>' +
-      '<span class="link-btn" data-ua="role" data-i="' + i + '">Görev</span><span class="link-btn" data-ua="pw" data-i="' + i + '">Şifre</span><span class="link-btn" data-ua="blk" data-i="' + i + '">' + (u.blocked ? 'Engeli kaldır' : 'Engelle') + '</span><span class="link-btn" data-ua="del" data-i="' + i + '">🗑</span></div>').join('') ||
-      '<p style="color:var(--ink-faint);padding:8px;">Kullanıcı yok.</p>';
+  // Silme: o isimdeki bütün sunucu hesapları kaldırılır ve sürüm artırılır (eski şifre bir daha çalışmaz, açık oturumlar kapanır)
+  async function purgeStaff(u){
+    const n = normName(u.ad);
+    await RT.set('staffVer/' + n, (+(await RT.get('staffVer/' + n)) || 0) + 1);
+    const r = await RT.get('staffRoles') || {};
+    for(const id of Object.keys(r)){ if(r[id] && r[id].owner !== true && normName(r[id].ad) === n) await RT.remove('staffRoles/' + id); }
+    if(RT.isRoot && RT.isRoot()){
+      const d = await RT.get('staffDir') || {};
+      for(const h of Object.keys(d)){ if(d[h] && !d[h].admin && normName(d[h].ad) === n) await RT.remove('staffDir/' + h); }
+    }
   }
-  $id('usersList').addEventListener('click', async e => {
-    const b = e.target.closest('[data-ua]'); if(!b || !can('users')) return;
-    const u = staffUsers[+b.dataset.i]; if(!u) return;
-    const fb = !RT.local && !!RT.createStaff, minL = fb ? 6 : 4;
-    if(b.dataset.ua === 'del'){ if(await uiConfirm('"' + u.ad + '" silinsin mi?')){
-      if(u.uid && !RT.local){ try{ await RT.remove('staffRoles/' + u.uid); }catch(err){ showToast('Silinemedi: ' + fbErr(err)); return; } }
-      staffUsers.splice(+b.dataset.i, 1); renderUsers(); saveState(); } }
-    else if(b.dataset.ua === 'blk'){
-      const nv = !u.blocked;
-      if(u.uid && !RT.local){ try{ await RT.set('staffRoles/' + u.uid + '/blocked', nv); }catch(err){ showToast('Engelleme yazılamadı: ' + fbErr(err)); return; } }
-      u.blocked = nv; renderUsers(); saveState(); }
-    else if(b.dataset.ua === 'role') openForm({ title: u.ad + ' — Görev', fields: [{ id: 'g', label: 'Görev', type: 'select', options: ROLES, value: u.gorev }], onOk(v){
-      u.gorev = v.g; if(u.uid && !RT.local) Promise.resolve(RT.set('staffRoles/' + u.uid + '/gorev', v.g)).catch(err => showToast('Görev yazılamadı: ' + fbErr(err)));
-      renderUsers(); saveState(); } });
-    else openForm({ title: u.ad + (fb && !u.uid ? ' — Şifre Belirle (geçiş)' : ' — Yeni Şifre'), fields: [{ id: 'p', label: 'Yeni şifre (en az ' + minL + ' karakter' + (fb ? ', sunucu şartı' : '') + ')', type: 'password' }], onOk(v){
-      if(!v.p || v.p.length < minL) return 'Şifre en az ' + minL + ' karakter olmalı' + (fb ? ' (Sunucu hesabı için gerekli).' : '.');
-      if(pinOK(v.p)) return 'Şifre yönetici PIN\'i ile aynı olamaz.';
-      if(fb){ fbCreateStaff(u, v.p).then(ok => { if(ok){ renderUsers(); saveState(); showToast('Şifre ayarlandı: ' + u.ad); } }); return; }
-      if(pwTaken(v.p, u.ad)) return 'Bu şifre başka birinde kullanılıyor.';
-      u.h = pwHash(v.p); delete u.sifre; saveState(); showToast('Şifre güncellendi.'); } });
+  const USR_ROLES = ROLES.filter(r => r !== 'Kurye');
+  const usrLive = () => !RT.local && !!RT.createStaff;
+  function renderUsers(){
+    const list = $id('usersList'); if(!list) return;
+    const off = staffUsers.filter(u => u.blocked).length;
+    $id('usrCount').textContent = staffUsers.length ? (staffUsers.length + ' kişi' + (off ? ' · ' + off + ' engelli' : '')) : '';
+    list.innerHTML = staffUsers.map((u, i) => {
+      const old = usrLive() && !u.uid, st = u.blocked ? ['off', 'Engelli'] : old ? ['old', 'Şifre belirleyin'] : ['on', 'Aktif'];
+      return '<button type="button" class="usr' + (u.blocked ? ' dim' : '') + '" data-i="' + i + '"><span class="usr-av">' + esc((u.ad || '?').trim().charAt(0).toLocaleUpperCase('tr-TR')) + '</span><span class="usr-main"><b>' + esc(u.ad) + '</b><small>' + esc(u.gorev) + (u.bolge && u.bolge !== '—' ? ' · ' + esc(u.bolge) : '') + '</small></span><span class="usr-st ' + st[0] + '">' + st[1] + '</span><span class="usr-go">›</span></button>';
+    }).join('') || '<p class="usr-empty">Henüz kullanıcı yok. "Yeni kullanıcı" ile ekleyin.</p>';
+  }
+  function userSheet(u){
+    if(!can('users')){ showToast('Yetkiniz yok.'); return; }
+    const isNew = !u, live = usrLive(), minL = live ? 6 : 4, old = !isNew && live && !u.uid;
+    let role = isNew ? 'Garson' : u.gorev, active = isNew ? true : !u.blocked;
+    const bg = document.createElement('div'); bg.className = 'modal-bg show'; bg.style.zIndex = 1000;
+    bg.innerHTML = '<div class="modal-box usr-box"><div class="usr-top"><h3>' + (isNew ? 'Yeni kullanıcı' : esc(u.ad)) + '</h3><button type="button" class="usr-x" aria-label="Kapat">✕</button></div>' +
+      (isNew ? '<label class="usr-lb">Ad Soyad</label><input id="uAd" autocomplete="off">' : '') +
+      '<label class="usr-lb">' + (isNew ? 'Şifre' : 'Yeni şifre') + '</label><input id="uPw" type="password" autocomplete="new-password" placeholder="' + (isNew ? 'En az ' + minL + ' karakter' : old ? 'Eski giriş: yeni şifre yazın' : 'Değişmeyecekse boş bırakın') + '">' +
+      '<label class="usr-lb">Görev</label><div class="usr-chips" id="uRole">' + USR_ROLES.map(r => '<button type="button" data-r="' + esc(r) + '">' + esc(r) + '</button>').join('') + '</div><p class="usr-can" id="uCan"></p>' +
+      '<label class="usr-lb">Bölge</label><select id="uBolge"><option>—</option>' + regions.map(r => '<option>' + esc(r.name) + '</option>').join('') + '</select>' +
+      (isNew ? '' : '<div class="usr-row"><span><b>Girişe izin ver</b><small>Kapatırsanız açık oturumu da hemen kapanır</small></span><button type="button" class="pm-sw" id="uAct" role="switch"></button></div>') +
+      '<div class="usr-err" id="uErr"></div><button type="button" class="usr-save" id="uOk">' + (isNew ? 'Ekle' : 'Kaydet') + '</button>' +
+      (isNew ? '' : '<button type="button" class="usr-del" id="uDel">🗑 Kullanıcıyı sil</button>') + '</div>';
+    document.body.appendChild(bg);
+    const q = x => bg.querySelector(x), close = () => bg.remove(), fail = m => { q('#uErr').textContent = m; };
+    if(!isNew && u.bolge) q('#uBolge').value = u.bolge;
+    const paint = () => {
+      bg.querySelectorAll('#uRole button').forEach(b => b.classList.toggle('on', b.dataset.r === role));
+      const i = ROLES.indexOf(role), names = PERM_DEFS.filter(d => !(live && PRIV_PERMS.indexOf(d[0]) >= 0) && perms[d[0]][i]).map(d => PERM_SHORT[d[0]]);
+      q('#uCan').textContent = names.length ? 'Yapabilecekleri: ' + names.join(', ') : 'Bu göreve henüz yetki verilmemiş.';
+      if(!isNew){ q('#uAct').classList.toggle('on', active); q('#uAct').setAttribute('aria-checked', active); }
+    };
+    paint();
+    q('.usr-x').onclick = close;
+    q('#uRole').onclick = e => { const b = e.target.closest('[data-r]'); if(b){ role = b.dataset.r; paint(); } };
+    if(!isNew) q('#uAct').onclick = () => { active = !active; paint(); };
+    const needServer = () => live && !(RT.isAdmin && RT.isAdmin());
+    q('#uOk').onclick = async () => {
+      const btn = q('#uOk'), pw = q('#uPw').value.trim(), bolge = q('#uBolge').value;
+      fail('');
+      if(needServer()){ fail('Bu işlem için Yönetici hesabıyla çıkıp yeniden giriş yapın.'); return; }
+      const ad = isNew ? q('#uAd').value.trim() : u.ad;
+      if(isNew){
+        if(!normName(ad)){ fail('Ad Soyad yazın.'); return; }
+        if(normName(ad) === 'yonetici' || normName(ad) === 'admin'){ fail('Bu isim yönetici için ayrılmış.'); return; }
+        if(staffUsers.some(x => normName(x.ad) === normName(ad))){ fail('Bu isimde bir kullanıcı var.'); return; }
+      }
+      if((isNew || old) && !pw){ fail('Şifre yazın.'); return; }
+      if(pw){
+        if(pw.length < minL){ fail('Şifre en az ' + minL + ' karakter olmalı.'); return; }
+        if(pinOK(pw)){ fail('Şifre yönetici PIN\'i ile aynı olamaz.'); return; }
+        if(!live && pwTaken(pw, isNew ? undefined : u.ad)){ fail('Bu şifre başka birinde kullanılıyor.'); return; }
+      }
+      const nu = isNew ? { ad, tel: '', email: '' } : Object.assign({}, u);
+      Object.assign(nu, { gorev: role, bolge, blocked: !active });
+      btn.disabled = true;
+      try{
+        if(live && pw){ if(!await fbCreateStaff(nu, pw)){ fail('Kaydedilemedi.'); return; } }
+        else if(live){ await RT.update('staffRoles/' + u.uid, { gorev: role, bolge: bolge === '—' ? '' : bolge, blocked: !active }); }
+        else if(pw){ nu.h = pwHash(pw); delete nu.sifre; }
+        if(isNew) staffUsers.push(nu); else { delete u.h; delete u.sifre; Object.assign(u, nu); }
+        renderUsers(); saveState(); close(); showToast(isNew ? ad + ' eklendi. İsim ve şifresiyle giriş yapabilir.' : 'Kaydedildi.');
+      }catch(err){ fail(fbErr(err)); }
+      finally{ btn.disabled = false; }
+    };
+    if(!isNew) q('#uDel').onclick = async () => {
+      if(needServer()){ fail('Bu işlem için Yönetici hesabıyla çıkıp yeniden giriş yapın.'); return; }
+      if(!await uiConfirm('"' + u.ad + '" silinsin mi?\nAçık oturumu hemen kapanır ve bir daha giriş yapamaz.')) return;
+      try{ if(live) await purgeStaff(u); }catch(err){ fail('Silinemedi: ' + fbErr(err)); return; }
+      staffUsers = staffUsers.filter(x => x !== u && normName(x.ad) !== normName(u.ad));
+      renderUsers(); saveState(); close(); showToast(u.ad + ' silindi.');
+    };
+  }
+  async function legacyCheck(){
+    let on = false; try{ on = !RT.local && (await RT.get('staffMeta/legacyOn')) === true; }catch(e){}
+    $id('usrLegacy').style.display = on ? '' : 'none';
+    $id('btnLegacyOff').style.display = (on && RT.isRoot && RT.isRoot()) ? '' : 'none';
+  }
+  $id('btnLegacyOff').addEventListener('click', async () => {
+    if(!await uiConfirm('Eski ortak giriş kapatılsın mı?\nListede "Şifre belirleyin" yazan kişilere yeni şifre vermeniz gerekir.')) return;
+    try{ await RT.set('staffMeta/legacyOn', false); showToast('Eski giriş kapatıldı.'); legacyCheck(); }catch(e){ showToast('Kapatılamadı: ' + fbErr(e)); }
   });
-  $id('btnEkleKullanici').addEventListener('click', async () => {
-    const er = $id('usrErr'), fail = m => { er.textContent = m; showToast(m); };
-    er.textContent = '';
-    if(!can('users')){ fail('Yetkiniz yok.'); return; }
-    const gorev = $id('selGorev').value, ad = $id('inpAdSoyad').value.trim(), tel = $id('inpTelefon').value.trim(), sifre = $id('inpSifre').value.trim();
-    const fb = !RT.local && !!RT.createStaff, minL = fb ? 6 : 4;
-    if(!ad || !sifre){ fail('Ad Soyad ve Şifre zorunludur.'); return; }
-    if(!normName(ad)){ fail('İsim en az bir harf veya rakam içermeli.'); return; }
-    if(normName(ad) === 'yonetici' || normName(ad) === 'admin'){ fail('Bu isim yönetici için ayrılmış, başka bir isim yazın.'); return; }
-    if(sifre.length < minL){ fail('Şifre en az ' + minL + ' karakter olmalı' + (fb ? ' (Sunucu hesabı için gerekli).' : '.')); return; }
-    if(staffUsers.some(u => normName(u.ad) === normName(ad))){ fail('Bu isimde bir kullanıcı var.'); return; }
-    if(pinOK(sifre)){ fail('Şifre yönetici PIN\'i ile aynı olamaz.'); return; }
-    if(!fb && pwTaken(sifre)){ fail('Bu şifre başka birinde kullanılıyor, farklı bir şifre seçin.'); return; }
-    const nu = { ad, tel, email: $id('inpEmail').value.trim(), gorev, bolge: $id('selBolge').value, blocked: $id('tglBlocked').classList.contains('on') };
-    if(fb){ const btn = $id('btnEkleKullanici'); btn.disabled = true; const ok = await fbCreateStaff(nu, sifre); btn.disabled = false; if(!ok) return; }
-    else nu.h = pwHash(sifre);
-    staffUsers.push(nu);
-    ['inpAdSoyad', 'inpEmail', 'inpTelefon', 'inpSifre'].forEach(i => { $id(i).value = ''; });
-    $id('tglBlocked').classList.remove('on'); $id('tglBlocked').classList.add('off');
-    renderUsers(); saveState();
-    showToast('Kullanıcı eklendi: ' + ad + (RT.local ? ' (yerel mod: yalnızca bu cihazda geçerli)' : ' — isim + şifre ile giriş yapabilir'));
-  });
+  function usersOpen(){ renderUsers(); legacyCheck(); pullStaffRoles(); }
+  $id('usersList').addEventListener('click', e => { const b = e.target.closest('.usr'); if(b && staffUsers[+b.dataset.i]) userSheet(staffUsers[+b.dataset.i]); });
+  $id('btnUserNew').addEventListener('click', () => userSheet(null));
+  $id('btnGoPerms').addEventListener('click', () => showScreen('perms'));
 
   // ---- yetki tablosu ----
+  let permRole = 'Garson';
   function renderPerms(){
-    const gt = 'grid-template-columns:1fr repeat(5,62px)', RV = ROLES.map((r, i) => [r, i]).filter(x => x[0] !== 'Kurye');   // Kurye görevi Paket/Gel-Al ile birlikte kaldırıldı
-    let h = '<div class="perm-group-head" style="' + gt + '"><div>Yönetici PIN ile giren her zaman tüm yetkilere sahiptir</div>' + RV.map(x => '<div style="text-align:center;font-size:.7rem;">' + esc(x[0]) + '</div>').join('') + '</div>';
-    PERM_DEFS.forEach(d => {
-      h += '<div class="perm-row" style="' + gt + '"><div class="desc"><b>' + esc(d[1]) + '</b><span>' + esc(d[2]) + '</span></div>' +
-        RV.map(([r, i]) => '<div class="chk' + (perms[d[0]][i] ? ' on' : '') + '" data-p="' + d[0] + '" data-r="' + i + '">' + (perms[d[0]][i] ? '✓' : '') + '</div>').join('') + '</div>';
-    });
-    $id('permBox').innerHTML = h + '<div style="padding:14px 20px;"><span class="link-btn" id="btnPermReset">↺ Varsayılana döndür</span></div>';
+    const box = $id('permBox'); if(!box) return;
+    const i = ROLES.indexOf(permRole), live = !RT.local;
+    const sw = (p, title, desc) => '<div class="usr-row"><span><b>' + title + '</b><small>' + desc + '</small></span><button type="button" class="pm-sw' + (perms[p][i] ? ' on' : '') + '" role="switch" aria-checked="' + !!perms[p][i] + '" aria-label="' + title + '" data-p="' + p + '"></button></div>';
+    const grp = (t, rows) => '<h4>' + t + '</h4><div class="pm-card">' + rows + '</div>';
+    const k = perms.kitchen[i] ? 2 : perms.kitchenView[i] ? 1 : 0;
+    box.innerHTML = '<button type="button" class="usr-link pm-back" id="btnBackUsers">‹ Kullanıcılar</button>' +
+      '<div class="usr-head"><div><h2>Görev yetkileri</h2><p>Görevi seçin, açıp kapatın. Hemen kaydedilir.</p></div></div>' +
+      '<div class="usr-chips pm-roles">' + USR_ROLES.map(r => '<button type="button" data-role="' + esc(r) + '"' + (r === permRole ? ' class="on"' : '') + '>' + esc(r) + '</button>').join('') + '</div>' +
+      grp('Sipariş', sw('orders', 'Sipariş alma', 'Ürün ekleme, not yazma, mutfağa gönderme') + sw('custom', 'Özel ürün girme', 'Menüde olmayan ürünü adı ve fiyatıyla elle yazma') + sw('move', 'Masa taşıma', 'Ürünü veya masayı başka masaya taşıma') + sw('cancel', 'İptal ve geri alma', 'Adisyon iptali, mutfağa giden ürünü silme, ödemeyi geri alma')) +
+      grp('Ödeme', sw('pay', 'Ödeme alma', 'Tahsilat, hesap bölme, açık hesaba yazma') + sw('discount', 'İndirim ve ikram', 'İndirim uygulama, ikram işaretleme')) +
+      grp('Mutfak ekranı', '<div class="pm-seg">' + [['Kapalı', 0], ['Yalnız görür', 1], ['İşlem yapar', 2]].map(([t, v]) => '<button type="button" data-k="' + v + '"' + (k === v ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>') +
+      grp('Yönetim', sw('customers', 'Müşteriler', 'Ekleme, düzenleme, cari tahsilat') + sw('stock', 'Stok', 'Stok ekranı, adet ekleme, sayım') + sw('tables', 'Masa ve bölgeler', 'Ekleme, silme, adlandırma') + sw('menu', 'Menü ve ürünler', 'Ürün, fiyat, kategori, sıralama') + sw('settings', 'Ayarlar', 'Restoran ayarları, ödeme tipleri, dijital menü') +
+        (live ? '' : sw('reports', 'Raporlar', 'Ciro ve gün sonu') + sw('expenses', 'Gider ve zayi', 'Masraf ve fire kaydı') + sw('users', 'Kullanıcılar', 'Kullanıcı ve yetki yönetimi'))) +
+      (live ? '<p class="pm-note">Ciro, raporlar, gider ve kullanıcı yönetimi yalnızca Yönetici / Admin hesabındadır.</p>' : '') +
+      '<button type="button" class="usr-link" id="btnPermReset">↺ Tüm görevleri varsayılana döndür</button>';
   }
   $id('permBox').addEventListener('click', async e => {
-    if(!can('users')) return;
-    if(e.target.id === 'btnPermReset'){ if(await uiConfirm('Tüm yetkiler varsayılana dönsün mü?')){ perms = defaultPerms(); renderPerms(); applyPerms(); saveState(); } return; }
-    const c = e.target.closest('.chk'); if(!c || !c.dataset.p) return;
-    const p = c.dataset.p, r = +c.dataset.r; perms[p][r] = perms[p][r] ? 0 : 1; renderPerms(); applyPerms(); saveState();
+    if(e.target.id === 'btnBackUsers'){ showScreen('users'); return; }
+    const t = e.target.closest('button'); if(!t || !can('users')) return;
+    if(t.dataset.role){ permRole = t.dataset.role; renderPerms(); return; }
+    const i = ROLES.indexOf(permRole);
+    if(t.id === 'btnPermReset'){ if(!await uiConfirm('Tüm yetkiler varsayılana dönsün mü?')) return; perms = defaultPerms(); }
+    else if(t.dataset.k){ const v = +t.dataset.k; perms.kitchen[i] = v === 2 ? 1 : 0; perms.kitchenView[i] = v >= 1 ? 1 : 0; }
+    else if(t.dataset.p) perms[t.dataset.p][i] = perms[t.dataset.p][i] ? 0 : 1;
+    else return;
+    renderPerms(); applyPerms(); saveState();
   });
 
   // ---- fiş yazdırma ----
@@ -6608,7 +6702,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     renderLists(); renderPayTypes(); renderUsers(); if(!uiReady) applySettings(); updateHomeStats(); renderGunSonu();
     if(carts[currentCartKey] && $id('screen-order').classList.contains('show')) renderOrderLines();
     if($id('screen-digitalmenu').classList.contains('show')) renderDigitalMenu();
-    try{ renderPaketler(); renderMutfakRows(); renderKitchen(); fillBolge(); renderPerms(); if(staffMode) applyPerms(); }catch(e){ console.error(e); }
+    try{ renderPaketler(); renderMutfakRows(); renderKitchen(); renderPerms(); if(staffMode) applyPerms(); }catch(e){ console.error(e); }
     updateSysStatus(); try{ renderMenuOnlyBtn(); }catch(e){}
   }
   function kpRefresh(){ const v = $id('smKapananView'); if(v && v.style.display !== 'none' && typeof renderSmKapanan === 'function') renderSmKapanan(); }
@@ -6722,12 +6816,13 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   const CANCEL_REASONS = ['Müşteri Vazgeçti', 'Yanlış Sipariş', 'Döküldü / Mutfak Hatası', 'Diğer'];
   if(!cancelLog.length) cancelLog = (() => { try{ return JSON.parse(localStorage.getItem('posCancelLog')) || []; }catch(e){ return []; } })();
   async function askManagerPin(){
-    if(curUser && curUser.admin) return true;
+    if(curUser && (curUser.admin || can('cancel'))) return true;   // iptal yetkisi olan kişiden ayrıca PIN istenmez
     return pinOK(await askSecret('Yönetici PIN kodu:'));
   }
   $id('btnCancelOrder').addEventListener('click', async e => {
     e.stopImmediatePropagation();
     const k = currentCartKey;
+    if(!can('cancel')){ showToast('İptal yetkiniz yok.'); return; }
     if(!(carts[k] || []).length){ showToast('Sepet zaten boş.'); return; }
     if(paidByKey[k]){ showToast('Ödeme alınmış adisyon iptal edilemez.'); return; }
     const n = parseInt(await uiPrompt('İptal nedeni:\n' + CANCEL_REASONS.map((r, i) => (i + 1) + ' - ' + r).join('\n')), 10);
