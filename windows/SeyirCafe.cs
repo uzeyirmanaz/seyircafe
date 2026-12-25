@@ -104,6 +104,7 @@ class MainForm : Form
             try { m = e.TryGetWebMessageAsString(); } catch { return; }
             decimal v;
             if (m == "ekran-ayari") BeginInvoke((Action)ShowDisplaySettings);
+            else if (m == "tam:1" || m == "tam:0") BeginInvoke((Action)(() => SetFull(m == "tam:1")));
             else if (m != null && m.StartsWith("tutar:") && decimal.TryParse(m.Substring(6), NumberStyles.Number, CultureInfo.InvariantCulture, out v)) display.Show(v);
         };
         st.IsStatusBarEnabled = false;

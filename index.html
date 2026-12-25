@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270107-1">
+<meta name="build" content="20270108-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -4971,7 +4971,7 @@ body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill 
     let n = null; try{ n = sessionStorage.getItem('posScreen'); }catch(e){}
     // bilgisayar uygulaması: açılışta / girişte doğrudan masalar, tam ekran
     if(!n && window.__isApp && !/SeyirGarson/.test(navigator.userAgent) && screenAllowed('siparis-masa')){
-      smFullPref = true; smFsTried = false; smSave(); showScreen('siparis-masa'); try{ renderSiparisMasa(); }catch(e){}
+      smFullPref = true; smFsTried = false; smSave(); exeFull(true); showScreen('siparis-masa'); try{ renderSiparisMasa(); }catch(e){}
       // pencereyi de tam ekran yapar; tarayıcı dokunuş istiyorsa ilk dokunuşta geçilir
       try{ if(window.innerWidth > 860 && !document.fullscreenElement && document.documentElement.requestFullscreen && (!navigator.userActivation || navigator.userActivation.isActive)) document.documentElement.requestFullscreen().catch(() => {}); }catch(e){}
       return;
@@ -7824,7 +7824,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   function smSave(){ try{ localStorage.setItem('posSmFull', smFullPref ? '1' : '0'); localStorage.setItem('posSmSize', String(smSize)); }catch(e){} }
   $id('smIconFull').addEventListener('click', () => {
-    smFullPref = !smFullPref; smSave(); smFullApply();
+    smFullPref = !smFullPref; smFsTried = !smFullPref; smSave(); smFullApply(); exeFull(smFullPref);
     try{
       if(smFullPref && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
       else if(!smFullPref && document.fullscreenElement) document.exitFullscreen();
@@ -7834,9 +7834,14 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   $id('smSzMinus').addEventListener('click', () => { smSize = Math.max(0, smSize - 1); smSave(); smFullApply(); });
   $id('smSzPlus').addEventListener('click', () => { smSize = Math.min(4, smSize + 1); smSave(); smFullApply(); });
   window.addEventListener('resize', () => smFullApply());
-  document.addEventListener('pointerdown', () => {   // kayıtlı tercih açıksa ilk dokunuşta tarayıcı tam ekranına da geç
-    if(smFullPref && !smFsTried && document.body.classList.contains('sm-full') && !document.fullscreenElement){ smFsTried = true; try{ document.documentElement.requestFullscreen().catch(() => {}); }catch(e){} }
-  }, true);
+  const pcExe = () => /SeyirPC/.test(navigator.userAgent) && window.chrome && window.chrome.webview;
+  const exeFull = on => { try{ if(pcExe()) window.chrome.webview.postMessage(on ? 'tam:1' : 'tam:0'); }catch(e){} };   // yeni program sürümü pencereyi dokunmadan büyütür
+  const smFsAuto = e => {
+    if(!smFullPref || smFsTried || !document.body.classList.contains('sm-full') || document.fullscreenElement) return;
+    if(e && e.target && e.target.closest && e.target.closest('#smIconFull')) return;   // düğmenin kendi işlemi var
+    try{ document.documentElement.requestFullscreen().then(() => { smFsTried = true; }).catch(() => {}); }catch(_){}
+  };
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, smFsAuto, true));
 
   // ---- masa / ürün taşıma ----
   function openMoveDialog(pre){
@@ -9143,6 +9148,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   function appShowLogin(){
     const n = $id('loginName'); let last = ''; try{ last = localStorage.getItem('posLastName') || ''; }catch(e){}
     if(n && !n.value && last) n.value = last;
+    exeFull(false);   // giriş ekranında pencere kapatılabilsin
     $id('loginModal').classList.add('show'); if(last) setTimeout(() => $id('loginPass').focus(), 50);
   }
 
