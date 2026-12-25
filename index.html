@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270114-1">
+<meta name="build" content="20270115-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1960,6 +1960,15 @@ body.staff.apk-app.cols-3 .sm-pill .amt, body.staff.apk-app.cols-4 .sm-pill .amt
 body.apk-app.cols-3 .sm-pill .mc-garson, body.apk-app.cols-4 .sm-pill .mc-garson{display:none}
 body.apk-app.cols-3 .sm-pill .mc-timer, body.apk-app.cols-4 .sm-pill .mc-timer{left:6px;bottom:4px;font-size:10px}
 body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
+/* telefonda tarayıcı / ana ekran kısayolu (iPhone): aynı masa dizilişi */
+body.staff.ph-cols .sm-pill-grid{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px;padding:8px}
+body.staff.ph-cols .sm-pill{min-width:0;overflow:hidden;text-align:center;overflow-wrap:anywhere}
+body.staff.ph-cols.cols-3 .sm-pill, body.staff.ph-cols.cols-4 .sm-pill{height:108px;min-height:108px;padding:6px 4px;font-size:13px}
+body.staff.ph-cols.cols-3 .sm-pill .amt, body.staff.ph-cols.cols-4 .sm-pill .amt{font-size:12px;margin-top:4px}
+body.ph-cols.cols-3 .sm-pill .mc-garson, body.ph-cols.cols-4 .sm-pill .mc-garson{display:none}
+body.ph-cols.cols-3 .sm-pill .mc-timer, body.ph-cols.cols-4 .sm-pill .mc-timer{left:6px;bottom:4px;font-size:10px}
+body.ph-cols.cols-4 .sm-pill .stg{font-size:9px}
+body.ph-cols .um-item.apk-only{display:flex}
 
 /* mutfak butonu üst çubuktan kaldırıldı; garsonlar ayar menüsünden açar */
 #btnKitchen{display:none!important}
@@ -9377,6 +9386,13 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     if(n && !n.value && last) n.value = last;
     exeFull(false);   // giriş ekranında pencere kapatılabilsin
     $id('loginModal').classList.add('show'); if(last) setTimeout(() => $id('loginPass').focus(), 50);
+  }
+
+  // ---- telefon (iPhone kısayolu / tarayıcı): masalar varsayılan 4'lü, ⋮ menüsünden değiştirilebilir ----
+  if(!/SeyirGarson|SeyirPC/.test(navigator.userAgent) && Math.min(screen.width, screen.height) < 600){
+    document.body.classList.add('ph-cols');
+    let saved = 4; try{ saved = +localStorage.getItem('posCols') || 4; }catch(e){}
+    appCols(saved);
   }
 
   // ---- Android uygulaması: doğrudan giriş ekranı, ödeme kapalı, giriş varken arka planda dinleme ----
