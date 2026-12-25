@@ -25,10 +25,11 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270116-1">
+<meta name="build" content="20270117-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
+<script>if('serviceWorker' in navigator && window.isSecureContext && /^https?:/.test(location.protocol)) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(e){ console.error(e); }); });</script>
 <meta name="description" content="Dijital menü ve sipariş sistemi">
 <meta property="og:title" content="Dijital Menü"><meta property="og:description" content="Menüyü inceleyin, masanızdan sipariş verin."><meta property="og:type" content="website">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Menü"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -9447,9 +9448,9 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
         if(connState !== 'ok') reconnect();
         await wait(refreshNow(), 8000);
         // yeni sürüm yayınlandıysa sayfa da yenilenir (oturum açık kalır)
-        const u = new URL(location.href); u.searchParams.set('_t', Date.now());
-        const html = await wait(fetch(u.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : ''), 8000);
-        const m = html.match(/name="build" content="([^"]+)"/);
+        const u = new URL('surum.txt', location.href); u.searchParams.set('_t', Date.now());
+        const txt = await wait(fetch(u.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : ''), 8000);
+        const m = txt.match(/^\s*([0-9-]+)\s*$/);
         if(m && m[1] !== document.querySelector('meta[name=build]').content){ const n = new URL(location.href); n.searchParams.set('_v', m[1]); location.replace(n.toString()); }
       }catch(e){ console.error(e); showToast('⚠ Sunucuya ulaşılamadı. İnternet bağlantısını kontrol edin.'); }
       busy = false; reset();
