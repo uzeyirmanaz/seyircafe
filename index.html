@@ -22,10 +22,10 @@
   if(u){ var l = document.createElement('link'); l.rel = 'preconnect'; l.href = u; l.crossOrigin = 'anonymous'; document.head.appendChild(l); }
   window.__pubP = (u && /^https?:/.test(location.protocol)) ? fetch(u + '/public.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }) : Promise.resolve(null);
 })();</script>
-<style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
+<style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270105-1">
+<meta name="build" content="20270106-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -4453,9 +4453,7 @@ body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill 
     if(!c.apiKey || !c.databaseURL) return;
     try{
       const B = 'https://www.gstatic.com/firebasejs/11.10.0/'; window.__fbB = B;
-      const { initializeApp } = await import(B + 'firebase-app.js');
-      const { getDatabase, ref, set, push, onValue, remove, get, update, goOffline, goOnline } = await import(B + 'firebase-database.js');
-      const { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider, GoogleAuthProvider, signInWithPopup, linkWithCredential, linkWithPopup, unlink, deleteUser } = await import(B + 'firebase-auth.js');
+      const [{ initializeApp }, { getDatabase, ref, set, push, onValue, remove, get, update, goOffline, goOnline }, { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider, GoogleAuthProvider, signInWithPopup, linkWithCredential, linkWithPopup, unlink, deleteUser }] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-database.js'), import(B + 'firebase-auth.js')]);
       const app = initializeApp(c), db = getDatabase(app), auth = getAuth(app); window.__fbApp = app;
       if(auth.authStateReady) await auth.authStateReady();
       if(!auth.currentUser) await signInAnonymously(auth);
@@ -5157,7 +5155,7 @@ body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill 
         else if(r.code === 'cancel') return;
         else { err.textContent = { notlinked: 'Bu Google hesabı bir Yönetici hesabına bağlı değil.', blocked: 'Bu kullanıcının girişi engellenmiş.', popup: 'Açılır pencere engellendi. İzin verip tekrar deneyin.', goff: 'Sunucuda Google girişi kapalı.', domain: 'Bu site adresi sunucuda yetkili değil.', net: 'İnternet bağlantısı yok.' }[r.code] || 'Google girişi başarısız, tekrar deneyin.'; return; }
       }
-      if(!RT.local){ try{ ownerExists = (await RT.get('staffVer/yonetici')) != null; }catch(e){} if(ownerExists && !nmN){ nm = 'Yönetici'; nmN = 'yonetici'; } }
+      if(!RT.local && adminTry){ try{ ownerExists = (await RT.get('staffVer/yonetici')) != null; }catch(e){} if(ownerExists && !nmN){ nm = 'Yönetici'; nmN = 'yonetici'; } }
       if(adminDone){ /* Admin girişi yukarıda işlendi */ }
       else if(adminTry && !ownerExists && pinOK(pw)) user = { ad: 'Yönetici', gorev: 'Müdür', admin: true };
       else if(RT.local){
@@ -5166,8 +5164,7 @@ body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill 
         if(u){ if(u.sifre){ u.h = pwHash(pw); delete u.sifre; } user = { ad: u.ad, gorev: u.gorev, bolge: u.bolge || '', admin: false, h: u.h }; }
         else if(staffUsers.some(x => x.blocked && mt(x))){ err.textContent = 'Bu kullanıcının girişi engellenmiş.'; return; }
       } else {
-        let legacyOn = false; try{ legacyOn = (await RT.get('staffMeta/legacyOn')) === true; }catch(e){}
-        let known = false;
+        let legacyOn = false, known = false;
         // 1) yeni yol: isim + şifre -> kişiye özel Firebase hesabı
         if(nmN && RT.staffLogin){
           err.textContent = 'Kontrol ediliyor…';
@@ -5178,6 +5175,7 @@ body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill 
           else if(r.code === 'net'){ err.textContent = 'İnternet bağlantısı yok.'; return; }
           else known = !!r.known;
         }
+        if(!user){ try{ legacyOn = (await RT.get('staffMeta/legacyOn')) === true; }catch(e){} }
         // 2) eski yol (geçiş dönemi): yalnızca şifresi henüz taşınmamış kişiler ve yönetici PIN doğrulaması
         if(!user && nmN && !(ownerExists && nmN === 'yonetici') && (nmN === 'yonetici' || nmN === 'admin' || (legacyOn && !known))){
           const hh = pwHash(pw), mt = x => !x.uid && (!nmN || normName(x.ad) === nmN) && ((x.h && x.h === hh) || (x.sifre && x.sifre === pw));
@@ -5225,7 +5223,7 @@ body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill 
         else err.textContent = LOGIN_GEN;
         return;
       }
-      loginFails = 0; try{ sessionStorage.removeItem('posOF'); }catch(_){} curUser = user; setTimeout(() => { try{ ownerHintSync(); }catch(e){} }, 1500); sessionStorage.setItem('posUser', JSON.stringify(user)); sessionStorage.removeItem('posScreen');
+      loginFails = 0; try{ sessionStorage.removeItem('posOF'); }catch(_){} curUser = user; setTimeout(() => { try{ ownerHintSync(); }catch(e){} }, 1500); sessionStorage.setItem('posUser', JSON.stringify(user)); sessionStorage.removeItem('posScreen'); try{ localStorage.setItem('posLastName', nm || user.ad); }catch(_){}
       $id('loginModal').classList.remove('show'); $id('loginPass').value = ''; if($id('loginName')) $id('loginName').value = ''; enterStaff(); saveState();
     } finally { loginBusy = false; }
   }
@@ -5259,7 +5257,6 @@ body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill 
       if(me.h) RT.on(SD + me.h, e => { if(e && e.blocked) kickOut(); });
     }
   }
-  async function staffVerOf(name){ try{ return +(await RT.get('staffVer/' + normName(name))) || 0; }catch(e){ return 0; } }
   async function restoreSession(){
     try{
       const u = JSON.parse(sessionStorage.getItem('posUser') || 'null'); if(!u) return;
@@ -5267,13 +5264,8 @@ body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill 
       if(!u.admin || u.owner){
         if(u.uid){
           if(RT.local || !RT.uid || RT.uid() !== u.uid){ sessionStorage.removeItem('posUser'); return; }
-          let r = null, offline = false; try{ r = await RT.get('staffRoles/' + u.uid); }catch(e){ offline = true; }
-          if(offline && window.__isApp) return;   // internet yoksa oturum silinmez, sonraki açılışta denenir
-          if(!r || r.blocked === true || (!u.owner && await staffVerOf(r.ad) > (r.v || 1))){ sessionStorage.removeItem('posUser'); try{ localStorage.removeItem('posKeep'); }catch(e){} try{ RT.staffLogout && RT.staffLogout(); }catch(e){} return; }
-          u.ad = r.ad; u.gorev = r.gorev; u.bolge = r.bolge || '';
-          if(u.owner){ if(r.owner !== true){ sessionStorage.removeItem('posUser'); try{ RT.staffLogout && RT.staffLogout(); }catch(e){} return; } RT.setOwner && RT.setOwner(u.uid); }
+          if(u.owner) RT.setOwner && RT.setOwner(u.uid);
         } else {
-          if(!RT.local && await staffVerOf(u.ad) >= 1){ sessionStorage.removeItem('posUser'); try{ localStorage.removeItem('posKeep'); }catch(e){} return; }
           const rec = staffUsers.find(x => x.ad === u.ad || (u.h && x.h === u.h));
           if(rec){ if(rec.blocked){ sessionStorage.removeItem('posUser'); return; } u.gorev = rec.gorev; u.bolge = rec.bolge || ''; }
           else if(!RT.local && u.h){
@@ -6836,10 +6828,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(RT.local || !RT.staffAuth){ dirReady = true; _enterStaff(); endRestoring(); return; }
     RT.staffAuth(!!(curUser && curUser.admin)).then(async ok => {
       if(!ok){ curUser = null; sessionStorage.removeItem('posUser'); showToast('Sunucu personel girişi gerekli.'); endRestoring(); return; }
-      if(curUser && curUser.admin) await pullStaffDir();
       watchRole();
       if(!adminDev()){ PRIV_KEYS.forEach(k => privSet(k, k === 'closedAt' ? 0 : [])); try{ localStorage.removeItem('posCancelLog'); }catch(_){} lastSaved = ''; saveState(); }
-      _enterStaff(); endRestoring();
+      _enterStaff(); endRestoring(); $id('loginModal').classList.remove('show');
+      if(curUser && curUser.admin) pullStaffDir();   // personel listesi arkadan gelir, ekran beklemez
     });
   };
   // 1) İptal: neden + yönetici PIN'i + kayıt
@@ -9140,6 +9132,13 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     });
   }
 
+  // uygulamada giriş penceresi: son giren isim hazır gelir, yalnız şifre yazılır
+  function appShowLogin(){
+    const n = $id('loginName'); let last = ''; try{ last = localStorage.getItem('posLastName') || ''; }catch(e){}
+    if(n && !n.value && last) n.value = last;
+    $id('loginModal').classList.add('show'); if(last) setTimeout(() => $id('loginPass').focus(), 50);
+  }
+
   // ---- Android uygulaması: doğrudan giriş ekranı, ödeme kapalı, giriş varken arka planda dinleme ----
   if(/SeyirGarson/.test(navigator.userAgent)){
     document.body.classList.add('apk-app');
@@ -9153,7 +9152,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       if(now === on) return; on = now;
       try{ if(window.SeyirNative) window.SeyirNative.session(on); }catch(e){}
     }, 1000);
-    setTimeout(() => { if(!staffMode && !document.documentElement.classList.contains('restoring')) $id('loginModal').classList.add('show'); }, 2500);
+    setTimeout(() => { if(!staffMode && !document.documentElement.classList.contains('restoring')) appShowLogin(); }, 2500);
   }
 
   // ---- Android uygulaması: aşağı çekerek yenileme ----
@@ -9197,10 +9196,10 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   // ---- bilgisayar / ana ekran uygulaması: cihaz hatırlanır, doğrudan giriş ekranı ----
   if(window.__isApp && !/SeyirGarson/.test(navigator.userAgent)){
     setInterval(() => { if(staffMode && curUser){ try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} } }, 1000);   // yalnızca Çıkış siler
-    setTimeout(() => { if(!staffMode && !document.documentElement.classList.contains('restoring')) $id('loginModal').classList.add('show'); }, 2500);
+    setTimeout(() => { if(!staffMode && !document.documentElement.classList.contains('restoring')) appShowLogin(); }, 2500);
     if(/SeyirPC/.test(navigator.userAgent)){
       document.body.classList.add('pc-exe');
-      setInterval(() => { if(!staffMode && !document.documentElement.classList.contains('restoring') && !document.querySelector('.modal-bg.show')) $id('loginModal').classList.add('show'); }, 2000);
+      setInterval(() => { if(!staffMode && !document.documentElement.classList.contains('restoring') && !document.querySelector('.modal-bg.show')) appShowLogin(); }, 2000);
     }
   }
 
