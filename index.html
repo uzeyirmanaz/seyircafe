@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270110-1">
+<meta name="build" content="20270111-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2044,6 +2044,20 @@ html.syncing #netBanner{display:none!important}
 html.syncing #syncVeil button{animation:syncSkipShow 0s 12s forwards}@keyframes syncSkipShow{to{visibility:visible}}
 html.syncing .sm-pill,html.syncing .plain-table-cell{background:var(--panel,#fff)!important;color:var(--ink)!important;border-color:var(--line)!important;animation:none!important;box-shadow:none!important;filter:none!important}
 html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchenList,html.syncing #screen-order,html.syncing #screen-home .value{visibility:hidden}
+.nt-box{max-width:560px}
+.nt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.nt-top h3{margin:0;font-size:1.05rem}
+.nt-manage{border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.nt-cat{margin:14px 0 0}.nt-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.nt-head b{font-size:.95rem;flex:1}
+.nt-head button,.nt-ed button,.nt-add button{border:1px solid var(--line);background:var(--panel-2);color:var(--ink);min-height:44px;min-width:44px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;padding:0 12px}
+.nt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.nt-chip{border:2px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:999px;min-height:48px;padding:0 18px;font:inherit;font-size:1.02rem;font-weight:700;cursor:pointer}
+.nt-chip.on{background:#1f9d6a;border-color:#1f9d6a;color:#fff}
+.nt-ed{display:inline-flex}.nt-ed button:first-child{border-radius:10px 0 0 10px}.nt-ed button:last-child{border-radius:0 10px 10px 0;border-left:0;color:#c62828}
+.nt-one{display:flex!important;align-items:center;gap:8px;margin:0 0 8px;font-size:.82rem}.nt-one input{width:auto!important}
+.nt-add{display:flex;gap:8px;margin-top:8px}.nt-add input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:10px;padding:10px;font:inherit}.nt-add button{white-space:nowrap}
+.nt-newcat{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.nt-act{display:flex;gap:8px}.nt-act .btn-save{margin:0}
+#noteEditScreen{padding:0 18px 18px}
 </style>
 </head>
 <body data-theme="light">
@@ -2570,7 +2584,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
         <!-- ÖZELLİKLER -->
         <div class="screen" id="screen-ozellikler">
           <div class="panel-card">
-            <div class="panel-head"><div class="pi">☰</div><div><h2>Özellikler</h2><p>Siparişe eklenebilen ürün notları</p></div><button class="btn-mini btn-add-item">+ Özellik Ekle</button></div>
+            <div class="panel-head"><div class="pi">☰</div><div><h2>Sipariş Notları</h2><p>Hazır notları kategorilere ayırın</p></div></div>
             <div class="plist">
               <div class="prow"><span class="pic">•</span><div class="pmain"><b>Soğansız</b></div></div>
               <div class="prow"><span class="pic">•</span><div class="pmain"><b>Az Pişmiş</b></div></div>
@@ -2953,7 +2967,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     home: 'Ana Sayfa', settings: 'Ayarlar', users: 'Kullanıcı Ekle',
     perms: 'Yetki / İzin Ekranı', tables: 'Masa / Bölgeler', order: 'Adisyon',
     digitalmenu: 'Dijital Menü', urunler: 'Menü / Ürünler', birimler: 'Birimler',
-    ozellikler: 'Özellikler', kdv: 'Kdv Oranları', indirimler: 'İndirimler',
+    ozellikler: 'Sipariş Notları', kdv: 'Kdv Oranları', indirimler: 'İndirimler',
     mutfakgruplari: 'Mutfak Grupları', musteriler: 'Müşteriler', odenmezler: 'Ödenmezler',
     paketler: 'Paket / Gel-Al', 'siparis-masa': 'Sipariş / Masa', gider: 'Gider / Masraf İşlemleri', zayi: 'Zayi İşlemleri', istekler: 'İstekler Kutusu',
     'rapor-urun': 'Ürün Satış Raporu', 'rapor-gunsonu': 'Gün Sonu Raporu',
@@ -3364,9 +3378,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   mpEl('mpCartDraft').addEventListener('click', e => { const b = e.target.closest('.qbtn'); if(!b) return; const it = mpDraft[+b.dataset.i]; if(!it) return; it.qty += +b.dataset.d; if(it.qty <= 0) mpDraft.splice(+b.dataset.i, 1); renderMpCart(); });
   mpEl('mpCartDraft').addEventListener('click', e => {
     const b = e.target.closest('.mp-nt'); if(!b) return; const it = mpDraft[+b.dataset.i]; if(!it) return;
-    const opts = (lists.ozellikler || []).map(r => r.name), cur = (it.note || '').split(',').map(s => s.trim()).filter(Boolean);
-    openForm({ title: it.name + ' — Sipariş notu',
-      fields: (opts.length ? [{ id: 'sel', label: 'Hazır notlar', type: 'checks', options: opts, value: cur }] : []).concat([{ id: 'extra', label: 'Not yazın', value: cur.filter(x => opts.indexOf(x) < 0).join(', ') }]),
+    openNotes({ title: it.name + ' — Sipariş notu', value: it.note,
       onOk(v){ const note = (v.sel || []).concat(v.extra ? [String(v.extra).trim()] : []).filter(Boolean).join(', ').slice(0, 120); if(note) it.note = note; else delete it.note; renderMpCart(); } });
   });
   mpEl('mpCartOk').addEventListener('click', commitDraft);
@@ -5878,6 +5890,100 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     });
   });
 
+  // ---- hazır sipariş notları: kategorili. Kategori başlığı {cat,name:'',one}; not {cat,name}. cat '' = Genel ----
+  const noteRows = () => lists.ozellikler || (lists.ozellikler = []);
+  const noteCats = () => { const c = []; noteRows().forEach(r => { if(r.cat && c.indexOf(r.cat) < 0) c.push(r.cat); }); return [''].concat(c); };
+  const notesIn = cat => noteRows().filter(r => r.name && (r.cat || '') === cat).map(r => r.name);
+  const noteOne = cat => !!cat && noteRows().some(r => !r.name && r.cat === cat && r.one);
+  // aynı ad iki kategoride varsa mutfak karıştırmasın diye kategoriyle yazılır
+  const noteLabel = (cat, name) => noteRows().filter(r => r.name === name).length > 1 && cat ? cat + ': ' + name : name;
+  const noteClean = t => String(t || '').replace(/[,:]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
+  function notesChanged(){
+    // boş dizi sunucuda silinir ve eski örnek notlar geri gelirdi: görünmeyen bir satır hep kalır
+    if(!noteRows().some(r => !r.name && !r.cat)) noteRows().push({ name: '', sub: '', val: '', cat: '' });
+    saveState(); renderNoteScreen();
+  }
+  function noteEditor(box, redraw){
+    let h = '';
+    noteCats().forEach((c, ci) => {
+      h += '<div class="nt-cat"><div class="nt-head"><b>' + esc(c || 'Genel') + '</b>' + (c ? '<button type="button" data-ne="ren" data-c="' + ci + '" aria-label="Kategori adını değiştir">✎</button><button type="button" data-ne="delc" data-c="' + ci + '" aria-label="Kategoriyi sil">🗑</button>' : '') + '</div>' +
+        (c ? '<label class="nt-one"><input type="checkbox" data-ne="one" data-c="' + ci + '"' + (noteOne(c) ? ' checked' : '') + '> Yalnız biri seçilsin</label>' : '') +
+        '<div class="nt-chips">' + notesIn(c).map((n, i) => '<span class="nt-ed"><button type="button" data-ne="edit" data-c="' + ci + '" data-i="' + i + '">' + esc(n) + ' ✎</button><button type="button" data-ne="del" data-c="' + ci + '" data-i="' + i + '" aria-label="Sil">✕</button></span>').join('') + '</div>' +
+        '<div class="nt-add"><input type="text" data-k="n' + esc(c) + '" data-c="' + ci + '" placeholder="Yeni not" autocomplete="off"><button type="button" data-ne="add" data-c="' + ci + '">+ Ekle</button></div></div>';
+    });
+    h += '<div class="nt-add nt-newcat"><input type="text" data-k="newcat" placeholder="Yeni kategori (örn. Şeker miktarı)" autocomplete="off"><button type="button" data-ne="addc">+ Kategori</button></div>';
+    const typed = {}; box.querySelectorAll('input[data-k]').forEach(i => { typed[i.dataset.k] = i.value; });
+    box.innerHTML = h;
+    box.querySelectorAll('input[data-k]').forEach(i => { if(typed[i.dataset.k]) i.value = typed[i.dataset.k]; });
+    const done = () => { notesChanged(); redraw(); };
+    box.onkeydown = e => { if(e.key === 'Enter' && e.target.dataset.k){ e.preventDefault(); e.target.parentNode.querySelector('button').click(); } };
+    box.onchange = e => { const t = e.target; if(t.dataset.ne !== 'one') return; const c = noteCats()[+t.dataset.c]; let r = noteRows().find(x => !x.name && x.cat === c); if(!r) noteRows().push(r = { name: '', sub: '', val: '', cat: c }); r.one = t.checked; done(); };
+    box.onclick = async e => {
+      const b = e.target.closest('button[data-ne]'); if(!b) return;
+      const act = b.dataset.ne, c = noteCats()[+b.dataset.c || 0], name = notesIn(c)[+b.dataset.i];
+      const row = () => noteRows().find(r => r.name === name && (r.cat || '') === c);
+      if(act === 'addc'){
+        const i = box.querySelector('input[data-k="newcat"]'), v = noteClean(i.value); if(!v){ i.focus(); return; }
+        if(noteCats().indexOf(v) >= 0 || v === 'Genel'){ showToast('Bu kategori zaten var.'); return; }
+        i.value = ''; noteRows().push({ name: '', sub: '', val: '', cat: v, one: true }); done();
+      } else if(act === 'add'){
+        const i = b.parentNode.querySelector('input'), v = noteClean(i.value); if(!v){ i.focus(); return; }
+        if(notesIn(c).indexOf(v) >= 0){ showToast('Bu not zaten var.'); return; }
+        i.value = ''; noteRows().push({ name: v, sub: '', val: '', cat: c }); done();
+      } else if(act === 'edit'){
+        const v = noteClean(await uiPrompt('Notu düzenle:', name)), r = row(); if(!v || !r) return; r.name = v; done();
+      } else if(act === 'del'){
+        const r = row(); if(r && await uiConfirm('“' + name + '” silinsin mi?')){ noteRows().splice(noteRows().indexOf(r), 1); done(); }
+      } else if(act === 'ren'){
+        const v = noteClean(await uiPrompt('Kategori adı:', c)); if(!v || v === c) return;
+        if(noteCats().indexOf(v) >= 0 || v === 'Genel'){ showToast('Bu kategori zaten var.'); return; }
+        noteRows().forEach(r => { if(r.cat === c) r.cat = v; }); done();
+      } else if(act === 'delc'){
+        if(await uiConfirm('“' + c + '” kategorisi ve içindeki notlar silinsin mi?')){ lists.ozellikler = noteRows().filter(r => r.cat !== c); done(); }
+      }
+    };
+  }
+  let noteScrSig = '';
+  function renderNoteScreen(){
+    const box = $id('noteEditScreen'); if(!box) return;
+    const sig = JSON.stringify(noteRows()); if(sig === noteScrSig && box.firstChild) return; noteScrSig = sig;
+    noteEditor(box, renderNoteScreen);
+  }
+  // not penceresi: kategoriye göre hazır notlar + serbest not; yetkili kişi buradan notları düzenler
+  function openNotes(o){
+    const bg = document.createElement('div'); bg.className = 'modal-bg show'; bg.style.zIndex = 1000;
+    const box = document.createElement('div'); box.className = 'modal-box ff nt-box';
+    const parts = String(o.value || '').split(',').map(s => s.trim()).filter(Boolean);
+    const labels = () => noteCats().reduce((a, c) => a.concat(notesIn(c).map(n => noteLabel(c, n))), []);
+    const sel = new Set(parts.filter(x => labels().indexOf(x) >= 0));
+    box.innerHTML = '<div class="nt-top"><h3></h3>' + (can('menu') ? '<button type="button" class="nt-manage">⚙ Notları düzenle</button>' : '') + '</div><div class="nt-pick"></div><div class="nt-edit" style="display:none"></div>' +
+      '<div class="ffr nt-free"><label>Elle not yazın</label><input id="ff_extra" type="text" autocomplete="off"></div><div class="fferr"></div><div class="nt-act"><button class="btn-save" type="button" data-ok>Kaydet</button><button class="btn-save" type="button" data-no style="background:var(--ink-faint)">Vazgeç</button></div>';
+    box.querySelector('h3').textContent = o.title;
+    const pick = box.querySelector('.nt-pick'), edit = box.querySelector('.nt-edit'), free = box.querySelector('#ff_extra'), man = box.querySelector('.nt-manage');
+    free.value = parts.filter(x => !sel.has(x)).join(', ');
+    const draw = () => {
+      const cats = noteCats().filter(c => notesIn(c).length);
+      pick.innerHTML = cats.map(c => '<div class="nt-cat">' + (c || cats.length > 1 ? '<div class="nt-head"><b>' + esc(c || 'Genel') + '</b></div>' : '') + '<div class="nt-chips">' + notesIn(c).map(n => { const l = noteLabel(c, n); return '<button type="button" class="nt-chip' + (sel.has(l) ? ' on' : '') + '" data-c="' + esc(c) + '" data-nl="' + esc(l) + '" aria-pressed="' + sel.has(l) + '">' + esc(n) + '</button>'; }).join('') + '</div></div>').join('') || '<p style="color:var(--ink-faint);font-size:.9rem">Hazır not yok.</p>';
+    };
+    pick.onclick = e => {
+      const b = e.target.closest('.nt-chip'); if(!b) return; const l = b.dataset.nl, c = b.dataset.c;
+      if(sel.has(l)) sel.delete(l); else { if(noteOne(c)) notesIn(c).forEach(n => sel.delete(noteLabel(c, n))); sel.add(l); }
+      draw();
+    };
+    if(man) man.onclick = () => {
+      const open = edit.style.display === 'none';
+      edit.style.display = open ? '' : 'none'; pick.style.display = open ? 'none' : ''; box.querySelector('.nt-free').style.display = open ? 'none' : ''; box.querySelector('.nt-act').style.display = open ? 'none' : '';
+      man.textContent = open ? '✓ Düzenleme bitti' : '⚙ Notları düzenle';
+      if(open){ const re = () => noteEditor(edit, re); re(); } else draw();
+    };
+    draw(); bg.appendChild(box); document.body.appendChild(bg);
+    box.querySelector('[data-no]').onclick = () => bg.remove();
+    box.querySelector('[data-ok]').onclick = () => {
+      const err = o.onOk({ sel: labels().filter(l => sel.has(l)), extra: free.value.trim() });
+      if(err){ box.querySelector('.fferr').textContent = err; return; } bg.remove();
+    };
+  }
+
   // ---- sipariş satırı notları (Özellikler) ----
   function editNote(item){
     setTimeout(() => { try{ aiAttachNoteBtn('ff_extra'); }catch(e){} }, 0);
@@ -5888,10 +5994,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const READ_MSG = 'Mutfak bu siparişi okudu, not eklenemez. Ürünü yeniden ekleyip o satıra not yazın.';
     const locked = () => (item.sent || 0) >= item.qty && !unread();
     if(locked()){ showToast(READ_MSG, 4200); return; }
-    const opts = (lists.ozellikler || []).map(r => r.name), cur = (item.note || '').split(',').map(s => s.trim()).filter(Boolean);
-    openForm({
-      title: item.name + ' — Not / Özellik',
-      fields: [{ id: 'sel', label: 'Özellikler', type: 'checks', options: opts, value: cur }, { id: 'extra', label: 'Ek not', value: cur.filter(x => opts.indexOf(x) < 0).join(', ') }],
+    openNotes({
+      title: item.name + ' — Not / Özellik', value: item.note,
       onOk(v){
         const note = v.sel.concat(v.extra ? [v.extra] : []).join(', ');
         if(note === oldNote) return;
@@ -6364,6 +6468,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function renderLists(){
     LISTKEYS.forEach(k => {
       const pl = document.querySelector('#screen-' + k + ' .plist'); if(!pl) return;
+      if(k === 'ozellikler'){ pl.id = 'noteEditScreen'; renderNoteScreen(); return; }
       pl.innerHTML = (lists[k] || []).map((r, i) => '<div class="prow"><span class="pic">•</span><div class="pmain"><b>' + esc(r.name) + '</b>' + (r.sub ? '<span>' + esc(r.sub) + '</span>' : '') + '</div>' + (r.val ? '<span class="pval">' + esc(r.val) + '</span>' : '') +
         (k === 'kdv' ? '<span class="link-btn" data-l="kdv" data-i="' + i + '" data-a="s" title="Varsayılan yap">★</span>' : '') + '<span class="link-btn" data-l="' + k + '" data-i="' + i + '" data-a="e">✎</span><span class="link-btn" data-l="' + k + '" data-i="' + i + '" data-a="d">🗑</span></div>').join('') || '<p style="color:var(--ink-faint);padding:8px;">Kayıt yok.</p>';
     });
