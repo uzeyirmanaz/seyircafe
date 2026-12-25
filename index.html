@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270113-1">
+<meta name="build" content="20270114-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2063,6 +2063,9 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
 .nt-newcat{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .nt-act{display:flex;gap:8px}.nt-act .btn-save{margin:0}
 #noteEditScreen{padding:0 18px 18px}
+.ol-group .ol-ghead{cursor:pointer}.ol-ghead .qv{font-size:1.15rem}
+.ol-group .ol-subs{display:none;margin:0 0 8px 14px;border-left:3px solid var(--line);padding-left:8px}.ol-group.open .ol-subs{display:block}
+.ol-ghead .ol-note{font-weight:700}
 </style>
 </head>
 <body data-theme="light">
@@ -3237,6 +3240,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     saveState();
   }
 
+  let olGroup = '';
   function renderOrderLines(){
     const key = currentCartKey, cart = carts[key];
     if(!cart) return;
@@ -3244,7 +3248,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     const container = document.getElementById('orderLines');
     container.innerHTML = '';
     const ed = can('orders');
-    cart.forEach(item => {
+    const drawLine = (item, parent) => {
       const line = document.createElement('div');
       const olKey = key + '|' + item.name + '|' + item.unit + '|' + (item.note || '') + '|' + (item.by || '');
       line.className = 'order-line' + (olOpen === olKey ? ' open' : '');
@@ -3280,7 +3284,17 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
       });
       const nt = line.querySelector('.nt'); if(nt) nt.addEventListener('click', () => editNote(item));
       const mvl = line.querySelector('.mvl'); if(mvl) mvl.addEventListener('click', () => openMoveDialog(item));
-      container.appendChild(line);
+      parent.appendChild(line);
+    };
+    groupLines(cart).forEach(g => {
+      if(g.list.length === 1){ drawLine(g.list[0], container); return; }
+      const gk = key + '|' + g.key, box = document.createElement('div');
+      box.className = 'ol-group' + (olGroup === gk ? ' open' : '');
+      const sum = noteSum(g.list), sent = g.list.every(i => (i.sent || 0) >= i.qty);
+      box.innerHTML = '<div class="order-line ol-ghead" role="button" tabindex="0" aria-expanded="' + (olGroup === gk) + '"><div class="qty-ctl"><b class="qv">' + g.qty + '×</b></div><div class="ol-main"><div class="name">' + esc(g.name) + '</div><div class="sub">' + [fmtTL(g.unit) + ' / adet', sent ? '<span class="ol-sent">✔ mutfakta</span>' : '', 'değiştirmek için dokunun'].filter(Boolean).join(' · ') + '</div>' + (sum ? '<div class="ol-note">📝 ' + esc(sum) + '</div>' : '') + '</div><div class="price">' + fmtTL(g.unit * g.qty) + '</div></div><div class="ol-subs"></div>';
+      box.querySelector('.ol-ghead').addEventListener('click', () => { olGroup = olGroup === gk ? '' : gk; renderOrderLines(); });
+      const subs = box.querySelector('.ol-subs'); g.list.forEach(i => drawLine(i, subs));
+      container.appendChild(box);
     });
     if(cart.length && !adisyonNoByKey[key]) adisyonNoByKey[key] = (parseInt(settings.firstOrderNo) || 1) + (adisyonSeq++);
     if(!cart.length) delete adisyonNoByKey[key];
@@ -3360,8 +3374,10 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   }
   function renderMpCart(){
     const saved = carts[currentCartKey] || [];
-    mpEl('mpCartDraft').innerHTML = mpDraft.length ? mpDraft.map((it, i) => '<div class="c-crow"><span>' + esc(it.name) + '<small>' + fmtTL(it.unit) + ' × ' + it.qty + ' = ' + fmtTL(it.unit * it.qty) + '</small>' + (it.note ? '<small class="mp-note">📝 ' + esc(it.note) + '</small>' : '') + '<button type="button" class="mp-nt" data-i="' + i + '">📝 ' + (it.note ? 'Notu düzenle' : 'Not ekle') + '</button></span><div class="qty-ctl"><button class="qbtn" data-i="' + i + '" data-d="-1">−</button><b class="qv">' + it.qty + '</b><button class="qbtn" data-i="' + i + '" data-d="1">+</button></div></div>').join('') : '<p class="mp-empty">Henüz yeni ürün seçilmedi.</p>';
-    mpEl('mpCartSaved').innerHTML = saved.length ? saved.map(it => '<div class="c-crow ro"><span>' + it.qty + '× ' + esc(it.name) + (it.note ? ' <small>📝 ' + esc(it.note) + '</small>' : '') + '</span><b>' + fmtTL(it.unit * it.qty) + '</b></div>').join('') : '<p class="mp-empty">Bu masada kayıtlı ürün yok.</p>';
+    const draftRow = (name, unit, qty, note, i, gk) => { const at = gk != null ? 'data-g="' + esc(gk) + '"' : 'data-i="' + i + '"';
+      return '<div class="c-crow"><span>' + esc(name) + '<small>' + fmtTL(unit) + ' × ' + qty + ' = ' + fmtTL(unit * qty) + '</small>' + (note ? '<small class="mp-note">📝 ' + esc(note) + '</small>' : '') + '<button type="button" class="mp-nt" ' + at + '>📝 ' + (note ? 'Notu düzenle' : 'Not ekle') + '</button></span><div class="qty-ctl"><button class="qbtn" ' + at + ' data-d="-1">−</button><b class="qv">' + qty + '</b><button class="qbtn" ' + at + ' data-d="1">+</button></div></div>'; };
+    mpEl('mpCartDraft').innerHTML = mpDraft.length ? groupLines(mpDraft).map(g => g.list.length > 1 && mergeNotes(g.list) ? draftRow(g.name, g.unit, g.qty, noteSum(g.list), 0, g.key) : g.list.map(it => draftRow(it.name, it.unit, it.qty, it.note, mpDraft.indexOf(it))).join('')).join('') : '<p class="mp-empty">Henüz yeni ürün seçilmedi.</p>';
+    mpEl('mpCartSaved').innerHTML = saved.length ? groupLines(saved).map(g => { const n = noteSum(g.list); return '<div class="c-crow ro"><span>' + g.qty + '× ' + esc(g.name) + (n ? ' <small class="mp-note">📝 ' + esc(n) + '</small>' : '') + '</span><b>' + fmtTL(g.unit * g.qty) + '</b></div>'; }).join('') : '<p class="mp-empty">Bu masada kayıtlı ürün yok.</p>';
     mpEl('mpCartTot').textContent = fmtTL(draftTotal());
     mpEl('mpCartOk').disabled = !mpDraft.length;
     mpEl('mpCartOk').textContent = mpDraft.length ? '✓ Onayla ve Kaydet · ' + draftCount() + ' ürün' : 'Kaydedilecek ürün yok';
@@ -3380,13 +3396,21 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   mpEl('mpClose').addEventListener('click', exitPicker);
   mpEl('mpSave').addEventListener('click', () => { renderMpCart(); mpEl('mpCart').classList.add('show'); });
   mpEl('mpCartBack').addEventListener('click', () => { mpEl('mpCart').classList.remove('show'); renderMenuPicker(); });
-  mpEl('mpCartDraft').addEventListener('click', e => { const b = e.target.closest('.qbtn'); if(!b) return; const it = mpDraft[+b.dataset.i]; if(!it) return; it.qty += +b.dataset.d; if(it.qty <= 0) mpDraft.splice(+b.dataset.i, 1); renderMpCart(); });
+  mpEl('mpCartDraft').addEventListener('click', e => { const b = e.target.closest('.qbtn'); if(!b) return;
+    let it = mpDraft[+b.dataset.i];
+    if(b.dataset.g != null){ const g = groupLines(mpDraft).find(x => x.key === b.dataset.g); it = g && ((+b.dataset.d > 0 && g.list.find(x => !x.note)) || g.list[g.list.length - 1]);
+      if(it && +b.dataset.d > 0 && it.note){ const x = Object.assign({}, it, { qty: 1 }); delete x.note; mpDraft.push(x); renderMpCart(); return; } }   // yeni adet notsuz eklenir
+    if(!it) return; it.qty += +b.dataset.d; if(it.qty <= 0) mpDraft.splice(mpDraft.indexOf(it), 1); renderMpCart(); });
   mpEl('mpCartDraft').addEventListener('click', e => {
-    const b = e.target.closest('.mp-nt'); if(!b) return; const it = mpDraft[+b.dataset.i]; if(!it) return;
-    openNotes({ title: it.name + ' — Sipariş notu', value: it.note,
-      qty: it.qty,
+    const b = e.target.closest('.mp-nt'); if(!b) return;
+    const g = b.dataset.g != null ? groupLines(mpDraft).find(x => x.key === b.dataset.g) : null;
+    const list = g ? g.list.slice() : [mpDraft[+b.dataset.i]]; if(!list[0]) return;
+    const it = list[0], qty = g ? g.qty : it.qty;
+    openNotes({ title: (qty > 1 ? qty + '× ' : '') + it.name + ' — Sipariş notu', value: it.note, qty, pre: g ? mergeNotes(list) : null,
       onOk(v){ const at = mpDraft.indexOf(it); if(at < 0) return;
-        mpDraft.splice.apply(mpDraft, [at, 1].concat(noteGroups(v, it.qty).map(g => { const x = Object.assign({}, it, { qty: g.qty }); if(g.note) x.note = g.note; else delete x.note; return x; })));
+        const made = noteGroups(v, qty).map(p => { const x = Object.assign({}, it, { qty: p.qty }); if(p.note) x.note = p.note; else delete x.note; return x; });
+        list.slice(1).forEach(x => { const j = mpDraft.indexOf(x); if(j >= 0) mpDraft.splice(j, 1); });
+        mpDraft.splice.apply(mpDraft, [mpDraft.indexOf(it), 1].concat(made));
         renderMpCart(); } });
   });
   mpEl('mpCartOk').addEventListener('click', commitDraft);
@@ -5761,7 +5785,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const acts = !kc ? '<div class="k-st">' + (un ? '⏳ Henüz okunmadı' : k.status === 'hazir' ? '✔ Hazır' : '👁 Okundu · hazırlanıyor') + '</div>'
         : '<div class="acts">' + (un ? '<button class="b-read" data-id="' + id + '" data-a="ack">👁 Okudum Anladım</button>' : k.status === 'hazir' ? '<button class="b-no" data-id="' + id + '" data-a="del">Teslim Edildi</button>' : '<button class="b-ok" data-id="' + id + '" data-a="ready">✔ Hazır</button>') + '</div>';
       return '<div class="k-card ' + (k.status === 'hazir' ? 'hazir ' : '') + (un ? 'new' : '') + '"><b>' + esc(k.label) + '</b> <span class="tag">' + esc(k.grp || '') + '</span> <span class="tag who">👤 ' + esc(who) + '</span><span class="k-timer' + kTimeCls(k.ts) + '" data-ts="' + (+k.ts || 0) + '">⏱ ' + kElapsed(k.ts) + '</span>' +
-        arr(k.items).map(i => '<div style="font-size:1.05rem;margin-top:4px;">' + i.qty + '× ' + esc(i.name) + (i.note ? '<div style="font-size:.82rem;color:var(--red);">📝 ' + esc(i.note) + '</div>' : '') + '</div>').join('') +
+        groupLines(arr(k.items)).map(g => { const n = noteSum(g.list); return '<div style="font-size:1.05rem;margin-top:4px;">' + g.qty + '× ' + esc(g.name) + (n ? '<div style="font-size:.9rem;font-weight:700;color:var(--red);">📝 ' + esc(n) + '</div>' : '') + '</div>'; }).join('') +
         (k.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(k.note) + '</div>' : '') + acts + '</div>';
     }).join('') : '<p style="color:var(--ink-faint);">Bekleyen mutfak siparişi yok.</p>';
     kAlarmSync();
@@ -5964,6 +5988,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function openNotes(o){
     const bg = document.createElement('div'); bg.className = 'modal-bg show'; bg.style.zIndex = 1000;
     const box = document.createElement('div'); box.className = 'modal-box ff nt-box';
+    if(o.pre) o.value = o.pre.value;
     const parts = String(o.value || '').split(',').map(s => s.trim()).filter(Boolean);
     const labels = () => noteCats().reduce((a, c) => a.concat(notesIn(c).map(n => noteLabel(c, n))), []);
     const sel = new Set(parts.filter(x => labels().indexOf(x) >= 0));
@@ -5977,7 +6002,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const total = o.qty || 1, cnt = new Map();
     const catSum = c => notesIn(c).reduce((a, n) => a + (cnt.get(noteLabel(c, n)) || 0), 0);
     const splitCat = () => noteCats().find(c => catSum(c) > 0);
-    if(total > 1){ const c = noteCats().find(c => noteOne(c) && notesIn(c).some(n => sel.has(noteLabel(c, n)))); if(c){ const l = notesIn(c).map(n => noteLabel(c, n)).find(x => sel.has(x)); notesIn(c).forEach(n => sel.delete(noteLabel(c, n))); cnt.set(l, total); } }
+    if(o.pre) o.pre.cnt.forEach((q, l) => cnt.set(l, q));
+    else if(total > 1){ const c = noteCats().find(c => noteOne(c) && notesIn(c).some(n => sel.has(noteLabel(c, n)))); if(c){ const l = notesIn(c).map(n => noteLabel(c, n)).find(x => sel.has(x)); notesIn(c).forEach(n => sel.delete(noteLabel(c, n))); cnt.set(l, total); } }
     const draw = () => {
       const cats = noteCats().filter(c => notesIn(c).length);
       const sc = splitCat();
@@ -6014,6 +6040,33 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const err = o.onOk({ sel: labels().filter(l => sel.has(l)), extra: free.value.trim(), split });
       if(err){ box.querySelector('.fferr').textContent = err; return; } bg.remove();
     };
+  }
+
+  // aynı ürünün satırları ekranda tek satırda toplanır: "6× Kahve" altında "2 Orta · 2 Sade · 2 Şekerli"
+  function groupLines(list){
+    const m = new Map();
+    (list || []).forEach(i => { if(!i) return; const k = i.name + '|' + (i.unit || 0); let g = m.get(k); if(!g){ g = { key: k, name: i.name, unit: i.unit, sub: i.sub, qty: 0, list: [] }; m.set(k, g); } g.qty = Math.round((g.qty + (+i.qty || 0)) * 100) / 100; g.list.push(i); });
+    return [...m.values()];
+  }
+  function noteSum(list){
+    const m = new Map(); let plain = 0, total = 0;
+    list.forEach(i => { const q = +i.qty || 0; total += q; if(i.note) m.set(i.note, (m.get(i.note) || 0) + q); else plain += q; });
+    if(!m.size) return '';
+    if(m.size === 1 && !plain) return m.keys().next().value;
+    const out = [...m].map(([n, q]) => q + ' ' + n); if(plain) out.push(plain + ' notsuz');
+    return out.join(' · ');
+  }
+  // satırları tek pencerede yeniden dağıtabilmek için: yalnız bir "tek seçim" kategorisi farklı olmalı, geri kalan not aynı olmalı
+  function mergeNotes(list){
+    const toks = i => String(i.note || '').split(',').map(s => s.trim()).filter(Boolean);
+    const cat = noteCats().find(c => noteOne(c) && list.some(i => toks(i).some(t => notesIn(c).some(n => noteLabel(c, n) === t))));
+    const labs = cat === undefined ? [] : notesIn(cat).map(n => noteLabel(cat, n)), cnt = new Map(); let base = null;
+    for(const i of list){
+      const t = toks(i), mine = t.find(x => labs.indexOf(x) >= 0), rest = t.filter(x => x !== mine).join(', ');
+      if(base === null) base = rest; else if(base !== rest) return null;
+      if(mine) cnt.set(mine, (cnt.get(mine) || 0) + i.qty);
+    }
+    return { value: base || '', cnt };
   }
 
   // pencere sonucunu [{note, qty}] gruplarına çevirir; dağıtılmayan adetler yalnız ortak notu alır
@@ -6383,7 +6436,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const g = grossTotal(key), t = cartTotal(key), paid = paidByKey[key] || 0;
     let h = '<div style="text-align:center;font-weight:700;font-size:15px;">' + esc(settings.restName) + '</div><div style="text-align:center;">' + esc(orderLabel(key)) + '</div>' +
       '<div style="text-align:center;">Adisyon #' + (adisyonNoByKey[key] || '—') + ' · ' + new Date().toLocaleString('tr-TR') + '</div>' + ((byNames(cart).length || uname()) ? '<div style="text-align:center;">Personel: ' + esc((byNames(cart).length ? byNames(cart) : [uname()]).join(', ')) + '</div>' : '') + '<hr>' +
-      '<table style="width:100%;border-collapse:collapse;">' + cart.map(i => '<tr><td>' + i.qty + ' x ' + esc(i.name) + (i.note ? '<br><small>↳ ' + esc(i.note) + '</small>' : '') + (i.by && byNames(cart).length > 1 ? '<br><small>(' + esc(i.by) + ')</small>' : '') + '</td><td style="text-align:right;vertical-align:top;">' + fmtTL(i.unit * i.qty) + '</td></tr>').join('') + '</table><hr>';
+      '<table style="width:100%;border-collapse:collapse;">' + groupLines(cart).map(g => { const n = noteSum(g.list); return '<tr><td>' + g.qty + ' x ' + esc(g.name) + (n ? '<br><small>↳ ' + esc(n) + '</small>' : '') + '</td><td style="text-align:right;vertical-align:top;">' + fmtTL(g.unit * g.qty) + '</td></tr>'; }).join('') + '</table><hr>';
     if(t !== g) h += '<div>Ara toplam: <span style="float:right">' + fmtTL(g) + '</span></div><div>İndirim: <span style="float:right">-' + fmtTL(g - t) + '</span></div>';
     h += '<div style="font-weight:700;font-size:14px;">TOPLAM <span style="float:right">' + fmtTL(t) + '</span></div>';
     if(paid > 0) h += '<div>Ödenen: <span style="float:right">' + fmtTL(paid) + '</span></div><div>Kalan: <span style="float:right">' + fmtTL(Math.max(0, t - paid)) + '</span></div>';
@@ -7134,7 +7187,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // ---- Fiş yazdırma (80 mm termal yazıcıya uygun; mali değeri yoktur) ----
   function receiptHtml(r){
     const m = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' TL';
-    const items = arr(r.items).map(i => '<tr><td>' + esc(i.qty + ' x ' + i.name) + '</td><td class="r">' + m((+i.qty || 0) * (+i.unit || 0)) + '</td></tr>').join('');
+    const items = groupLines(arr(r.items)).map(g => '<tr><td>' + esc(g.qty + ' x ' + g.name) + '</td><td class="r">' + m((+g.qty || 0) * (+g.unit || 0)) + '</td></tr>').join('');
     const pays = arr(r.pays).map(x => '<tr><td>' + esc(x.method) + '</td><td class="r">' + m(x.amount) + '</td></tr>').join('');
     const disc = Math.round(((+r.gross || 0) - (+r.total || 0)) * 100) / 100;
     return '<!doctype html><html><head><meta charset="utf-8"><title>Fiş</title><style>@page{size:80mm auto;margin:3mm}*{box-sizing:border-box}body{width:72mm;margin:0;font:12px/1.35 "Courier New",monospace;color:#000}h1{font-size:15px;text-align:center;margin:0 0 2px}.c{text-align:center}.r{text-align:right;white-space:nowrap}table{width:100%;border-collapse:collapse}td{padding:1px 0;vertical-align:top}hr{border:0;border-top:1px dashed #000;margin:6px 0}.t td{font-weight:bold;font-size:14px}.s{font-size:10px}</style></head><body>' +
@@ -9464,7 +9517,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       if(!staffMode || !$id('paymentPanel').getClientRects().length) return null;
       const key = currentCartKey, cart = carts[key] || []; if(!cart.length) return null;
       const n2 = v => Math.round((+v || 0) * 100) / 100;
-      let items = cart.map(i => {
+      let items = groupLines(cart).map(i => {
         const q = +i.qty || 1, birim = n2(i.unit), uygun = q >= 1 && q <= 50;
         const o = { name: String(uygun ? i.name : q + ' × ' + i.name).slice(0, 120), qty: uygun ? q : 1, unit: Math.max(0, uygun ? birim : n2(birim * q)) };
         return o;
