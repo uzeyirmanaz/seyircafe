@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270103-1">
+<meta name="build" content="20270104-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1148,6 +1148,7 @@
   .sm-size{ display:none; gap:8px; } body.sm-full .sm-size{ display:flex; }
   body.sm-full .sidebar, body.sm-full .topbar, body.sm-full .top-actions{ display:none !important; }
   body.sm-full .content{ max-width:none; padding:14px 18px; }
+  body.sm-full #screen-order{ max-width:860px; margin:0 auto; }
   body.sm-full .sm-pill-grid{ grid-template-columns:repeat(auto-fill,minmax(var(--tsz,230px),1fr)); grid-auto-rows:var(--tsh,140px); }
   body.sm-full .sm-pill{ display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:calc(var(--tsz,230px)/10); line-height:1.15; border-radius:14px; }
   body.sm-full .sm-pill .amt{ font-size:.6em; }
@@ -5864,18 +5865,40 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function editNote(item){
     setTimeout(() => { try{ aiAttachNoteBtn('ff_extra'); }catch(e){} }, 0);
     const cart = carts[currentCartKey];
-    if((item.sent || 0) >= item.qty){ showToast('Bu satır mutfağa gönderildi. Not için ürünü yeniden ekleyip o satıra not yazın.'); return; }
+    const key = currentCartKey, oldNote = item.note || '';
+    // mutfağın henüz okumadığı kayıtlarda bu satırdan kaç adet var
+    const unread = () => kitchenOf(key).filter(([, k]) => isUnread(k)).reduce((a, [, k]) => a + arr(k.items).filter(x => x && x.name === item.name && (x.note || '') === oldNote).reduce((b, x) => b + x.qty, 0), 0);
+    const READ_MSG = 'Mutfak bu siparişi okudu, not eklenemez. Ürünü yeniden ekleyip o satıra not yazın.';
+    const locked = () => (item.sent || 0) >= item.qty && !unread();
+    if(locked()){ showToast(READ_MSG, 4200); return; }
     const opts = (lists.ozellikler || []).map(r => r.name), cur = (item.note || '').split(',').map(s => s.trim()).filter(Boolean);
     openForm({
       title: item.name + ' — Not / Özellik',
       fields: [{ id: 'sel', label: 'Özellikler', type: 'checks', options: opts, value: cur }, { id: 'extra', label: 'Ek not', value: cur.filter(x => opts.indexOf(x) < 0).join(', ') }],
       onOk(v){
         const note = v.sel.concat(v.extra ? [v.extra] : []).join(', ');
-        if((item.sent || 0) > 0){
-          const rest = item.qty - item.sent; item.qty = item.sent;
-          cart.push({ name: item.name, sub: item.sub, unit: item.unit, qty: rest, note, sent: 0, by: item.by || '', at: item.at || Date.now() });
+        if(note === oldNote) return;
+        if(locked()) return READ_MSG;   // yazarken mutfak okumuş olabilir
+        const n = Math.min(unread(), item.sent || 0), keep = (item.sent || 0) - n, changed = item.qty - keep;
+        // okunmamış mutfak kaydındaki notu da güncelle
+        let left = n;
+        kitchenOf(key).forEach(([id, k]) => {
+          if(!left || !isUnread(k)) return;
+          let touched = false; const items = [];
+          arr(k.items).forEach(x => {
+            if(!left || !x || x.name !== item.name || (x.note || '') !== oldNote){ items.push(x); return; }
+            const take = Math.min(left, x.qty); left -= take; touched = true;
+            if(x.qty > take) items.push(Object.assign({}, x, { qty: x.qty - take }));
+            items.push(Object.assign({}, x, { qty: take, note }));
+          });
+          if(touched){ k.items = items; Promise.resolve(RT.set('kitchen/' + id + '/items', items)).catch(() => showToast('Not mutfağa iletilemedi.')); }
+        });
+        if(keep > 0){   // okunan adetler eski haliyle kalır
+          item.qty = keep; item.sent = keep;
+          cart.push({ name: item.name, sub: item.sub, unit: item.unit, qty: changed, note, sent: n, by: item.by || '', at: item.at || Date.now() });
         } else item.note = note;
-        afterOrderChange();
+        renderKitchen(); afterOrderChange();
+        if(n) showToast('Not mutfağa iletildi.');
       }
     });
   }
@@ -7787,7 +7810,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   let smScreen = 'siparis-masa';
   function smFullApply(name){
     if(name) smScreen = name;
-    const on = smFullPref && smScreen === 'siparis-masa' && window.innerWidth > 860;
+    const on = smFullPref && (smScreen === 'siparis-masa' || smScreen === 'order') && window.innerWidth > 860;   // adisyona girince de yan menü açılmasın
     document.body.classList.toggle('sm-full', on);
     document.body.style.setProperty('--tsz', SM_SIZES[smSize] + 'px');
     document.body.style.setProperty('--tsh', Math.round(SM_SIZES[smSize] * 0.62) + 'px');
