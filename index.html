@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270111-1">
+<meta name="build" content="20270112-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2047,7 +2047,9 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
 .nt-box{max-width:560px}
 .nt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.nt-top h3{margin:0;font-size:1.05rem}
 .nt-manage{border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
-.nt-cat{margin:14px 0 0}.nt-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.nt-head b{font-size:.95rem;flex:1}
+.nt-cat{margin:8px 0 0}.nt-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nt-head .nt-tg{flex:1;display:flex;align-items:center;gap:10px;min-height:52px;text-align:left;min-width:0}.nt-tg b{font-size:1rem}.nt-tg small{flex:1;text-align:right;color:var(--ink-faint);font-size:.85rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nt-tg.has small{color:#1f9d6a}.nt-tg i{font-style:normal;transition:transform .15s}.nt-cat.open .nt-tg i{transform:rotate(180deg)}
+.nt-cat .nt-body{display:none;padding:0 2px 6px}.nt-cat.open .nt-body{display:block}
 .nt-head button,.nt-ed button,.nt-add button{border:1px solid var(--line);background:var(--panel-2);color:var(--ink);min-height:44px;min-width:44px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;padding:0 12px}
 .nt-chips{display:flex;flex-wrap:wrap;gap:8px}
 .nt-chip{border:2px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:999px;min-height:48px;padding:0 18px;font:inherit;font-size:1.02rem;font-weight:700;cursor:pointer}
@@ -5903,13 +5905,15 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(!noteRows().some(r => !r.name && !r.cat)) noteRows().push({ name: '', sub: '', val: '', cat: '' });
     saveState(); renderNoteScreen();
   }
+  let noteOpen = null;   // düzenlemede açık olan kategori
   function noteEditor(box, redraw){
     let h = '';
     noteCats().forEach((c, ci) => {
-      h += '<div class="nt-cat"><div class="nt-head"><b>' + esc(c || 'Genel') + '</b>' + (c ? '<button type="button" data-ne="ren" data-c="' + ci + '" aria-label="Kategori adını değiştir">✎</button><button type="button" data-ne="delc" data-c="' + ci + '" aria-label="Kategoriyi sil">🗑</button>' : '') + '</div>' +
+      const open = noteOpen === c;
+      h += '<div class="nt-cat' + (open ? ' open' : '') + '"><div class="nt-head"><button type="button" class="nt-tg" data-ne="tg" data-c="' + ci + '" aria-expanded="' + open + '"><b>' + esc(c || 'Genel') + '</b><small>' + notesIn(c).length + ' not</small><i>▾</i></button>' + (c ? '<button type="button" data-ne="ren" data-c="' + ci + '" aria-label="Kategori adını değiştir">✎</button><button type="button" data-ne="delc" data-c="' + ci + '" aria-label="Kategoriyi sil">🗑</button>' : '') + '</div><div class="nt-body">' +
         (c ? '<label class="nt-one"><input type="checkbox" data-ne="one" data-c="' + ci + '"' + (noteOne(c) ? ' checked' : '') + '> Yalnız biri seçilsin</label>' : '') +
         '<div class="nt-chips">' + notesIn(c).map((n, i) => '<span class="nt-ed"><button type="button" data-ne="edit" data-c="' + ci + '" data-i="' + i + '">' + esc(n) + ' ✎</button><button type="button" data-ne="del" data-c="' + ci + '" data-i="' + i + '" aria-label="Sil">✕</button></span>').join('') + '</div>' +
-        '<div class="nt-add"><input type="text" data-k="n' + esc(c) + '" data-c="' + ci + '" placeholder="Yeni not" autocomplete="off"><button type="button" data-ne="add" data-c="' + ci + '">+ Ekle</button></div></div>';
+        '<div class="nt-add"><input type="text" data-k="n' + esc(c) + '" data-c="' + ci + '" placeholder="Yeni not" autocomplete="off"><button type="button" data-ne="add" data-c="' + ci + '">+ Ekle</button></div></div></div>';
     });
     h += '<div class="nt-add nt-newcat"><input type="text" data-k="newcat" placeholder="Yeni kategori (örn. Şeker miktarı)" autocomplete="off"><button type="button" data-ne="addc">+ Kategori</button></div>';
     const typed = {}; box.querySelectorAll('input[data-k]').forEach(i => { typed[i.dataset.k] = i.value; });
@@ -5922,10 +5926,11 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const b = e.target.closest('button[data-ne]'); if(!b) return;
       const act = b.dataset.ne, c = noteCats()[+b.dataset.c || 0], name = notesIn(c)[+b.dataset.i];
       const row = () => noteRows().find(r => r.name === name && (r.cat || '') === c);
-      if(act === 'addc'){
+      if(act === 'tg'){ noteOpen = noteOpen === c ? null : c; noteScrSig = ''; redraw(); }
+      else if(act === 'addc'){
         const i = box.querySelector('input[data-k="newcat"]'), v = noteClean(i.value); if(!v){ i.focus(); return; }
         if(noteCats().indexOf(v) >= 0 || v === 'Genel'){ showToast('Bu kategori zaten var.'); return; }
-        i.value = ''; noteRows().push({ name: '', sub: '', val: '', cat: v, one: true }); done();
+        i.value = ''; noteOpen = v; noteRows().push({ name: '', sub: '', val: '', cat: v, one: true }); done();
       } else if(act === 'add'){
         const i = b.parentNode.querySelector('input'), v = noteClean(i.value); if(!v){ i.focus(); return; }
         if(notesIn(c).indexOf(v) >= 0){ showToast('Bu not zaten var.'); return; }
@@ -5937,7 +5942,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       } else if(act === 'ren'){
         const v = noteClean(await uiPrompt('Kategori adı:', c)); if(!v || v === c) return;
         if(noteCats().indexOf(v) >= 0 || v === 'Genel'){ showToast('Bu kategori zaten var.'); return; }
-        noteRows().forEach(r => { if(r.cat === c) r.cat = v; }); done();
+        noteRows().forEach(r => { if(r.cat === c) r.cat = v; }); if(noteOpen === c) noteOpen = v; done();
       } else if(act === 'delc'){
         if(await uiConfirm('“' + c + '” kategorisi ve içindeki notlar silinsin mi?')){ lists.ozellikler = noteRows().filter(r => r.cat !== c); done(); }
       }
@@ -5961,13 +5966,17 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     box.querySelector('h3').textContent = o.title;
     const pick = box.querySelector('.nt-pick'), edit = box.querySelector('.nt-edit'), free = box.querySelector('#ff_extra'), man = box.querySelector('.nt-manage');
     free.value = parts.filter(x => !sel.has(x)).join(', ');
+    let openCat = null;
     const draw = () => {
       const cats = noteCats().filter(c => notesIn(c).length);
-      pick.innerHTML = cats.map(c => '<div class="nt-cat">' + (c || cats.length > 1 ? '<div class="nt-head"><b>' + esc(c || 'Genel') + '</b></div>' : '') + '<div class="nt-chips">' + notesIn(c).map(n => { const l = noteLabel(c, n); return '<button type="button" class="nt-chip' + (sel.has(l) ? ' on' : '') + '" data-c="' + esc(c) + '" data-nl="' + esc(l) + '" aria-pressed="' + sel.has(l) + '">' + esc(n) + '</button>'; }).join('') + '</div></div>').join('') || '<p style="color:var(--ink-faint);font-size:.9rem">Hazır not yok.</p>';
+      pick.innerHTML = cats.map((c, ci) => { const open = cats.length === 1 || openCat === c, chosen = notesIn(c).filter(n => sel.has(noteLabel(c, n))).join(', ');
+        return '<div class="nt-cat' + (open ? ' open' : '') + '"><div class="nt-head"><button type="button" class="nt-tg' + (chosen ? ' has' : '') + '" data-ci="' + ci + '" aria-expanded="' + open + '"><b>' + esc(c || 'Genel') + '</b><small>' + esc(chosen) + '</small><i>▾</i></button></div><div class="nt-body"><div class="nt-chips">' + notesIn(c).map(n => { const l = noteLabel(c, n); return '<button type="button" class="nt-chip' + (sel.has(l) ? ' on' : '') + '" data-c="' + esc(c) + '" data-nl="' + esc(l) + '" aria-pressed="' + sel.has(l) + '">' + esc(n) + '</button>'; }).join('') + '</div></div></div>'; }).join('') || '<p style="color:var(--ink-faint);font-size:.9rem">Hazır not yok.</p>';
     };
     pick.onclick = e => {
+      const tg = e.target.closest('.nt-tg');
+      if(tg){ const c = noteCats().filter(x => notesIn(x).length)[+tg.dataset.ci]; openCat = openCat === c ? null : c; draw(); return; }
       const b = e.target.closest('.nt-chip'); if(!b) return; const l = b.dataset.nl, c = b.dataset.c;
-      if(sel.has(l)) sel.delete(l); else { if(noteOne(c)) notesIn(c).forEach(n => sel.delete(noteLabel(c, n))); sel.add(l); }
+      if(sel.has(l)) sel.delete(l); else { if(noteOne(c)) notesIn(c).forEach(n => sel.delete(noteLabel(c, n))); sel.add(l); if(noteOne(c)) openCat = null; }
       draw();
     };
     if(man) man.onclick = () => {
