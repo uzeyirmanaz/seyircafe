@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270118-1">
+<meta name="build" content="20270119-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -3734,7 +3734,9 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
       if(!m.has(g)) m.set(g, { name: g, icon: mt.icon || (MENU_GROUPS.find(x => x[0] === g) || [])[1] || c.icon || '', img: mt.img || '', fi: m.size, subs: [] });
       if(c.img && !c.sub && !m.get(g).img) m.get(g).img = c.img;
       m.get(g).subs.push({ idx: i, label: c.sub || c.name, cat: c }); });
-    m.forEach(g => g.subs.sort((x, y) => { const a = SUB_ORDER.indexOf(x.cat.name), b = SUB_ORDER.indexOf(y.cat.name); return (a < 0 ? 999 : a) - (b < 0 ? 999 : b); }));
+    // elle sıralanan alt kategoriler (so) verilen sırada; sonradan eklenenler sona gelir
+    const subKey = s => { if(typeof s.cat.so === 'number') return s.cat.so; const a = SUB_ORDER.indexOf(s.cat.name); return 1000 + (a < 0 ? 999 : a); };
+    m.forEach(g => g.subs.sort((x, y) => subKey(x) - subKey(y)));
     const order = MENU_GROUPS.map(x => x[0]);
     const key = g => { const mt = gmOf(g.name); if(typeof mt.ord === 'number' && mt.ord >= 0) return mt.ord; const x = order.indexOf(g.name); return x < 0 ? 100 + g.fi : x; };
     return [...m.values()].sort((a, b) => key(a) - key(b));
@@ -3908,11 +3910,13 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     ];
   }
   function catMenu(i){
+    const g = menuGroups(categories).find(x => x.subs.some(s => s.idx === i)), many = g && g.subs.length > 1;
     return [
       { ic: '＋', t: 'Yeni Ürün Ekle', fn: () => openProductForm(null, i) },
       { ic: '✎', t: 'Alt Kategoriyi Düzenle (ad, görsel)', fn: () => editCat(i) },
       ...(categories[i] && categories[i].sub ? [{ ic: '⇧', t: 'Ana Kategoriye Çevir', fn: () => subToMain(i) }] : []),
       { ic: '💲', t: 'Fiyatları Toplu Düzenle', fn: () => { selectCat(i); setPriceMode(true); } },
+      ...(many ? [{ sep: 1 }, { ic: '↑', t: 'Yukarı Taşı', fn: () => moveSub(i, -1) }, { ic: '↓', t: 'Aşağı Taşı', fn: () => moveSub(i, 1) }] : []),
       { sep: 1 },
       { ic: '🗑', t: 'Alt Kategoriyi Sil', danger: 1, fn: () => delCat(i) }
     ];
@@ -3934,7 +3938,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     const c = categories[i]; if(!c || !c.sub) return;
     const from = grpName(c), nm = c.sub, low = x => String(x).toLocaleLowerCase('tr-TR');
     if(menuGroups(categories).some(g => low(g.name) === low(nm))){ showToast('“' + nm + '” adında bir ana kategori zaten var. Önce alt kategorinin adını değiştirin.'); return; }
-    c.name = nm; c.grp = nm; c.sub = ''; c.gv = 3;
+    c.name = nm; c.grp = nm; c.sub = ''; c.gv = 3; delete c.so;
     const gs = menuGroups(categories), ni = gs.findIndex(g => g.name === nm);
     if(ni >= 0){ const x = gs.splice(ni, 1)[0], at = gs.findIndex(g => g.name === from); gs.splice(at >= 0 ? at + 1 : gs.length, 0, x); }
     gs.forEach((g, k) => gmSet(g.name, { ord: k }));
@@ -3960,7 +3964,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
           let label = c.sub || gname; if(used.has(low(label))) label = label + ' (' + gname + ')';
           used.add(low(label));
           if(!c.sub){ if(!c.img && g.img) c.img = g.img; if(!c.icon && g.icon) c.icon = g.icon; }
-          c.grp = to; c.sub = label; c.gv = 3;
+          c.grp = to; c.sub = label; c.gv = 3; delete c.so;
         });
         groupMeta = groupMeta.filter(m => m.name !== gname); openGrps.delete(gname); openGrps.add(to);
         showAllProds = false; activeGrp = null; activeCatIndex = categories.indexOf(g.subs[0].cat);
@@ -3978,6 +3982,14 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     if(i < 0 || j < 0 || j >= gs.length) return;
     const t = gs[i]; gs[i] = gs[j]; gs[j] = t;
     gs.forEach((g, k) => gmSet(g.name, { ord: k }));
+    menuRender(); saveState();
+  }
+  function moveSub(idx, d){
+    const g = menuGroups(categories).find(x => x.subs.some(s => s.idx === idx)); if(!g) return;
+    const subs = g.subs.slice(), i = subs.findIndex(s => s.idx === idx), j = i + d;
+    if(j < 0 || j >= subs.length){ showToast(d < 0 ? 'Zaten en üstte.' : 'Zaten en altta.'); return; }
+    const t = subs[i]; subs[i] = subs[j]; subs[j] = t;
+    subs.forEach((s, k) => { s.cat.so = k; });
     menuRender(); saveState();
   }
   function addGroup(){
@@ -4709,7 +4721,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   function customerData(){
     if(pubData && pubData.categories){
       const tb = arr(pubData.tables);
-      if(pubData.categories){ const cc = arr(pubData.categories).map(c => ({ name: c.name, grp: c.grp, sub: c.sub, gv: c.gv || 0, icon: c.icon || '', img: oldImg(c.img) ? '' : (c.img || ''), products: arr(c.products).map(pr => oldImg(pr.img) ? Object.assign({}, pr, { img: '' }) : pr) })); cc._gm = arr(pubData.groupMeta).filter(Boolean); return { categories: cc, tables: tb }; }
+      if(pubData.categories){ const cc = arr(pubData.categories).map(c => ({ so: c.so, name: c.name, grp: c.grp, sub: c.sub, gv: c.gv || 0, icon: c.icon || '', img: oldImg(c.img) ? '' : (c.img || ''), products: arr(c.products).map(pr => oldImg(pr.img) ? Object.assign({}, pr, { img: '' }) : pr) })); cc._gm = arr(pubData.groupMeta).filter(Boolean); return { categories: cc, tables: tb }; }
       return { categories, tables: tb }; // eski sürümden kalan yayın menüsü yok sayılır
     }
     return { categories, tables: regions.flatMap(r => r.tables.map(n => ({ n, label: tableLabels[n] || ('Masa ' + n) }))) };
@@ -4917,7 +4929,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   // ---------------- GARSON PANELİ BAŞLAT ----------------
   function publishPublic(){
     const tables = regions.flatMap(r => r.tables.map(n => ({ n, label: tableLabels[n] || ('Masa ' + n) })));
-    const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '' })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
+    const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ ...(typeof c.so === 'number' ? { so: c.so } : {}), name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '' })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
     if(!RT.local && RT.isAdmin && !RT.isAdmin()){ if(curUser && curUser.admin && Date.now() - (window.__pubWarn || 0) > 60000){ window.__pubWarn = Date.now(); showToast('Menü yayınlanamadı: çıkış yapıp isim "Yönetici" + şifre ile giriş yapın.'); } return; } // yalnızca yönetici hesabı yayınlar
     if(!RT.local && !syncReady) return; // sunucudaki kayıt okunmadan müşteri menüsü yayınlanmaz
     if(holdImgs) return; // güncel veri gelmeden eski yerel menüyü yayınlayıp müşteriye eski görseli gösterme
