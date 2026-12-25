@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270108-1">
+<meta name="build" content="20270109-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2034,6 +2034,11 @@ body.sm-full #smTableGrid .sm-pill{height:var(--tsh,143px);min-height:0;min-widt
 body.sm-full #smTableGrid .sm-pill .amt{font-size:1.05em;margin-top:6px}
 body.sm-full #smTableGrid .sm-pill .stg{font-size:max(11px,.62em)}
 body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill .mc-garson{font-size:max(11px,calc(var(--tsz,230px)/21))}
+
+#syncVeil{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:var(--bg,#f3f3f3);color:var(--ink,#26221f);text-align:center;padding:24px}
+#syncVeil div{display:flex;flex-direction:column;align-items:center;gap:14px}#syncVeil b{font-size:1.1rem}#syncVeil span{font-size:.9rem;color:var(--ink-faint)}
+#syncVeil i{width:46px;height:46px;border-radius:50%;border:5px solid var(--line,#ddd);border-top-color:#d32f2f;animation:veilSpin .8s linear infinite}@keyframes veilSpin{to{transform:rotate(360deg)}}
+#syncVeil button{border:0;border-radius:12px;background:#5c4200;color:#fff;font:inherit;font-weight:800;min-height:48px;padding:0 20px;cursor:pointer}
 </style>
 </head>
 <body data-theme="light">
@@ -6735,16 +6740,35 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     updateSysStatus(); try{ renderMenuOnlyBtn(); }catch(e){}
   }
   function kpRefresh(){ const v = $id('smKapananView'); if(v && v.style.display !== 'none' && typeof renderSmKapanan === 'function') renderSmKapanan(); }
+  // sunucudan güncel masalar gelene kadar eski (cihazda kalan) masalar gösterilmez
+  let veilT = 0;
+  function veilShow(){
+    if(RT.local || $id('syncVeil')) return;
+    const v = document.createElement('div'); v.id = 'syncVeil'; v.setAttribute('role', 'status');
+    v.innerHTML = '<div><i></i><b>Masalar güncelleniyor…</b><span style="display:none">Sunucuya henüz ulaşılamadı. İnterneti kontrol edin.</span><button type="button" style="display:none">Eski bilgiyle devam et</button></div>';
+    document.body.appendChild(v); v.querySelector('button').onclick = veilHide;
+    veilT = setTimeout(() => { v.querySelector('span').style.display = ''; v.querySelector('button').style.display = ''; }, 12000);
+  }
+  function veilHide(){ clearTimeout(veilT); const v = $id('syncVeil'); if(v) v.remove(); }
+  // uzun süre arkada kalan uygulama geri açılınca da önce güncel veri alınır
+  let awaySince = 0;
+  document.addEventListener('visibilitychange', async () => {
+    if(document.visibilityState !== 'visible'){ awaySince = Date.now(); return; }
+    if(!staffMode || RT.local || !syncReady || !awaySince || Date.now() - awaySince < 20000) return;
+    awaySince = 0; veilShow();
+    try{ const st = await RT.get('state'), kt = await RT.get('kitchen'); if(st) mergeRemote(st); kitchenData = kt || {}; renderAll(); renderKitchen(); veilHide(); }catch(e){ console.error(e); }
+  });
   function startStateSync(){
     if(RT.local) return;
+    veilShow();
     try{ qrListen(); }catch(e){ console.error(e); }
     holdImgs = true; renderAll();
     const rel = () => { if(!holdImgs) return; holdImgs = false; renderAll(); };
     setTimeout(rel, 2500);
     RT.on('state', v => {
-      if(!v){ syncReady = true; syncedBase = null; lastSaved = ''; saveState(); rel(); return; }
+      if(!v){ syncReady = true; syncedBase = null; lastSaved = ''; saveState(); rel(); veilHide(); return; }
       mergeRemote(v);
-      rel();
+      rel(); veilHide();
     });
     if(adminDev()){
       let lastInbox = null;
