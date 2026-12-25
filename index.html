@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270117-1">
+<meta name="build" content="20270118-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2048,11 +2048,12 @@ body.sm-full #smTableGrid .sm-pill .amt{font-size:1.05em;margin-top:6px}
 body.sm-full #smTableGrid .sm-pill .stg{font-size:max(11px,.62em)}
 body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill .mc-garson{font-size:max(11px,calc(var(--tsz,230px)/21))}
 
-#syncVeil{position:fixed;inset:0;z-index:5000;display:none;touch-action:none}
-html.syncing #syncVeil{display:block;animation:netBlink 1s ease-in-out infinite}
-html.syncing #netBanner{display:none!important}
+#syncVeil{position:fixed;inset:0;z-index:5000;display:none;pointer-events:none}
+html.syncing #syncVeil{display:block}
+body.net-down #syncVeil span{display:none}body.net-down #syncVeil div{top:60px}
+#syncVeil button{pointer-events:auto}
 #syncVeil div{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-#syncVeil span{background:#b71c1c;color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;font-size:.85rem;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#syncVeil span{background:#1f2b3a;color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;font-size:.85rem;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 #syncVeil button{visibility:hidden;border:0;border-radius:12px;background:#5c4200;color:#fff;font:inherit;font-weight:800;min-height:48px;padding:0 20px;cursor:pointer}
 html.syncing #syncVeil button{animation:syncSkipShow 0s 12s forwards}@keyframes syncSkipShow{to{visibility:visible}}
 html.syncing .sm-pill,html.syncing .plain-table-cell{background:var(--panel,#fff)!important;color:var(--ink)!important;border-color:var(--line)!important;animation:none!important;box-shadow:none!important;filter:none!important}
@@ -2164,7 +2165,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     <div class="um-sep"></div>
     <div class="um-item" data-um="logout" style="color:#d64545"><span class="um-ic">⎋</span>Çıkış</div>
   </div>
-  <div id="syncVeil" role="status"><div><span>⏳ Bağlanıyor… masalar güncelleniyor</span><button type="button" id="syncSkip">Eski bilgiyle devam et</button></div></div>
+  <div id="syncVeil" role="status"><div><span>⏳ Masalar güncelleniyor…</span><button type="button" id="syncSkip">Eski bilgiyle devam et</button></div></div>
   <div id="netBanner"><span>⚠ İnternet bağlantısı yok</span></div>
 
   <div class="app">
@@ -4935,7 +4936,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
       if(coFirst && pend.length) showToast('🔔 ' + pend.length + ' bekleyen müşteri siparişi var.');
       coFirst = false; renderCO(); try{ renderSmKanban(); renderSmTableGrid(); renderTableGrid(); }catch(e){}
     });
-    RT.on('.info/connected', v => { linkUp = !!v; if(!v && Date.now() < reconnectUntil) return; if(RT.local) setConn('loc'); else { setConn(v ? 'ok' : 'bad'); if(v) markSync(); } });
+    RT.on('.info/connected', v => { linkUp = !!v; if(v) everUp = true; if(!v && Date.now() < reconnectUntil) return; if(RT.local) setConn('loc'); else { setConn(v ? 'ok' : 'bad'); if(v) markSync(); } });
     RT.on('kitchen', v => {
       kitchenData = v || {};
       Object.keys(kitchenData).forEach(id => kSeen.add(id));
@@ -6961,7 +6962,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     updateSysStatus(); try{ renderMenuOnlyBtn(); }catch(e){}
   }
   function kpRefresh(){ const v = $id('smKapananView'); if(v && v.style.display !== 'none' && typeof renderSmKapanan === 'function') renderSmKapanan(); }
-  // sunucudan güncel masalar gelene kadar masalar boş görünür, ekran kırmızı yanıp söner (ilk boyamadan itibaren)
+  // sunucudan güncel masalar gelene kadar masalar boş görünür, üstte küçük bilgi yazar (ilk boyamadan itibaren)
   function syncing(){ return document.documentElement.classList.contains('syncing'); }
   function veilShow(){ if(RT.local || syncing()) return; document.documentElement.classList.add('syncing'); renderAll(); }
   function veilHide(){ if(!syncing()) return; document.documentElement.classList.remove('syncing'); renderAll(); }
@@ -6971,7 +6972,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   document.addEventListener('visibilitychange', async () => {
     if(document.visibilityState !== 'visible'){ awaySince = Date.now(); return; }
     if(!staffMode || RT.local || !syncReady || !awaySince || Date.now() - awaySince < 20000) return;
-    awaySince = 0; veilShow();
+    const long = Date.now() - awaySince > 300000 && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    awaySince = 0; if(long) veilShow();
     try{ const st = await RT.get('state'), kt = await RT.get('kitchen'); if(st) mergeRemote(st); kitchenData = kt || {}; renderAll(); renderKitchen(); veilHide(); }catch(e){ console.error(e); }
   });
   function startStateSync(){
@@ -7309,7 +7311,17 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     try{ if(localStorage.getItem('posAwake') === '1') keepAwake(); }catch(e){}
   })();
   // ---- internet kopunca ekran kırmızı yanıp söner (tüm kullanıcılar) ----
-  function netUpdate(){ document.body.classList.toggle('net-down', navigator.onLine === false || (typeof connState !== 'undefined' && connState === 'bad')); }
+  // bağlantı kurulurken ve kısa kopmalarda kırmızı ekran çıkmaz: kesinti sürerse uyarır (Wi‑Fi yok 3 sn, sunucu 10 sn, ilk bağlantı 20 sn)
+  var badSince = 0, netT = 0;
+  function netUpdate(){
+    const off = navigator.onLine === false, bad = off || (typeof connState !== 'undefined' && connState === 'bad');
+    clearTimeout(netT);
+    if(!bad){ badSince = 0; document.body.classList.remove('net-down'); return; }
+    if(!badSince) badSince = Date.now();
+    const left = (off ? 3000 : (typeof everUp !== 'undefined' && everUp ? 10000 : 20000)) - (Date.now() - badSince);
+    document.body.classList.toggle('net-down', left <= 0);
+    if(left > 0) netT = setTimeout(netUpdate, left + 50);
+  }
   window.addEventListener('online', netUpdate); window.addEventListener('offline', netUpdate); setInterval(netUpdate, 2000);
   // ---- mutfak aşaması (salt okunur) ----
   function kStage(n){
@@ -8010,6 +8022,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function setConn(st){ connState = st; try{ netUpdate(); }catch(e){} const d = $id('smConnDot'); if(d) d.className = 'cdot ' + (st === 'ok' ? 'ok' : st === 'bad' ? 'bad' : st === 'loc' ? 'loc' : ''); }
   function markSync(){ lastSyncAt = Date.now(); }
   let reconnectUntil = 0, hiddenAt = 0, linkUp = false;
+  var everUp = false;
   function reconnect(){
     if(RT.local || !RT.reconnect || navigator.onLine === false || Date.now() < reconnectUntil) return;
     reconnectUntil = Date.now() + 4000;   // bu sırada "bağlantı yok" uyarısı yanıp sönmesin
@@ -8019,7 +8032,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   window.addEventListener('online', reconnect);
   document.addEventListener('visibilitychange', () => {
     if(document.visibilityState !== 'visible'){ hiddenAt = Date.now(); return; }
-    if(connState !== 'ok' || (hiddenAt && Date.now() - hiddenAt > 20000)) reconnect();
+    const desk = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);   // telefonda uykudan dönen bağlantı ölü olabilir; bilgisayarda değil
+    if(connState !== 'ok' || (!desk && hiddenAt && Date.now() - hiddenAt > 20000)) reconnect();
   });
   window.addEventListener('offline', () => setConn('bad'));
   async function refreshNow(){
