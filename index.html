@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270112-1">
+<meta name="build" content="20270113-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2054,6 +2054,9 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
 .nt-chips{display:flex;flex-wrap:wrap;gap:8px}
 .nt-chip{border:2px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:999px;min-height:48px;padding:0 18px;font:inherit;font-size:1.02rem;font-weight:700;cursor:pointer}
 .nt-chip.on{background:#1f9d6a;border-color:#1f9d6a;color:#fff}
+.nt-chip b{display:inline-block;min-width:26px;margin-left:4px;border-radius:999px;background:#fff;color:#14714c;font-size:.95rem;line-height:26px}
+.nt-cnt{display:inline-flex;gap:2px}.nt-cnt .nt-chip{border-radius:999px 6px 6px 999px}.nt-minus{border:2px solid var(--line);background:var(--panel-2);color:#c62828;min-width:48px;min-height:48px;border-radius:6px 999px 999px 6px;font:inherit;font-size:1.3rem;font-weight:800;cursor:pointer}
+.nt-hint{margin:8px 0 0;font-size:.85rem;color:var(--ink-faint)}
 .nt-ed{display:inline-flex}.nt-ed button:first-child{border-radius:10px 0 0 10px}.nt-ed button:last-child{border-radius:0 10px 10px 0;border-left:0;color:#c62828}
 .nt-one{display:flex!important;align-items:center;gap:8px;margin:0 0 8px;font-size:.82rem}.nt-one input{width:auto!important}
 .nt-add{display:flex;gap:8px;margin-top:8px}.nt-add input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:10px;padding:10px;font:inherit}.nt-add button{white-space:nowrap}
@@ -3381,7 +3384,10 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   mpEl('mpCartDraft').addEventListener('click', e => {
     const b = e.target.closest('.mp-nt'); if(!b) return; const it = mpDraft[+b.dataset.i]; if(!it) return;
     openNotes({ title: it.name + ' — Sipariş notu', value: it.note,
-      onOk(v){ const note = (v.sel || []).concat(v.extra ? [String(v.extra).trim()] : []).filter(Boolean).join(', ').slice(0, 120); if(note) it.note = note; else delete it.note; renderMpCart(); } });
+      qty: it.qty,
+      onOk(v){ const at = mpDraft.indexOf(it); if(at < 0) return;
+        mpDraft.splice.apply(mpDraft, [at, 1].concat(noteGroups(v, it.qty).map(g => { const x = Object.assign({}, it, { qty: g.qty }); if(g.note) x.note = g.note; else delete x.note; return x; })));
+        renderMpCart(); } });
   });
   mpEl('mpCartOk').addEventListener('click', commitDraft);
   mpEl('mpPay').addEventListener('click', () => {
@@ -5967,15 +5973,31 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const pick = box.querySelector('.nt-pick'), edit = box.querySelector('.nt-edit'), free = box.querySelector('#ff_extra'), man = box.querySelector('.nt-manage');
     free.value = parts.filter(x => !sel.has(x)).join(', ');
     let openCat = null;
+    // birden fazla adette "yalnız biri" kategorisi: her adet için bir dokunuş (2 orta, 1 sade, 1 şekerli)
+    const total = o.qty || 1, cnt = new Map();
+    const catSum = c => notesIn(c).reduce((a, n) => a + (cnt.get(noteLabel(c, n)) || 0), 0);
+    const splitCat = () => noteCats().find(c => catSum(c) > 0);
+    if(total > 1){ const c = noteCats().find(c => noteOne(c) && notesIn(c).some(n => sel.has(noteLabel(c, n)))); if(c){ const l = notesIn(c).map(n => noteLabel(c, n)).find(x => sel.has(x)); notesIn(c).forEach(n => sel.delete(noteLabel(c, n))); cnt.set(l, total); } }
     const draw = () => {
       const cats = noteCats().filter(c => notesIn(c).length);
-      pick.innerHTML = cats.map((c, ci) => { const open = cats.length === 1 || openCat === c, chosen = notesIn(c).filter(n => sel.has(noteLabel(c, n))).join(', ');
-        return '<div class="nt-cat' + (open ? ' open' : '') + '"><div class="nt-head"><button type="button" class="nt-tg' + (chosen ? ' has' : '') + '" data-ci="' + ci + '" aria-expanded="' + open + '"><b>' + esc(c || 'Genel') + '</b><small>' + esc(chosen) + '</small><i>▾</i></button></div><div class="nt-body"><div class="nt-chips">' + notesIn(c).map(n => { const l = noteLabel(c, n); return '<button type="button" class="nt-chip' + (sel.has(l) ? ' on' : '') + '" data-c="' + esc(c) + '" data-nl="' + esc(l) + '" aria-pressed="' + sel.has(l) + '">' + esc(n) + '</button>'; }).join('') + '</div></div></div>'; }).join('') || '<p style="color:var(--ink-faint);font-size:.9rem">Hazır not yok.</p>';
+      const sc = splitCat();
+      pick.innerHTML = cats.map((c, ci) => { const open = cats.length === 1 || openCat === c, counting = total > 1 && noteOne(c) && (sc === undefined || sc === c), sum = catSum(c);
+        const chosen = sum ? notesIn(c).map(n => { const k = cnt.get(noteLabel(c, n)); return k ? k + ' ' + n : ''; }).filter(Boolean).join(' · ') : notesIn(c).filter(n => sel.has(noteLabel(c, n))).join(', ');
+        const chips = notesIn(c).map(n => { const l = noteLabel(c, n), k = cnt.get(l) || 0, on = counting ? k > 0 : sel.has(l), btn = '<button type="button" class="nt-chip' + (on ? ' on' : '') + '" data-c="' + esc(c) + '" data-nl="' + esc(l) + '" aria-pressed="' + on + '">' + esc(n) + (counting && k ? ' <b>' + k + '</b>' : '') + '</button>';
+          return counting && k ? '<span class="nt-cnt">' + btn + '<button type="button" class="nt-minus" data-m="' + esc(l) + '" aria-label="Bir azalt">−</button></span>' : btn; }).join('');
+        return '<div class="nt-cat' + (open ? ' open' : '') + '"><div class="nt-head"><button type="button" class="nt-tg' + (chosen ? ' has' : '') + '" data-ci="' + ci + '" aria-expanded="' + open + '"><b>' + esc(c || 'Genel') + '</b><small>' + esc(chosen) + '</small><i>▾</i></button></div><div class="nt-body"><div class="nt-chips">' + chips + '</div>' +
+          (counting ? '<p class="nt-hint">' + total + ' adet var, her biri için bir kez dokunun: <b>' + sum + ' / ' + total + '</b></p>' : '') + '</div></div>'; }).join('') || '<p style="color:var(--ink-faint);font-size:.9rem">Hazır not yok.</p>';
     };
     pick.onclick = e => {
       const tg = e.target.closest('.nt-tg');
       if(tg){ const c = noteCats().filter(x => notesIn(x).length)[+tg.dataset.ci]; openCat = openCat === c ? null : c; draw(); return; }
-      const b = e.target.closest('.nt-chip'); if(!b) return; const l = b.dataset.nl, c = b.dataset.c;
+      const m = e.target.closest('.nt-minus');
+      if(m){ const k = (cnt.get(m.dataset.m) || 0) - 1; if(k > 0) cnt.set(m.dataset.m, k); else cnt.delete(m.dataset.m); draw(); return; }
+      const b = e.target.closest('.nt-chip'); if(!b) return; const l = b.dataset.nl, c = b.dataset.c, sc = splitCat();
+      if(total > 1 && noteOne(c) && (sc === undefined || sc === c)){
+        if(catSum(c) >= total){ showToast(total + ' adedin hepsi seçildi. Değiştirmek için − ile azaltın.'); return; }
+        notesIn(c).forEach(n => sel.delete(noteLabel(c, n))); cnt.set(l, (cnt.get(l) || 0) + 1); draw(); return;
+      }
       if(sel.has(l)) sel.delete(l); else { if(noteOne(c)) notesIn(c).forEach(n => sel.delete(noteLabel(c, n))); sel.add(l); if(noteOne(c)) openCat = null; }
       draw();
     };
@@ -5988,9 +6010,19 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     draw(); bg.appendChild(box); document.body.appendChild(bg);
     box.querySelector('[data-no]').onclick = () => bg.remove();
     box.querySelector('[data-ok]').onclick = () => {
-      const err = o.onOk({ sel: labels().filter(l => sel.has(l)), extra: free.value.trim() });
+      const split = labels().filter(l => cnt.get(l) > 0).map(l => ({ label: l, qty: cnt.get(l) }));
+      const err = o.onOk({ sel: labels().filter(l => sel.has(l)), extra: free.value.trim(), split });
       if(err){ box.querySelector('.fferr').textContent = err; return; } bg.remove();
     };
+  }
+
+  // pencere sonucunu [{note, qty}] gruplarına çevirir; dağıtılmayan adetler yalnız ortak notu alır
+  function noteGroups(v, total){
+    const base = (v.sel || []).concat(v.extra ? [v.extra] : []), join = a => a.join(', ').slice(0, 120), out = [];
+    let left = total;
+    (v.split || []).forEach(x => { const q = Math.min(x.qty, left); if(q > 0){ out.push({ note: join([x.label].concat(base)), qty: q }); left -= q; } });
+    if(left > 0) out.push({ note: join(base), qty: left });
+    return out;
   }
 
   // ---- sipariş satırı notları (Özellikler) ----
@@ -6003,30 +6035,33 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const READ_MSG = 'Mutfak bu siparişi okudu, not eklenemez. Ürünü yeniden ekleyip o satıra not yazın.';
     const locked = () => (item.sent || 0) >= item.qty && !unread();
     if(locked()){ showToast(READ_MSG, 4200); return; }
+    const openKeep = Math.max(0, (item.sent || 0) - Math.min(unread(), item.sent || 0));
     openNotes({
-      title: item.name + ' — Not / Özellik', value: item.note,
+      title: (item.qty - openKeep > 1 ? (item.qty - openKeep) + '× ' : '') + item.name + ' — Not / Özellik', value: item.note, qty: item.qty - openKeep,
       onOk(v){
-        const note = v.sel.concat(v.extra ? [v.extra] : []).join(', ');
-        if(note === oldNote) return;
         if(locked()) return READ_MSG;   // yazarken mutfak okumuş olabilir
         const n = Math.min(unread(), item.sent || 0), keep = (item.sent || 0) - n, changed = item.qty - keep;
-        // okunmamış mutfak kaydındaki notu da güncelle
-        let left = n;
+        const groups = noteGroups(v, changed);
+        if(groups.length === 1 && groups[0].note === oldNote) return;
+        // okunmamış mutfak kaydındaki notu da güncelle (gönderilmiş adetler gruplara sırayla dağıtılır)
+        const pool = groups.map(g => ({ note: g.note, qty: g.qty }));
+        let left = n, gi = 0;
         kitchenOf(key).forEach(([id, k]) => {
           if(!left || !isUnread(k)) return;
           let touched = false; const items = [];
           arr(k.items).forEach(x => {
             if(!left || !x || x.name !== item.name || (x.note || '') !== oldNote){ items.push(x); return; }
-            const take = Math.min(left, x.qty); left -= take; touched = true;
+            let take = Math.min(left, x.qty); left -= take; touched = true;
             if(x.qty > take) items.push(Object.assign({}, x, { qty: x.qty - take }));
-            items.push(Object.assign({}, x, { qty: take, note }));
+            while(take > 0 && gi < pool.length){ const t = Math.min(take, pool[gi].qty); items.push(Object.assign({}, x, { qty: t, note: pool[gi].note })); take -= t; pool[gi].qty -= t; if(!pool[gi].qty) gi++; }
           });
           if(touched){ k.items = items; Promise.resolve(RT.set('kitchen/' + id + '/items', items)).catch(() => showToast('Not mutfağa iletilemedi.')); }
         });
-        if(keep > 0){   // okunan adetler eski haliyle kalır
-          item.qty = keep; item.sent = keep;
-          cart.push({ name: item.name, sub: item.sub, unit: item.unit, qty: changed, note, sent: n, by: item.by || '', at: item.at || Date.now() });
-        } else item.note = note;
+        let sentLeft = n;
+        const lines = groups.map(g => { const s0 = Math.min(sentLeft, g.qty); sentLeft -= s0; return { name: item.name, sub: item.sub, unit: item.unit, qty: g.qty, note: g.note, sent: s0, by: item.by || '', at: item.at || Date.now() }; });
+        let at = cart.indexOf(item); if(at < 0) return;
+        if(keep > 0){ item.qty = keep; item.sent = keep; at++; cart.splice.apply(cart, [at, 0].concat(lines)); }   // okunan adetler eski haliyle kalır
+        else cart.splice.apply(cart, [at, 1].concat(lines));
         renderKitchen(); afterOrderChange();
         if(n) showToast('Not mutfağa iletildi.');
       }
