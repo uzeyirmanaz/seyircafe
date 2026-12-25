@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270119-1">
+<meta name="build" content="20270120-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2080,6 +2080,15 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
 .ol-group .ol-ghead{cursor:pointer}.ol-ghead .qv{font-size:1.15rem}
 .ol-group .ol-subs{display:none;margin:0 0 8px 14px;border-left:3px solid var(--line);padding-left:8px}.ol-group.open .ol-subs{display:block}
 .ol-ghead .ol-note{font-weight:700}
+#readyBox{position:fixed;z-index:900;top:62px;right:10px;width:min(420px,calc(100vw - 20px));display:none}
+#readyBox.show{display:block}#readyBox.small{width:auto}
+#readyBox:not(.small){background:#fff;color:#16261d;border:3px solid #1f9d6a;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.35);animation:rdPulse 1.2s ease-in-out infinite}
+@keyframes rdPulse{0%,100%{box-shadow:0 0 0 0 rgba(31,157,106,.75),0 14px 34px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 12px rgba(31,157,106,0),0 14px 34px rgba(0,0,0,.35)}}
+.rd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1f9d6a;color:#fff;padding:8px 10px 8px 14px;border-radius:12px 12px 0 0}.rd-head b{font-size:1.05rem}
+.rd-head button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:10px;min-height:40px;padding:0 10px;font:inherit;font-weight:700;font-size:.8rem;cursor:pointer}
+.rd-list{max-height:38vh;overflow:auto}.rd-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #d8e6dd}.rd-row>div{flex:1;min-width:0}.rd-row b{font-size:1.1rem}.rd-row small{color:#4d6656;font-weight:700}.rd-row span{display:block;font-size:.85rem;color:#4d6656}
+.rd-row button{border:0;background:#1f9d6a;color:#fff;border-radius:12px;min-height:48px;padding:0 14px;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+.rd-pill{border:2px solid #fff;background:#1f9d6a;color:#fff;border-radius:999px;min-height:48px;padding:0 18px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);animation:rdPulse 1.2s ease-in-out infinite}
 </style>
 </head>
 <body data-theme="light">
@@ -5791,6 +5800,54 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(readySeen && !document.body.classList.contains('kitchen-only')) list.filter(([id]) => !readySeen.has(id)).forEach(([, k]) => appNotify('✔ Sipariş hazır', k.label + (k.grp ? ' · ' + k.grp : '')));
     readySeen = new Set(list.map(([id]) => id));
   }
+  // ---- sipariş hazır: tüm personelde görünür ve sesli uyarı; "Teslim Edildi" denince kalkar ----
+  let rdySig = '', rdyTimer = 0, rdyQuiet = false, rdyIds = [], rdyCtx = null;
+  function rdyList(){
+    if(!staffMode || syncing()) return [];
+    return Object.entries(kitchenData || {}).filter(([, k]) => k && k.status === 'hazir' && !(String(k.table).indexOf('table_') === 0 && !(carts[k.table] || []).length))
+      .sort((a, b) => a[1].ts - b[1].ts);
+  }
+  function rdyUnlock(){ try{ if(!rdyCtx) rdyCtx = new (window.AudioContext || window.webkitAudioContext)(); if(rdyCtx.state === 'suspended') rdyCtx.resume(); }catch(e){} return rdyCtx; }
+  document.addEventListener('pointerdown', rdyUnlock, true);
+  function rdyChime(){
+    try{ if(localStorage.getItem('posMute') === '1') return; }catch(e){}
+    try{ if(navigator.vibrate) navigator.vibrate([300, 150, 300]); }catch(e){}
+    const c = rdyUnlock(); if(!c) return;
+    [[0, 784], [0.18, 988], [0.36, 1319], [0.66, 1319]].forEach(([d, f]) => {
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + d;
+      o.type = 'triangle'; o.frequency.value = f; o.connect(g); g.connect(c.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      o.start(t); o.stop(t + 0.28);
+    });
+  }
+  function readyRender(){
+    const list = rdyList(), ids = list.map(x => x[0]);
+    if(ids.some(id => rdyIds.indexOf(id) < 0)){ rdyQuiet = false; clearInterval(rdyTimer); rdyTimer = 0; }   // yeni hazır sipariş: yeniden aç ve çal
+    rdyIds = ids;
+    const loud = list.length && !rdyQuiet;
+    if(loud && !rdyTimer){ rdyChime(); rdyTimer = setInterval(rdyChime, 8000); }
+    if(!loud && rdyTimer){ clearInterval(rdyTimer); rdyTimer = 0; }
+    let box = $id('readyBox');
+    const sig = JSON.stringify([rdyQuiet, list.map(([id, k]) => [id, k.label, k.grp, k.items])]);
+    if(box && sig === rdySig) return; rdySig = sig;
+    if(!box){
+      box = document.createElement('div'); box.id = 'readyBox'; box.setAttribute('role', 'alert'); document.body.appendChild(box);
+      box.addEventListener('click', e => {
+        const b = e.target.closest('button'); if(!b) return;
+        if(b.dataset.rid){
+          const id = b.dataset.rid; delete kitchenData[id];
+          try{ Promise.resolve(RT.remove('kitchen/' + id)).catch(() => showToast('Teslim bilgisi iletilemedi.')); }catch(_){}
+          renderKitchen(); try{ renderSmTableGrid(); renderTableGrid(); }catch(_){}
+        } else { rdyQuiet = !rdyQuiet; readyRender(); }
+      });
+    }
+    box.className = !list.length ? '' : rdyQuiet ? 'show small' : 'show';
+    box.innerHTML = !list.length ? '' : rdyQuiet ? '<button type="button" class="rd-pill">✔ ' + list.length + ' sipariş hazır</button>'
+      : '<div class="rd-head"><b>✔ Sipariş hazır</b><button type="button" class="rd-min">🔕 Sustur, küçült</button></div><div class="rd-list">' +
+        list.map(([id, k]) => '<div class="rd-row"><div><b>' + esc(k.label) + '</b>' + (k.grp ? ' <small>' + esc(k.grp) + '</small>' : '') + '<span>' + esc(groupLines(arr(k.items)).map(g => g.qty + '× ' + g.name).join(', ')) + '</span></div><button type="button" data-rid="' + esc(id) + '">Teslim Edildi</button></div>').join('') + '</div>';
+  }
+  setInterval(() => { try{ readyRender(); }catch(e){} }, 2000);
+
   // siparişin üzerinden geçen süre (saat yerine canlı sayaç)
   const kSecs = ts => Math.max(0, Math.floor((Date.now() - (+ts || Date.now())) / 1000));
   const kElapsed = ts => { const s = kSecs(ts), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0'); return (h ? h + ':' + p(m) : m) + ':' + p(s % 60); };
@@ -5815,6 +5872,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         (k.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(k.note) + '</div>' : '') + acts + '</div>';
     }).join('') : '<p style="color:var(--ink-faint);">Bekleyen mutfak siparişi yok.</p>';
     kAlarmSync();
+    try{ readyRender(); }catch(e){}
   }
   // ---- mutfak ekranı yazı boyutu (yalnızca bu ekran, bu cihaz) ----
   const KZ = [1, 1.2, 1.4, 1.6, 1.85, 2.1, 2.4, 2.7, 3];
