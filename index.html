@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring');setTimeout(function(){document.documentElement.classList.remove('restoring')},10000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270104-1">
+<meta name="build" content="20270105-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL(location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/name="build" content="([^"]+)"/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2027,6 +2027,13 @@ body.apk-app.cols-4 .sm-pill .stg{font-size:9px}
 .pm-note{margin:12px 4px 0;font-size:.8rem;color:var(--ink-faint)}
 .usr-err{color:#d32f2f;font-size:.84rem;min-height:18px;margin:10px 0 4px}.usr-save{width:100%;min-height:50px}.usr-save:disabled{opacity:.6}
 .usr-del{width:100%;margin-top:8px;border:0;background:transparent;color:#d32f2f;font:inherit;font-weight:700;min-height:44px;cursor:pointer}
+
+/* tam ekran masa boyutu: kutunun kendisi büyür / küçülür (genel 122px sabit boyun üstüne yazar) */
+body.sm-full #smTableGrid{grid-template-columns:repeat(auto-fill,minmax(var(--tsz,230px),1fr));grid-auto-rows:var(--tsh,143px);gap:12px;align-content:start}
+body.sm-full #smTableGrid .sm-pill{height:var(--tsh,143px);min-height:0;min-width:0;font-size:max(14px,calc(var(--tsz,230px)/12));overflow-wrap:anywhere;text-align:center}
+body.sm-full #smTableGrid .sm-pill .amt{font-size:1.05em;margin-top:6px}
+body.sm-full #smTableGrid .sm-pill .stg{font-size:max(11px,.62em)}
+body.sm-full #smTableGrid .sm-pill .mc-timer,body.sm-full #smTableGrid .sm-pill .mc-garson{font-size:max(11px,calc(var(--tsz,230px)/21))}
 </style>
 </head>
 <body data-theme="light">
@@ -7813,7 +7820,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const on = smFullPref && (smScreen === 'siparis-masa' || smScreen === 'order') && window.innerWidth > 860;   // adisyona girince de yan menü açılmasın
     document.body.classList.toggle('sm-full', on);
     document.body.style.setProperty('--tsz', SM_SIZES[smSize] + 'px');
-    document.body.style.setProperty('--tsh', Math.round(SM_SIZES[smSize] * 0.62) + 'px');
+    document.body.style.setProperty('--tsh', Math.max(112, Math.round(SM_SIZES[smSize] * 0.62)) + 'px');
     const b = $id('smIconFull'); if(b) b.classList.toggle('on', smFullPref);
   }
   function smSave(){ try{ localStorage.setItem('posSmFull', smFullPref ? '1' : '0'); localStorage.setItem('posSmSize', String(smSize)); }catch(e){} }
