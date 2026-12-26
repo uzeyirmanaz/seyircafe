@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-11">
+<meta name="build" content="20270126-12">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2590,7 +2590,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
             <section class="sg" style="margin:6px 24px 16px"><header><h3>Güvenli QR modu</h3><p>Açıkken müşteriler yalnızca masadaki kendi QR kodu ile ve masa açıkken sipariş verebilir; evden ya da başka masadan sipariş verilemez. Önce yeni QR kodlarını yazdırın, sonra bu modu açın.</p></header>
               <button type="button" class="btn-mini" id="qrStrictTgl" style="margin:4px 0 14px">Güvenli QR modu kapalı — aç</button>
               <div class="field"><label>Masa oturumu süresi (saat)</label><small class="hint">Masa açıldıktan sonra müşteriler bu süre boyunca sipariş verebilir; garson işlem yaptıkça süre uzar.</small><input id="qrHours" type="number" min="1" max="24" value="6" class="val" style="width:120px"></div>
-              <div class="sg-actions"><button class="btn-mini" id="qrPrintAll" type="button">🖨 Tüm masa QR kodlarını yazdır</button><button class="btn-mini" id="qrRotate" type="button" style="background:var(--ink-faint)">Seçili masanın kodunu yenile</button></div>
+              <div class="sg-actions"><button class="btn-mini" id="qrPrintAll" type="button">🖨 Tüm masa QR kodlarını yazdır</button></div>
             </section>
             <div class="qr-box" style="flex-direction:column;align-items:center;"><select id="qrMasa"></select><div id="qrOut" style="margin:12px;text-align:center;"></div><p id="qrLink" style="word-break:break-all;font-size:.8rem;"></p></div>
           </div>
@@ -7825,11 +7825,6 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       qrSetCfg({ strict: !qrCfg.strict }); return;
     }
     if(el.closest('#qrPrintAll')){ qrPrintAll(); return; }
-    if(el.closest('#qrRotate')){
-      const n = $id('qrMasa').value; if(!n || RT.local || !adminDev()) return;
-      if(!await uiConfirm((tableLabels[n] || 'Masa ' + n) + ' için yeni QR kodu üretilsin mi? Bu masanın eski QR kodu çalışmaz olur.')) return;
-      try{ await RT.set('tableSecrets/' + n, qrRnd()); showToast('Yeni kod üretildi; QR kodunu yeniden yazdırın.'); setTimeout(renderDigitalMenu, 300); }catch(err){ showToast('Kaydedilemedi.'); }
-    }
   });
   document.addEventListener('change', e => { if(e.target && e.target.id === 'qrHours') qrSetCfg({ hours: +e.target.value }); });
 
