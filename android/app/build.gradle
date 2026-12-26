@@ -2,5 +2,12 @@ plugins { id "com.android.application" version "8.7.3" }
 android {
   namespace "com.seyircafe.garson"
   compileSdk 35
-  defaultConfig { applicationId "com.seyircafe.garson"; minSdk 24; targetSdk 34; versionCode 5; versionName "2.3" }
+  // Sabit imza: güncellemeler eski uygulamayı silmeden kurulur (anahtar GitHub'da KEYSTORE_B64 sırrında)
+  signingConfigs {
+    debug {
+      def ks = System.getenv("KEYSTORE_FILE")
+      if (ks) { storeFile file(ks); storePassword "seyircafe"; keyAlias "seyir"; keyPassword "seyircafe" }
+    }
+  }
+  defaultConfig { applicationId "com.seyircafe.garson"; minSdk 24; targetSdk 34; versionCode 100 + (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger(); versionName "2.3" }
 }

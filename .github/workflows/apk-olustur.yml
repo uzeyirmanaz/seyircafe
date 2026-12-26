@@ -25,6 +25,14 @@ jobs:
           case "$SITE_URL" in https://*) ;; *) echo "Adres https:// ile baslamali"; exit 1;; esac
           if printf '%s' "$SITE_URL" | grep -q '["\\<> ]'; then echo "Adreste gecersiz karakter var"; exit 1; fi
           sed -i "s|@@URL@@|$(printf '%s' "$SITE_URL" | sed 's/[&|]/\\&/g')|" site/android/app/src/main/java/com/seyircafe/garson/MainActivity.java
+      - name: Imza anahtarini hazirla
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::KEYSTORE_B64 sirri eklenmemis (Settings > Secrets and variables > Actions)"; exit 1; fi
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/seyir.p12"
+          keytool -list -keystore "$RUNNER_TEMP/seyir.p12" -storepass seyircafe -alias seyir > /dev/null || { echo "::error::Imza anahtari eksik veya hatali yapistirilmis"; exit 1; }
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/seyir.p12" >> "$GITHUB_ENV"
       - name: APK derle
         run: |
           gradle --no-daemon -p site/android :app:assembleDebug
@@ -38,5 +46,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f seyir-garson.apk
-          git commit -m "Garson APK guncellendi"
+          IMZA=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs seyir-garson.apk | grep -m1 'SHA-256' | awk '{print substr($NF,1,16)}')
+          git commit -m "Garson APK guncellendi (imza $IMZA)"
           git push
