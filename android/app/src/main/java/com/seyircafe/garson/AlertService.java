@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.wifi.WifiManager;
@@ -46,14 +47,32 @@ public class AlertService extends Service {
   static void notifyUser(Context c, String title, String text) {
     Notification.Builder b = builder(c, ALERT).setContentTitle(title).setContentText(text)
         .setAutoCancel(true).setVisibility(Notification.VISIBILITY_PUBLIC);
+    b.addAction(android.R.drawable.ic_lock_silent_mode, "Sustur", PendingIntent.getService(c, 1,
+        new Intent(c, AlertService.class).setAction("quiet"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
     if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
     ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).notify(nextId++, b.build());
+  }
+
+  private static int oldVolume = -1;
+
+  // zil calarken alarm sesi sonuna kadar acilir, susunca eski haline doner
+  private static void volume(Context c, boolean up) {
+    try {
+      AudioManager am = (AudioManager) c.getSystemService(AUDIO_SERVICE);
+      if (up) {
+        if (oldVolume < 0) oldVolume = am.getStreamVolume(AudioManager.STREAM_ALARM);
+        am.setStreamVolume(AudioManager.STREAM_ALARM, am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0);
+      } else if (oldVolume >= 0) {
+        am.setStreamVolume(AudioManager.STREAM_ALARM, oldVolume, 0);
+        oldVolume = -1;
+      }
+    } catch (Exception e) { }
   }
 
   static void alarm(Context c, boolean on) {
     Vibrator v = (Vibrator) c.getSystemService(VIBRATOR_SERVICE);
     if (!on) {
-      if (player != null) { player.release(); player = null; v.cancel(); }
+      if (player != null) { player.release(); player = null; v.cancel(); volume(c, false); }
       return;
     }
     if (player != null) return;
@@ -65,14 +84,16 @@ public class AlertService extends Service {
       m.setDataSource(c, u);
       m.setLooping(true);
       m.setWakeMode(c, PowerManager.PARTIAL_WAKE_LOCK);
+      volume(c, true);
       m.prepare();
       m.start();
       player = m;
-      v.vibrate(new long[] {0, 500, 700}, 0, loud());
+      v.vibrate(new long[] {0, 900, 300, 900, 600}, 0, loud());
     } catch (Exception e) { notifyUser(c, "Yeni mutfak siparişi", "Alarm sesi açılamadı"); }
   }
 
   @Override public int onStartCommand(Intent i, int flags, int id) {
+    if (i != null && "quiet".equals(i.getAction())) { Watcher.silence(); alarm(getApplicationContext(), false); }
     Notification n = builder(this, LISTEN).setContentTitle("SEYİR CAFE açık")
         .setContentText("Siparişler dinleniyor").setOngoing(true).build();
     if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -86,7 +107,7 @@ public class AlertService extends Service {
     return START_NOT_STICKY;
   }
 
-  @Override public void onTaskRemoved(Intent root) { alarm(getApplicationContext(), false); stopSelf(); }
+  @Override public void onTaskRemoved(Intent root) { Watcher.stop(); alarm(getApplicationContext(), false); stopSelf(); }
 
   @Override public void onDestroy() {
     if (cpu != null && cpu.isHeld()) cpu.release();

@@ -9,6 +9,7 @@
 <link rel="manifest" href="ekran.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="config.js"></script>
+<script src="qr.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0F1A2C;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -27,15 +28,19 @@ header b{font-size:6vmin}header span{font-size:3.6vmin;opacity:.65;white-space:n
 .a{display:flex;justify-content:space-between;font-size:4vmin;opacity:.75;padding:.4vmin 0}
 .o{display:flex;justify-content:space-between;align-items:center;gap:3vmin;font-size:5.5vmin;font-weight:800;padding-top:1vmin}
 .o span:last-child{font-size:10vmin;color:#5ee39a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.o{flex:1}.ust{display:flex;align-items:center;gap:3vmin}
+#kare{display:flex;flex-direction:column;align-items:center;gap:.8vmin;font-size:2.4vmin;opacity:.95;text-align:center}
+#kare canvas{width:24vmin;height:24vmin;border-radius:8px}
+#bos img{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #uyari{position:fixed;left:0;right:0;top:0;background:#b91c1c;text-align:center;padding:6px;font-size:14px;display:none}
 </style>
 </head>
 <body>
-<div id="bos"><img src="icon-192.png" alt=""><b id="ad"></b><span>Hoş geldiniz</span></div>
+<div id="bos"><img id="logo" src="icon-192.png" alt="" draggable="false"><b id="ad"></b><span>Hoş geldiniz</span></div>
 <div id="fis">
   <header><b id="masa"></b><span id="isl"></span></header>
   <div id="liste"></div>
-  <div id="alt"></div>
+  <div class="ust"><div id="alt" style="flex:1"></div><div id="kare"></div></div>
 </div>
 <div id="uyari">İnternet bağlantısı bekleniyor…</div>
 <script type="module">
@@ -44,11 +49,36 @@ const $ = id => document.getElementById(id);
 $('ad').textContent = $('isl').textContent = ad;
 const tl = v => '₺' + (+v || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; };
-let veri = null, fark = 0;
+let veri = null, fark = 0, gomulu = window.parent !== window, acik = null, sonKare = '';
+// müşteri fişini telefonuna alsın: fiş bilgisi adresin içinde taşınır, sunucuda ayrıca saklanmaz
+function karekod(v, o, items){
+  const kutu = $('kare');
+  const veriFis = { a: ad, m: v.label || '', z: v.ts || Date.now(), i: items.map(i => [i.qty, i.name, i.unit]), g: o.g, t: o.t, p: o.p, r: o.r };
+  const imza = JSON.stringify([veriFis.m, veriFis.i, veriFis.g, veriFis.t, veriFis.p, veriFis.r]);
+  if(imza === sonKare) return; sonKare = imza; kutu.replaceChildren();
+  try{
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(veriFis)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const q = new QRGen.Code(-1, QRGen.Level.L); q.addData(new URL('fis.html#' + b64, location.href).href); q.make();
+    const n = q.getModuleCount(), m = 3, px = Math.max(3, Math.ceil(480 / (n + 2 * m))), c = document.createElement('canvas'); c.width = c.height = (n + 2 * m) * px;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+    for(let r = 0; r < n; r++) for(let k = 0; k < n; k++) if(q.isDark(r, k)) x.fillRect((k + m) * px, (r + m) * px, px, px);
+    kutu.append(c, el('span', '', 'Fişi telefonunuzda görün'));
+  }catch(e){ console.error(e); }   // çok uzun fişte karekod sığmayabilir
+}
+// logoya 3 kez dokunma: personel girişi (kasadaki Windows ikinci ekranında kapalı)
+let dokun = 0, dokunZ = 0;
+$('logo').addEventListener('click', () => {
+  if(/SeyirEkran/.test(navigator.userAgent)) return;
+  clearTimeout(dokunZ); dokunZ = setTimeout(() => { dokun = 0; }, 1500);
+  if(++dokun < 3) return; dokun = 0;
+  if(gomulu) parent.postMessage({ k: 'tap3' }, location.origin); else location.href = 'index.html?kiosk=1';
+});
+try{ if(!gomulu && localStorage.getItem('posKiosk') === '1' && !/SeyirEkran/.test(navigator.userAgent)) location.replace('index.html?kiosk=1'); }catch(e){}
 function ciz(){
   const v = veri, taze = v && v.items && Math.abs(Date.now() + fark - (v.ts || 0)) < 180000;   // kasa kapanırsa eski fiş ekranda kalmasın
   $('bos').style.display = taze ? 'none' : 'flex'; $('fis').style.display = taze ? 'flex' : 'none';
-  if(!taze) return;
+  if(gomulu && acik !== !!taze){ acik = !!taze; parent.postMessage({ k: 'fis', on: acik }, location.origin); }
+  if(!taze){ sonKare = ''; return; }
   let o = {}; try{ o = JSON.parse(v.note || '{}'); }catch(e){}
   $('masa').textContent = v.label || '';
   const items = Object.values(v.items).filter(Boolean);
@@ -63,6 +93,7 @@ function ciz(){
   if(o.p > .005) alt.push(satir('a', 'Toplam', tl(o.t)), satir('a', 'Ödenen', tl(o.p)));
   alt.push(satir('o', 'Ödenecek', tl(o.r)));
   $('alt').replaceChildren(...alt);
+  karekod(v, o, items);
 }
 setInterval(ciz, 5000);
 async function basla(){
@@ -83,7 +114,7 @@ dene();
 let kilit = null;
 const uyanik = async () => { try{ if(navigator.wakeLock && document.visibilityState === 'visible') kilit = await navigator.wakeLock.request('screen'); }catch(e){} };
 document.addEventListener('visibilitychange', uyanik); uyanik();
-document.addEventListener('click', () => { uyanik(); if(!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); });
+document.addEventListener('click', () => { uyanik(); if(!gomulu && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); });
 </script>
 </body>
 </html>

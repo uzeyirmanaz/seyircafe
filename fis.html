@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adisyon</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#eef1f4;color:#16261d;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+main{max-width:420px;margin:0 auto;background:#fff;border-radius:14px;padding:22px 18px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+h1{font-size:1.4rem;text-align:center}
+.bilgi{text-align:center;color:#6b7570;font-size:.85rem;margin:4px 0 14px}
+.s{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eef1f4}
+.s span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.o{font-size:1.35rem;font-weight:800;border-bottom:0;padding-top:14px}
+p.not{margin-top:14px;text-align:center;color:#6b7570;font-size:.78rem}
+</style>
+</head>
+<body>
+<main id="f"></main>
+<script>
+(function(){
+  var f = document.getElementById('f');
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x !== undefined) e.textContent = x; return e; }
+  function tl(v){ return '₺' + (+v || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function satir(a, b, c){ var r = el('div', 's' + (c ? ' ' + c : '')); r.append(el('span', '', a), el('span', '', b)); f.append(r); }
+  function ciz(){
+    f.replaceChildren();
+    var v;
+    try{ v = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'))))); if(!Array.isArray(v.i)) throw 0; }
+    catch(e){ f.append(el('p', 'bilgi', 'Fiş bilgisi okunamadı. Karekodu yeniden okutun.')); return; }
+    f.append(el('h1', '', String(v.a || '')), el('p', 'bilgi', String(v.m || '') + ' · ' + new Date(+v.z || Date.now()).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })));
+    v.i.forEach(function(i){ satir(i[0] + ' × ' + i[1], tl(i[0] * i[2])); });
+    if(v.g > v.t + .005){ satir('Ara toplam', tl(v.g)); satir('İndirim', '-' + tl(v.g - v.t)); }
+    if(v.p > .005){ satir('Toplam', tl(v.t)); satir('Ödenen', tl(v.p)); }
+    satir('Ödenecek', tl(v.r), 'o');
+    f.append(el('p', 'not', 'Bilgi amaçlı adisyondur, mali değeri yoktur.'));
+  }
+  window.addEventListener('hashchange', ciz); ciz();
+})();
+</script>
+</body>
+</html>

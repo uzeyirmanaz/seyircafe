@@ -56,7 +56,9 @@ public class MainActivity extends Activity {
     });
     root.addView(web);
     setContentView(root);
-    if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 1);
+    // izinler acilista istenir: bildirim ve sesli mesaj icin mikrofon
+    if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS", "android.permission.RECORD_AUDIO"}, 1);
+    else if (checkSelfPermission("android.permission.RECORD_AUDIO") != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[] {"android.permission.RECORD_AUDIO"}, 1);
     web.loadUrl(URL);
   }
 
@@ -86,11 +88,15 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void alarm(final boolean on) {
       runOnUiThread(() -> AlertService.alarm(getApplicationContext(), on));
     }
+    @JavascriptInterface public String version() { return "2.3"; }
+    @JavascriptInterface public void watch(String json) { Watcher.configure(getApplicationContext(), json); }
+    @JavascriptInterface public void quiet(String ids) { Watcher.quiet(ids); }
+    @JavascriptInterface public void poke() { }
     @JavascriptInterface public void session(final boolean on) {
       runOnUiThread(() -> {
         Intent i = new Intent(MainActivity.this, AlertService.class);
         try {
-          if (!on) { stopService(i); return; }
+          if (!on) { Watcher.stop(); AlertService.alarm(getApplicationContext(), false); stopService(i); return; }
           if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
           askBattery();
         } catch (Exception e) { }
@@ -106,6 +112,7 @@ public class MainActivity extends Activity {
   }
 
   @Override protected void onDestroy() {
+    Watcher.stop();
     AlertService.alarm(getApplicationContext(), false);
     stopService(new Intent(this, AlertService.class));
     web.destroy();

@@ -10,7 +10,7 @@ const save = async (key, res) => { if(res && res.ok) await (await caches.open(CA
 self.addEventListener('install', e => {
   self.skipWaiting();
   const base = new URL('./', self.location.href);
-  e.waitUntil(Promise.all([new URL('index.html', base).href, new URL('config.js', base).href, ...ONCE]
+  e.waitUntil(Promise.all([new URL('index.html', base).href, new URL('config.js', base).href, new URL('qr.js', base).href, ...ONCE]
     .map(u => fetch(u).then(r => save(u, r)).catch(() => {}))));
 });
 self.addEventListener('activate', e => {
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   const page = req.mode === 'navigate' && same && /(\/|\/index\.html|\/ekran\.html)$/.test(u.pathname);
-  const conf = same && /\/(config\.js|configs\/[\w-]+\.js)$/.test(u.pathname);
+  const conf = same && /\/(config\.js|qr\.js|configs\/[\w-]+\.js)$/.test(u.pathname);
   if(!page && !conf) return;
   const key = keyOf(u);
   const net = () => fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => r.redirected ? r : save(key, r));
