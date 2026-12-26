@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-5">
+<meta name="build" content="20270126-6">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -3132,6 +3132,20 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     });
   }
 
+  // QR kod masa numarasına bağlıdır: silinen masanın adı/numarası saklanır, aynı adla geri gelince eski numara verilir
+  const tNameKey = s => String(s || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr');
+  const goneTables = () => Array.isArray(settings.goneTables) ? settings.goneTables.filter(Boolean) : [];
+  function rememberTable(n){
+    const l = tableLabels[n] || ('Masa ' + n);
+    settings.goneTables = goneTables().filter(x => x.n !== n && tNameKey(x.l) !== tNameKey(l)).concat({ l, n }).slice(-300);
+  }
+  function reviveTableNo(label){
+    const x = goneTables().find(g => tNameKey(g.l) === tNameKey(label) && !regions.some(r => r.tables.includes(g.n)));
+    if(!x) return 0;
+    settings.goneTables = goneTables().filter(g => g.n !== x.n);
+    return x.n;
+  }
+
   function renderTableGrid(){
     const grid = document.getElementById('tableGrid');
     grid.innerHTML = '';
@@ -3151,8 +3165,14 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         if(newName){
           if(/^s[iİı]l$/i.test(newName.trim())){
             if((carts[key] || []).length){ showToast('Masada açık adisyon var.'); return; }
-            regions[activeRegion].tables = regions[activeRegion].tables.filter(x => x !== n); delete carts[key]; delete tableLabels[n];
-          } else tableLabels[n] = newName.trim();
+            rememberTable(n); regions[activeRegion].tables = regions[activeRegion].tables.filter(x => x !== n); delete carts[key]; delete tableLabels[n];
+          } else {
+            const old = (carts[key] || []).length || tableGuest[n] ? 0 : reviveTableNo(newName);
+            if(old){
+              rememberTable(n); const list = regions[activeRegion].tables; list[list.indexOf(n)] = old; delete carts[key]; delete tableLabels[n];
+              carts['table_' + old] = []; tableLabels[old] = newName.trim(); showToast('Eski masa geri geldi, QR kodu çalışır.');
+            } else tableLabels[n] = newName.trim();
+          }
           renderTableGrid(); saveState();
         }
       });
@@ -3191,9 +3211,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       if(!(count >= 1 && count <= 200)) return '1 ile 200 arasında masa sayısı girin.';
       const pre = String(v.prefix || '').trim(), st = Number.isFinite(v.start) ? Math.floor(v.start) : 1;
       for(let k = 0; k < count; k++){
-        const n = nextTableNo++;
+        const label = names.length ? names[k] : (pre ? pre + ' ' + (st + k) : '');
+        const n = (label && reviveTableNo(label)) || nextTableNo++;
         carts['table_' + n] = [];
-        tableLabels[n] = names.length ? names[k] : (pre ? pre + ' ' + (st + k) : 'Masa ' + n);
+        tableLabels[n] = label || 'Masa ' + n;
         regions[activeRegion].tables.push(n);
       }
       renderTableGrid(); try{ renderSiparisMasa(); }catch(e){} try{ saveState(); }catch(e){}
@@ -3206,7 +3227,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     if(/^s[iİı]l$/i.test(v.trim())){
       if(r.tables.some(n => (carts['table_' + n] || []).length)){ showToast('Açık adisyonu olan masalar var, silinemez.'); return; }
       if(regions.length <= 1){ showToast('En az bir bölge kalmalı.'); return; }
-      r.tables.forEach(n => { delete carts['table_' + n]; delete tableLabels[n]; });
+      r.tables.forEach(n => { rememberTable(n); delete carts['table_' + n]; delete tableLabels[n]; });
       regions.splice(activeRegion, 1); activeRegion = 0;
     } else r.name = v.trim();
     renderRegionTabs(); renderTableGrid(); saveState();
