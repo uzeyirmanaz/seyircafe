@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270120-1">
+<meta name="build" content="20270121-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -3349,7 +3349,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     const g0 = groups[mpActiveCat] || { subs: [] }, subsEl = mpEl('mpSubs'); subsEl.innerHTML = '';
     if(!q && g0.subs.length > 1){ [{ idx: -1, label: 'Tümü' }].concat(g0.subs).forEach(sb => { const t = document.createElement('div'); t.className = 'mp-tab' + (sb.idx === mpSub ? ' active' : ''); t.textContent = sb.label;
       t.addEventListener('click', () => { mpSub = sb.idx; renderMenuPicker(); }); subsEl.appendChild(t); }); subsEl.style.display = ''; } else subsEl.style.display = 'none';
-    mpList = q ? categories.flatMap(c => c.products).filter(p => p.name.toLocaleLowerCase('tr-TR').includes(q)) : mpByOrder(g0.subs.filter(sb => mpSub < 0 || sb.idx === mpSub).flatMap(sb => sb.cat.products));
+    mpList = q ? orderedCats().flatMap(c => c.products).filter(p => p.name.toLocaleLowerCase('tr-TR').includes(q)) : g0.subs.filter(sb => mpSub < 0 || sb.idx === mpSub).flatMap(sb => sb.cat.products);
     mpSortGroup = g0;
     const canSort = can('menu') && !q; if(!canSort) mpSorting = false;
     mpEl('mpSortBtn').style.display = canSort ? '' : 'none';
@@ -3367,13 +3367,15 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   }
   let mpSorting = false, mpSortGroup = null;
   // elle sıralama: p.ord (küçük olan üstte); sıra verilmemiş ürünler eski sırasıyla sonda
-  function mpByOrder(a){ const v = p => Number.isFinite(p.ord) ? p.ord : 1e9; return a.map((p, i) => [p, i]).sort((x, y) => v(x[0]) - v(y[0]) || x[1] - y[1]).map(x => x[0]); }
+  // kategoriler menüdeki sırayla (ana kategori › alt kategori)
+  const orderedCats = (cats) => menuGroups(cats || categories).flatMap(g => g.subs.map(s => s.cat));
   function mpMove(p, how){
     if(!can('menu') || !mpSortGroup) return;
-    const all = mpByOrder(mpSortGroup.subs.flatMap(sb => sb.cat.products)), i = mpList.indexOf(p); if(i < 0) return;
-    const other = how === 'top' ? mpList[0] : mpList[how === 'up' ? i - 1 : i + 1]; if(!other || other === p) return;
-    all.splice(all.indexOf(p), 1);
-    all.splice(all.indexOf(other) + (how === 'down' ? 1 : 0), 0, p);
+    // ürün kendi alt kategorisi içinde taşınır; alt kategorilerin sırası menü ekranından değişir
+    const sb = mpSortGroup.subs.find(x => x.cat.products.indexOf(p) >= 0); if(!sb) return;
+    const all = sb.cat.products, i = all.indexOf(p), j = how === 'top' ? 0 : how === 'up' ? i - 1 : i + 1;
+    if(j < 0 || j >= all.length || j === i){ showToast('“' + sb.label + '” içinde ' + (how === 'down' ? 'zaten en sonda.' : 'zaten en başta.')); return; }
+    all.splice(i, 1); all.splice(j, 0, p);
     all.forEach((x, n) => { x.ord = n; });
     renderMenuPicker(); saveState();
   }
@@ -3731,7 +3733,12 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   const OLD_IMG = /^https?:\/\/(www\.)?karekodrestaurantmenu\.com\//i;
   const oldImg = u => OLD_IMG.test(u || '');
   function stripOldImgs(cats){ (cats || []).forEach(c => { if(oldImg(c.img)) c.img = ''; (c.products || []).forEach(pr => { if(oldImg(pr.img)) pr.img = ''; }); }); return cats; }
+  function sortProducts(list){
+    const v = p => p && Number.isFinite(p.ord) ? p.ord : 1e9;
+    if(Array.isArray(list) && list.some((p, i) => i && v(list[i - 1]) > v(p))) list.sort((a, b) => v(a) - v(b));
+  }
   function migrateMenuGroups(cats){ (cats || []).forEach(c => {
+    sortProducts(c.products);
     const nm = GROUP_OF[c.name];
     if(nm && c.gv !== 3){ const o = OLD_GROUP_OF[c.name], og = o ? o[0] : c.name, os = (o && o[1]) || '';
       if(!c.grp || c.gv !== 2 || (c.grp === og && (c.sub || '') === os)){ c.grp = nm[0]; c.sub = nm[1] || ''; c.gv = 2; } }
@@ -4738,7 +4745,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   function cList(){
     const d = customerData(), q = ($id('cSearch') ? $id('cSearch').value : '').trim().toLocaleLowerCase('tr-TR');
     const gs = menuGroups(d.categories); if(cTab >= gs.length) cTab = 0;
-    if(q){ cSubOf = []; return d.categories.flatMap(c => c.products).filter(p => (p.name + ' ' + T(p.name)).toLocaleLowerCase('tr-TR').includes(q)); }
+    if(q){ cSubOf = []; return orderedCats(d.categories).flatMap(c => c.products).filter(p => (p.name + ' ' + T(p.name)).toLocaleLowerCase('tr-TR').includes(q)); }
     const out = []; cSubOf = []; ((gs[cTab] || { subs: [] }).subs).filter(sb => cSub < 0 || sb.idx === cSub).forEach(sb => sb.cat.products.forEach(p => { out.push(p); cSubOf.push(sb.label); }));
     return out;
   }
@@ -6783,7 +6790,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     $id('qrLink').textContent = (location.protocol === 'file:' ? '⚠ Dosya bilgisayardan açık: QR’ın telefonda çalışması için siteyi internete yükleyin. ' : '') + url;
     $id('qrOut').innerHTML = '';
     if(window.QRCode && sel.value) new QRCode($id('qrOut'), { text: url, width: 180, height: 180 });
-    $id('dmCats').innerHTML = categories.map(c => '<div class="prow"><span class="pic">' + esc(c.icon || '🍴') + '</span><div class="pmain"><b>' + esc(c.name) + '</b><span>' + c.products.length + ' ürün</span></div><span class="pval tag">Yayında</span></div>').join('');
+    $id('dmCats').innerHTML = orderedCats().map(c => '<div class="prow"><span class="pic">' + esc(c.icon || '🍴') + '</span><div class="pmain"><b>' + esc(c.name) + '</b><span>' + c.products.length + ' ürün</span></div><span class="pval tag">Yayında</span></div>').join('');
   }
   $id('qrMasa').addEventListener('change', renderDigitalMenu);
 
@@ -8386,7 +8393,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   $id('cLang').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; cLang = b.dataset.l === 'tr' ? '' : b.dataset.l; try{ localStorage.setItem('cLang', cLang); }catch(x){} renderLangChips(); renderCustomer(); });
 
   // ---- 4) Müşteri menü asistanı ----
-  function aiMenuText(){ return customerData().categories.map(c => c.products.map(p => c.name + ' | ' + p.name + ' | ' + p.price + ' TL' + (p.desc ? ' | ' + p.desc : '')).join('\n')).join('\n').slice(0, 14000); }
+  function aiMenuText(){ return orderedCats(customerData().categories).map(c => c.products.map(p => c.name + ' | ' + p.name + ' | ' + p.price + ' TL' + (p.desc ? ' | ' + p.desc : '')).join('\n')).join('\n').slice(0, 14000); }
   // Sohbet + sesli konuşma + (yalnızca müşteri isterse) sepete ekleme. Siparişi asla yapay zekâ göndermez: müşteri düğmeye dokunur.
   const AI_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const AI_VLANG = { '': 'tr-TR', en: 'en-US', de: 'de-DE', ru: 'ru-RU', ar: 'ar-SA', fr: 'fr-FR' };
@@ -8923,7 +8930,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   const stkByName = n => STK.items.find(x => x.name.toLowerCase() === String(n || '').trim().toLowerCase());
   const stkN = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; };
   const stkFmt = n => (Math.round(n * 100) / 100).toLocaleString('tr-TR');
-  const stkProds = () => { const a = []; categories.forEach(c => c.products.forEach(p => a.push(p))); return a; };
+  const stkProds = () => { const a = []; orderedCats().forEach(c => c.products.forEach(p => a.push(p))); return a; };
   const stkNames = () => STK.items.map(x => x.name);
   const stkState = x => x.qty <= 0 ? ['bad', 'Tükendi'] : x.qty <= x.min ? ['bad', 'Kritik'] : x.qty <= x.min * 1.5 ? ['warn', 'Azalıyor'] : ['ok', 'Yeterli'];
   function stkMove(t, x, q, note, cost){
@@ -9132,7 +9139,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   }
   function skAll(){
     const a = [], seen = new Set();
-    categories.forEach(c => (c.products || []).forEach(p => { if(p && p.name && !seen.has(p.name)){ seen.add(p.name); a.push({ p, cat: c.grp || c.name }); } }));
+    orderedCats().forEach(c => (c.products || []).forEach(p => { if(p && p.name && !seen.has(p.name)){ seen.add(p.name); a.push({ p, cat: c.grp || c.name }); } }));
     return a;
   }
   const skSee = () => !!(curUser && (curUser.admin || can('stock') || STK.pset.staff !== false));
