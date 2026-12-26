@@ -111,7 +111,7 @@ class MainForm : Form
         st.AreDevToolsEnabled = false;
         st.IsSwipeNavigationEnabled = false;   // kaydırma sayfanın kendisinde
 
-        core.PermissionRequested += (s, e) => { if (e.PermissionKind == CoreWebView2PermissionKind.Notifications) e.State = CoreWebView2PermissionState.Allow; };
+        core.PermissionRequested += (s, e) => { if (e.PermissionKind == CoreWebView2PermissionKind.Notifications || (e.PermissionKind == CoreWebView2PermissionKind.Microphone && e.Uri.StartsWith("https://uzeyirmanaz.github.io/"))) e.State = CoreWebView2PermissionState.Allow; };
 
         // dış bağlantılar (WhatsApp, harita…) bilgisayarın tarayıcısında açılsın; Google girişi içeride kalır
         core.NewWindowRequested += (s, e) =>

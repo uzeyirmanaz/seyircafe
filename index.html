@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270122-1">
+<meta name="build" content="20270123-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2093,6 +2093,17 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
 .k-item>div{flex:1;min-width:0}.k-item em{font-style:normal;font-size:.8rem;font-weight:700;color:#1f9d6a}.k-item .k-nt{font-size:.9rem;font-weight:700;color:var(--red)}
 .k-item.done{opacity:.55}.k-item.done .k-nm{text-decoration:line-through}.k-item.done .k-nt{display:none}
 .k-ib{display:flex;gap:6px;flex:none}.k-ib button{border:0;border-radius:10px;min-height:44px;padding:0 12px;background:#1f9d6a;color:#fff;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}.k-ib button.one{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
+
+.vn-add{display:block;width:100%;margin:10px 0 4px;padding:12px;border-radius:10px;border:1px dashed var(--ink-faint);background:transparent;color:var(--ink);font-weight:700;font-size:.95rem;cursor:pointer}
+.vn-play{display:inline-flex;align-items:center;gap:6px;margin:6px 6px 0 0;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font-weight:800;font-size:.92rem;cursor:pointer}
+.vn-del{padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font-weight:800;cursor:pointer}
+.vn-box{width:min(92vw,380px);text-align:center}
+.vn-box [hidden]{display:none!important}
+.vn-clock{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0 12px}
+.vn-grps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
+.vn-stop{width:100%;padding:16px;border:0;border-radius:12px;background:#c62828;color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer;margin-bottom:10px}
+.vn-done{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.vn-again{margin-top:6px;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
 </style>
 </head>
 <body data-theme="light">
@@ -2450,7 +2461,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
             <div class="order-empty" id="orderEmptyHint">Sepet boş — menüden ürün ekleyin.</div>
 
             <div class="menu-picker" id="menuPicker" style="display:none;">
-              <div class="mp-head"><b id="mpTitle">🍽️ Menü</b><button class="mp-x" id="mpRename" title="Masaya müşteri adı ver" aria-label="Masa adını değiştir">✎</button><button class="mp-x" id="mpAdisyon" title="Adisyon / taşıma / iptal" aria-label="Adisyon">📋</button><button class="mp-x" id="mpClose" title="İşlem yapmadan çık" aria-label="Çık">✕</button></div>
+              <div class="mp-head"><b id="mpTitle">🍽️ Menü</b><button class="mp-x" id="mpVoice" title="Mutfağa sesli not gönder" aria-label="Mutfağa sesli not gönder">🎤</button><button class="mp-x" id="mpRename" title="Masaya müşteri adı ver" aria-label="Masa adını değiştir">✎</button><button class="mp-x" id="mpAdisyon" title="Adisyon / taşıma / iptal" aria-label="Adisyon">📋</button><button class="mp-x" id="mpClose" title="İşlem yapmadan çık" aria-label="Çık">✕</button></div>
               <div class="mp-sw"><input id="mpSearch" placeholder="🔍 Ürün ara…" autocomplete="off"><button type="button" id="mpSortBtn" style="display:none">⇅ Sırala</button></div>
               <div class="mp-tabs" id="mpTabs"></div><div class="mp-tabs mp-subs" id="mpSubs"></div>
               <div class="mp-grid" id="mpGrid"></div>
@@ -2459,6 +2470,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
                 <div class="mp-head"><button class="mp-x wide" id="mpCartBack">← Menü</button><b>🛒 Sepet</b></div>
                 <div class="mc-body">
                   <h4>Kaydedilecek ürünler</h4><div id="mpCartDraft"></div>
+                  <div id="mpVoiceList"></div><button type="button" class="vn-add" id="mpVoiceAdd">🎤 Sesli not ekle</button>
                   <h4>Adisyonda zaten olanlar</h4><div id="mpCartSaved"></div>
                 </div>
                 <div class="mc-foot"><div class="mc-foot-in">
@@ -3243,7 +3255,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   function openOrder(key, title, backScreen){
     currentCartKey = key;
     currentBackScreen = (backScreen === 'paketler' ? 'siparis-masa' : backScreen) || 'tables';
-    mvSel.clear(); mpDraft = [];
+    mvSel.clear(); mpDraft = []; mpVoices = [];
     if(key.startsWith('table_')) title = orderLabel(key);
     document.getElementById('orderTableTitle').textContent = title;
     document.getElementById('menuPicker').style.display = 'none';
@@ -3340,7 +3352,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
 
   // ---- quick-add from the menu (mirrors Menü/Ürünler categories) ----
   let olOpen = '';   // adisyonda işlemleri açık olan satır
-  let mpActiveCat = 0, mpSub = -1, mpList = [], mpDraft = [];
+  let mpActiveCat = 0, mpSub = -1, mpList = [], mpDraft = [], mpVoices = [], outVoices = [];
   const mpEl = id => document.getElementById(id);
   const draftCount = () => mpDraft.reduce((a, i) => a + i.qty, 0);
   const draftTotal = () => Math.round(mpDraft.reduce((a, i) => a + i.qty * i.unit, 0) * 100) / 100;
@@ -3395,8 +3407,8 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
   function closeMenuPicker(){ mpEl('menuPicker').style.display = 'none'; mpEl('mpCart').classList.remove('show'); }
   // ✕ : hiçbir işlem yapmadan masalardan çık
   async function exitPicker(){
-    if(mpDraft.length && !await uiConfirm('Sepetteki ' + draftCount() + ' ürün kaydedilmedi. Yine de çıkılsın mı?')) return;
-    mpDraft = []; closeMenuPicker();
+    if((mpDraft.length || mpVoices.length) && !await uiConfirm((mpDraft.length ? 'Sepetteki ' + draftCount() + ' ürün kaydedilmedi.' : 'Sesli not gönderilmedi.') + ' Yine de çıkılsın mı?')) return;
+    mpDraft = []; mpVoices = []; closeMenuPicker();
     if(currentCartKey.startsWith('table_') && !(carts[currentCartKey] || []).length) delete tableGuest[+currentCartKey.slice(6)];
     const back = currentBackScreen || 'siparis-masa';
     showScreen(back); if(back === 'siparis-masa') renderSiparisMasa(); renderTableGrid(); if(typeof renderPaketler === 'function') renderPaketler(); saveState();
@@ -3408,14 +3420,20 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     mpEl('mpCartDraft').innerHTML = mpDraft.length ? groupLines(mpDraft).map(g => g.list.length > 1 && mergeNotes(g.list) ? draftRow(g.name, g.unit, g.qty, noteSum(g.list), 0, g.key) : g.list.map(it => draftRow(it.name, it.unit, it.qty, it.note, mpDraft.indexOf(it))).join('')).join('') : '<p class="mp-empty">Henüz yeni ürün seçilmedi.</p>';
     mpEl('mpCartSaved').innerHTML = saved.length ? groupLines(saved).map(g => { const n = noteSum(g.list); return '<div class="c-crow ro"><span>' + g.qty + '× ' + esc(g.name) + (n ? ' <small class="mp-note">📝 ' + esc(n) + '</small>' : '') + '</span><b>' + fmtTL(g.unit * g.qty) + '</b></div>'; }).join('') : '<p class="mp-empty">Bu masada kayıtlı ürün yok.</p>';
     mpEl('mpCartTot').textContent = fmtTL(draftTotal());
-    mpEl('mpCartOk').disabled = !mpDraft.length;
-    mpEl('mpCartOk').textContent = mpDraft.length ? '✓ Onayla ve Kaydet · ' + draftCount() + ' ürün' : 'Kaydedilecek ürün yok';
+    mpEl('mpVoiceList').innerHTML = mpVoices.map((v, i) => '<div class="c-crow"><button type="button" class="vn-play" data-p="' + i + '">▶ Sesli not · ' + vnTime(v.d) + (v.about ? ' · ' + esc(v.about) : '') + '</button><button type="button" class="vn-del" data-x="' + i + '" aria-label="Sesli notu sil">✕</button></div>').join('');
+    mpEl('mpCartOk').disabled = !mpDraft.length && !mpVoices.length;
+    mpEl('mpCartOk').textContent = mpDraft.length ? '✓ Onayla ve Kaydet · ' + draftCount() + ' ürün' : mpVoices.length ? '🎤 Sesli notu mutfağa gönder' : 'Kaydedilecek ürün yok';
   }
   function commitDraft(){
-    if(!mpDraft.length) return;
+    if(!mpDraft.length){
+      if(!mpVoices.length) return;
+      mpVoices.forEach(v => sendVoice(currentCartKey, v, v.about ? grpOf(v.about) : ''));
+      mpVoices = []; renderMpCart(); return;
+    }
+    outVoices = mpVoices;
     const key = currentCartKey, cart = carts[key] = carts[key] || [];
     mpDraft.forEach(d => { const x = cart.find(i => i.name === d.name && i.unit === d.unit && (i.note || '') === (d.note || '') && (i.by || '') === uname()); if(x) x.qty += d.qty; else cart.push(Object.assign({ name: d.name, sub: d.sub, unit: d.unit, qty: d.qty, by: uname(), at: Date.now() }, d.note ? { note: d.note } : {})); });
-    mpDraft = []; afterOrderChange(); saveOrderAndExit();
+    mpDraft = []; mpVoices = []; afterOrderChange(); saveOrderAndExit();
   }
   mpEl('mpGrid').addEventListener('click', e => { const c = e.target.closest('.mp-card'); if(!c) return; const p = mpList[+c.dataset.i]; if(!p) return;
     if(mpSorting){ const b = e.target.closest('[data-mv]'); if(b) mpMove(p, b.dataset.mv); return; }
@@ -3436,6 +3454,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
     const list = g ? g.list.slice() : [mpDraft[+b.dataset.i]]; if(!list[0]) return;
     const it = list[0], qty = g ? g.qty : it.qty;
     openNotes({ title: (qty > 1 ? qty + '× ' : '') + it.name + ' — Sipariş notu', value: it.note, qty, pre: g ? mergeNotes(list) : null,
+      voice(v){ v.about = it.name; mpVoices.push(v); renderMpCart(); showToast('Sesli not siparişe eklendi.'); }, voiceOk: '✓ Siparişe ekle',
       onOk(v){ const at = mpDraft.indexOf(it); if(at < 0) return;
         const made = noteGroups(v, qty).map(p => { const x = Object.assign({}, it, { qty: p.qty }); if(p.note) x.note = p.note; else delete x.note; return x; });
         list.slice(1).forEach(x => { const j = mpDraft.indexOf(x); if(j >= 0) mpDraft.splice(j, 1); });
@@ -3443,6 +3462,12 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
         renderMpCart(); } });
   });
   mpEl('mpCartOk').addEventListener('click', commitDraft);
+  mpEl('mpVoiceAdd').addEventListener('click', () => { const key = currentCartKey;
+    recordVoice({ title: orderLabel(key) + ' — Sesli not', ok: mpDraft.length ? '✓ Siparişe ekle' : '✓ Ekle', onOk(v){ if(key !== currentCartKey) return; mpVoices.push(v); renderMpCart(); } }); });
+  mpEl('mpVoiceList').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.p != null) vnPlay(mpVoices[+b.dataset.p]); else { mpVoices.splice(+b.dataset.x, 1); renderMpCart(); } });
+  mpEl('mpVoice').addEventListener('click', () => { const key = currentCartKey;
+    recordVoice({ title: orderLabel(key) + ' — Mutfağa sesli not', ok: '📤 Gönder', groups: true, onOk(v, grp){ sendVoice(key, v, grp); } }); });
   mpEl('mpPay').addEventListener('click', () => {
     if(!can('pay')){ showToast('Ödeme alma yetkiniz yok.'); return; }
     if(mpDraft.length){ showToast('Önce sepetteki ürünleri kaydedin (Sepeti Gör).'); return; }
@@ -5786,7 +5811,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // bu cihazda gösterilecek departmanlar (boş = tümü)
   let kSel = []; try{ const v = JSON.parse(localStorage.getItem('posKGrp') || '[]'); if(Array.isArray(v)) kSel = v; }catch(e){}
   const kActive = () => kSel.filter(n => mutfakGruplari.some(g => g.name === n));
-  const kShows = k => { const a = kActive(); return !a.length || a.includes(k.grp || defGroup()); };
+  const kShows = k => { if(!k.grp && !k.items) return true; const a = kActive(); return !a.length || a.includes(k.grp || defGroup()); };
   function sendToKitchen(){
     const key = currentCartKey, by = {};
     carts[key].forEach(i => {
@@ -5796,8 +5821,74 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     });
     const gs = Object.keys(by); if(!gs.length) return;
     const label = orderLabel(key);
-    gs.forEach(g => RT.push('kitchen', { table: key, label, grp: g, items: by[g], ts: Date.now(), status: 'hazirlaniyor', src: 'garson', by: uname() }));
+    const voices = outVoices; outVoices = [];
+    gs.forEach((g, n) => { const vs = voices.filter(v => !v.about || (gs.includes(grpOf(v.about)) ? grpOf(v.about) === g : n === 0));
+      RT.push('kitchen', Object.assign({ table: key, label, grp: g, items: by[g], ts: Date.now(), status: 'hazirlaniyor', src: 'garson', by: uname() }, vs.length ? { voices: vs } : {})); });
     showToast('Yeni ürünler mutfağa iletildi' + (gs.length > 1 ? ' (' + gs.length + ' gruba ayrıldı).' : '.'));
+  }
+  // ---- sesli not: en çok 30 sn kayıt, mutfak fişinin içinde saklanır (fiş kalkınca silinir) ----
+  const VN_MAX = 30;
+  const vnTime = d => '0:' + String(Math.max(1, Math.min(VN_MAX, Math.round(+d || 0)))).padStart(2, '0');
+  let vnAudio = null;
+  function vnPlay(v){
+    if(!v || !/^data:(audio|video)\//.test(v.a || '')) return;
+    try{ if(vnAudio) vnAudio.pause(); vnAudio = new Audio(v.a); const p = vnAudio.play(); if(p) p.catch(() => showToast('Sesli not bu cihazda çalınamadı.')); }catch(e){ showToast('Sesli not bu cihazda çalınamadı.'); }
+  }
+  function sendVoice(key, v, grp){
+    const fail = () => showToast('Sesli not gönderilemedi.', 4200);
+    try{ Promise.resolve(RT.push('kitchen', { table: key, label: orderLabel(key), grp: grp || '', voices: [v], ts: Date.now(), status: 'hazirlaniyor', src: 'garson', by: uname() })).catch(fail); showToast('🎤 Sesli not mutfağa gönderildi.'); }catch(e){ fail(); }
+  }
+  function recordVoice(o){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){ showToast('Bu cihaz ses kaydını desteklemiyor.', 4200); return; }
+    if(document.querySelector('.vn-bg')) return;
+    const bg = document.createElement('div'); bg.className = 'modal-bg show vn-bg'; bg.style.zIndex = 1100;
+    const groups = o.groups && mutfakGruplari.length > 1 ? mutfakGruplari.map(g => g.name) : [];
+    bg.innerHTML = '<div class="modal-box vn-box"><h3></h3><p class="vn-state" aria-live="polite">Mikrofon açılıyor…</p><div class="vn-clock">0:00</div>' +
+      (groups.length ? '<div class="vn-grps">' + [''].concat(groups).map((g, i) => '<button type="button" class="k-chip' + (i ? '' : ' on') + '" data-g="' + esc(g) + '">' + esc(g || 'Tümü') + '</button>').join('') + '</div>' : '') +
+      '<button type="button" class="vn-stop" hidden>■ Kaydı bitir</button><div class="vn-done" hidden><button type="button" class="vn-play">▶ Dinle</button><button type="button" class="vn-again">↺ Yeniden kaydet</button></div>' +
+      '<div class="nt-act"><button class="btn-save" type="button" data-ok disabled></button><button class="btn-save" type="button" data-no style="background:var(--ink-faint)">Vazgeç</button></div></div>';
+    document.body.appendChild(bg);
+    const q = x => bg.querySelector(x), state = q('.vn-state'), clock = q('.vn-clock'), stopB = q('.vn-stop'), done = q('.vn-done'), ok = q('[data-ok]');
+    q('h3').textContent = o.title; ok.textContent = o.ok;
+    let rec = null, stream = null, timer = 0, take = null, grp = '', closed = false, send = false;
+    const free = () => { clearInterval(timer); if(stream){ stream.getTracks().forEach(t => t.stop()); stream = null; } };
+    const close = () => { closed = true; try{ if(rec && rec.state !== 'inactive') rec.stop(); }catch(e){} free(); if(vnAudio) vnAudio.pause(); bg.remove(); };
+    const finish = () => { if(rec && rec.state !== 'inactive') rec.stop(); };
+    const deliver = () => { const v = take; close(); o.onOk(v, grp); };
+    async function start(){
+      take = null; send = false; ok.disabled = true; done.hidden = true; stopB.hidden = true; clock.textContent = '0:00'; state.textContent = 'Mikrofon açılıyor…';
+      try{ stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch(e){
+        state.textContent = e && e.name === 'NotFoundError' ? 'Bu cihazda mikrofon bulunamadı.' : window.SeyirNative ? 'Mikrofon açılamadı. Uygulamanın yeni sürümünü kurun veya telefon ayarlarından mikrofon iznini verin.' : 'Mikrofon açılamadı. Mikrofon iznini verip tekrar deneyin.';
+        done.hidden = false; q('.vn-play').hidden = true; return;
+      }
+      if(closed){ free(); return; }
+      const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+      const chunks = [], t0 = Date.now();
+      try{ rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, type ? { mimeType: type } : {})); }
+      catch(e){ free(); state.textContent = 'Ses kaydı başlatılamadı.'; return; }
+      rec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const d = (Date.now() - t0) / 1000; free(); if(closed) return;
+        stopB.hidden = true; state.textContent = 'Hazırlanıyor…';
+        const fr = new FileReader();
+        fr.onload = () => { if(closed) return; const a = String(fr.result).replace(/^data:([^;,]+)[^,]*;base64,/, 'data:$1;base64,');
+          done.hidden = false; q('.vn-play').hidden = false;
+          if(!chunks.length || a.length > 900000){ state.textContent = 'Kayıt alınamadı, yeniden deneyin.'; q('.vn-play').hidden = true; return; }
+          take = { a, d: Math.round(d * 10) / 10 }; state.textContent = 'Kayıt hazır'; ok.disabled = false; if(send) deliver(); };
+        fr.readAsDataURL(new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] }));
+      };
+      rec.start(); state.textContent = '🔴 Konuşun… (en çok ' + VN_MAX + ' sn)'; stopB.hidden = false; ok.disabled = false;
+      timer = setInterval(() => { const s = (Date.now() - t0) / 1000; clock.textContent = '0:' + String(Math.floor(Math.min(s, VN_MAX))).padStart(2, '0'); if(s >= VN_MAX) finish(); }, 200);
+    }
+    stopB.onclick = finish;
+    q('.vn-play').onclick = () => vnPlay(take);
+    q('.vn-again').onclick = () => { if(vnAudio) vnAudio.pause(); start(); };
+    ok.onclick = () => { if(take) deliver(); else { send = true; ok.disabled = true; finish(); } };   // kayıt sürerken "Gönder": bitir ve gönder
+    q('[data-no]').onclick = close;
+    const gb = q('.vn-grps');
+    if(gb) gb.onclick = e => { const b = e.target.closest('.k-chip'); if(!b) return; grp = b.dataset.g; gb.querySelectorAll('.k-chip').forEach(x => x.classList.toggle('on', x === b)); };
+    start();
   }
   const isUnread = k => !!k && k.status === 'hazirlaniyor' && !k.ack;
   const kitchenOf = key => Object.entries(kitchenData || {}).filter(([, k]) => k && k.table === key);
@@ -5896,9 +5987,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     $id('kitchenList').innerHTML = f.length ? (kc && nUn ? '<div class="k-alert">🔔 ' + nUn + ' yeni sipariş — "Okudum Anladım" a basana kadar uyarı sesi devam eder</div>' : '') + f.map(([id, k]) => {
       const un = isUnread(k), who = k.src === 'müşteri' ? 'Müşteri (QR)' : (k.by || 'Personel');
       const acts = !kc ? '<div class="k-st">' + (un ? '⏳ Henüz okunmadı' : k.status === 'hazir' ? '✔ Hazır' : '👁 Okundu · hazırlanıyor') + '</div>'
-        : '<div class="acts">' + (un ? '<button class="b-read" data-id="' + id + '" data-a="ack">👁 Okudum Anladım</button>' : k.status === 'hazir' ? '<button class="b-no" data-id="' + id + '" data-a="del">Teslim Edildi</button>' : '<button class="b-ok" data-id="' + id + '" data-a="ready">✔ Hazır</button>') + '</div>';
-      return '<div class="k-card ' + (k.status === 'hazir' ? 'hazir ' : '') + (un ? 'new' : '') + '"><b>' + esc(k.label) + '</b> <span class="tag">' + esc(k.grp || '') + '</span> <span class="tag who">👤 ' + esc(who) + '</span><span class="k-timer' + kTimeCls(k.ts) + '" data-ts="' + (+k.ts || 0) + '">⏱ ' + kElapsed(k.ts) + '</span>' +
+        : '<div class="acts">' + (un ? '<button class="b-read" data-id="' + id + '" data-a="ack">👁 Okudum Anladım</button>' : k.status === 'hazir' ? '<button class="b-no" data-id="' + id + '" data-a="del">Teslim Edildi</button>' : !k.items ? '<button class="b-ok" data-id="' + id + '" data-a="del">✓ Tamam, kaldır</button>' : '<button class="b-ok" data-id="' + id + '" data-a="ready">✔ Hazır</button>') + '</div>';
+      return '<div class="k-card ' + (k.status === 'hazir' ? 'hazir ' : '') + (un ? 'new' : '') + '"><b>' + esc(k.label) + '</b> ' + (k.grp ? '<span class="tag">' + esc(k.grp) + '</span>' : !k.items ? '<span class="tag">🎤 Sesli not</span>' : '') + ' <span class="tag who">👤 ' + esc(who) + '</span><span class="k-timer' + kTimeCls(k.ts) + '" data-ts="' + (+k.ts || 0) + '">⏱ ' + kElapsed(k.ts) + '</span>' +
         kLines(id, k, kc && !un) +
+        arr(k.voices).map((v, i) => v ? '<button type="button" class="vn-play" data-a="play" data-id="' + id + '" data-v="' + i + '">▶ Sesli not · ' + vnTime(v.d) + (v.about ? ' · ' + esc(v.about) : '') + '</button>' : '').join('') +
         (k.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(k.note) + '</div>' : '') + acts + '</div>';
     }).join('') : '<p style="color:var(--ink-faint);">Bekleyen mutfak siparişi yok.</p>';
     kAlarmSync();
@@ -5919,7 +6011,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     renderKitchen();
   });
   $id('kitchenList').addEventListener('click', e => {
-    const b = e.target.closest('button'); if(!b || !can('kitchen')) return;
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.a === 'play'){ const k = kitchenData[b.dataset.id]; if(k) vnPlay(arr(k.voices)[+b.dataset.v]); return; }
+    if(!can('kitchen')) return;
     const id = b.dataset.id, a = b.dataset.a, safe = p => { try{ Promise.resolve(p).catch(() => {}); }catch(_){} };
     if(a === 'dl'){ kDeliver(id, b.dataset.k, b.dataset.n); return; }
     if(a === 'ack'){
@@ -6108,7 +6202,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const labels = () => noteCats().reduce((a, c) => a.concat(notesIn(c).map(n => noteLabel(c, n))), []);
     const sel = new Set(parts.filter(x => labels().indexOf(x) >= 0));
     box.innerHTML = '<div class="nt-top"><h3></h3>' + (can('menu') ? '<button type="button" class="nt-manage">⚙ Notları düzenle</button>' : '') + '</div><div class="nt-pick"></div><div class="nt-edit" style="display:none"></div>' +
-      '<div class="ffr nt-free"><label>Elle not yazın</label><input id="ff_extra" type="text" autocomplete="off"></div><div class="fferr"></div><div class="nt-act"><button class="btn-save" type="button" data-ok>Kaydet</button><button class="btn-save" type="button" data-no style="background:var(--ink-faint)">Vazgeç</button></div>';
+      '<div class="ffr nt-free"><label>Elle not yazın</label><input id="ff_extra" type="text" autocomplete="off"></div>' + (o.voice ? '<button type="button" class="vn-add">🎤 Sesli not</button>' : '') + '<div class="fferr"></div><div class="nt-act"><button class="btn-save" type="button" data-ok>Kaydet</button><button class="btn-save" type="button" data-no style="background:var(--ink-faint)">Vazgeç</button></div>';
     box.querySelector('h3').textContent = o.title;
     const pick = box.querySelector('.nt-pick'), edit = box.querySelector('.nt-edit'), free = box.querySelector('#ff_extra'), man = box.querySelector('.nt-manage');
     free.value = parts.filter(x => !sel.has(x)).join(', ');
@@ -6142,6 +6236,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       if(sel.has(l)) sel.delete(l); else { if(noteOne(c)) notesIn(c).forEach(n => sel.delete(noteLabel(c, n))); sel.add(l); if(noteOne(c)) openCat = null; }
       draw();
     };
+    const mic = box.querySelector('.vn-add');
+    if(mic) mic.onclick = () => recordVoice({ title: o.title, ok: o.voiceOk, onOk(v){ o.voice(v); } });
     if(man) man.onclick = () => {
       const open = edit.style.display === 'none';
       edit.style.display = open ? '' : 'none'; pick.style.display = open ? 'none' : ''; box.querySelector('.nt-free').style.display = open ? 'none' : ''; box.querySelector('.nt-act').style.display = open ? 'none' : '';
@@ -6206,6 +6302,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const openKeep = Math.max(0, (item.sent || 0) - Math.min(unread(), item.sent || 0));
     openNotes({
       title: (item.qty - openKeep > 1 ? (item.qty - openKeep) + '× ' : '') + item.name + ' — Not / Özellik', value: item.note, qty: item.qty - openKeep,
+      voice(v){ v.about = item.name; sendVoice(key, v, grpOf(item.name)); }, voiceOk: '📤 Mutfağa gönder',
       onOk(v){
         if(locked()) return READ_MSG;   // yazarken mutfak okumuş olabilir
         const n = Math.min(unread(), item.sent || 0), keep = (item.sent || 0) - n, changed = item.qty - keep;
@@ -6311,7 +6408,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     carts[key] = [];
     if(key.startsWith('table_')){ delete tableGuest[+key.slice(6)]; dropKitchen(key); }   // ön ödemeli paket / gel-al siparişi mutfakta kalır
     [orderOpenedAt, adisyonNoByKey, paidByKey, paymentHistoryByKey, discountByKey, guestsByKey, splitByKey].forEach(o => delete o[key]);
-    closeMenuPicker(); mpDraft = [];
+    closeMenuPicker(); mpDraft = []; mpVoices = [];
     const back = currentBackScreen;
     renderOrderLines(); renderTableGrid(); renderSiparisMasa(); updateHomeStats(); renderGunSonu();
     $id('paymentPanel').style.display = 'none';
@@ -7427,7 +7524,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // ---- mutfak aşaması (salt okunur) ----
   function kStage(n){
     if(!(carts['table_' + n] || []).length) return '';   // kapalı masada mutfak uyarısı gösterilmez
-    let ks = []; try{ ks = Object.values(kitchenData || {}).filter(k => k && k.table === 'table_' + n); }catch(e){}
+    let ks = []; try{ ks = Object.values(kitchenData || {}).filter(k => k && k.items && k.table === 'table_' + n); }catch(e){}
     if(ks.some(k => k.status === 'hazir')) return '✔ Hazır · teslim bekliyor';
     if(ks.some(k => k.status === 'hazirlaniyor' && !k.ack)) return '⏳ Mutfak görmedi';
     if(ks.some(k => k.status === 'hazirlaniyor')) return '👁 Hazırlanıyor';
@@ -8114,7 +8211,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(rdy && cart.length) return 'ready';   // mutfak hazırladı: "Teslim Edildi" denene kadar yanıp söner
     if(!cart.length) return 'free';
     if(cart.some(i => (i.qty || 0) > (i.sent || 0))) return 'wait';
-    const kOpen = Object.values(kitchenData || {}).some(k => k && k.table === 'table_' + n && (k.status === 'hazirlaniyor' || k.status === 'hazir'));
+    const kOpen = Object.values(kitchenData || {}).some(k => k && k.items && k.table === 'table_' + n && (k.status === 'hazirlaniyor' || k.status === 'hazir'));
     return kOpen ? 'wait' : 'ok';   // mutfakta teslim edilmemiş sipariş varsa kırmızı sabit, teslim edilince yeşil
   }
 

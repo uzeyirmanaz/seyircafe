@@ -2,6 +2,7 @@ package com.seyircafe.garson;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,6 +16,7 @@ public class MainActivity extends Activity {
   private static final String URL = "@@URL@@";
   private WebView web;
   private boolean askedBattery;
+  private PermissionRequest micRequest;
 
   @Override protected void onCreate(Bundle state) {
     super.onCreate(state);
@@ -39,11 +41,33 @@ public class MainActivity extends Activity {
         return true;
       }
     });
-    web.setWebChromeClient(new WebChromeClient());
+    // sesli not: mikrofon yalnizca kendi sitemize acilir
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public void onPermissionRequest(final PermissionRequest r) {
+        runOnUiThread(() -> {
+          boolean audio = java.util.Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+          if (!audio || !Uri.parse(URL).getHost().equals(r.getOrigin().getHost())) { r.deny(); return; }
+          if (checkSelfPermission("android.permission.RECORD_AUDIO") == PackageManager.PERMISSION_GRANTED) { grantMic(r); return; }
+          if (micRequest != null) micRequest.deny();
+          micRequest = r;
+          requestPermissions(new String[] {"android.permission.RECORD_AUDIO"}, 2);
+        });
+      }
+    });
     root.addView(web);
     setContentView(root);
     if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 1);
     web.loadUrl(URL);
+  }
+
+  private void grantMic(PermissionRequest r) {
+    r.grant(new String[] {PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+  }
+
+  @Override public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+    if (code != 2 || micRequest == null) return;
+    if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) grantMic(micRequest); else micRequest.deny();
+    micRequest = null;
   }
 
   private void askBattery() {
