@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-14">
+<meta name="build" content="20270126-15">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -5066,20 +5066,25 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   $id('btnLogout').addEventListener('click', async () => { try{ if(curUser && (curUser.uid || curUser.sup) && RT.staffLogout) await RT.staffLogout(); }catch(e){} try{ localStorage.removeItem('posKeep'); }catch(e){} sessionStorage.removeItem('posUser'); sessionStorage.removeItem('posStaff'); sessionStorage.removeItem('posScreen'); location.reload(); });
 
   // ---------------- GARSON: gelen müşteri siparişleri ----------------
-  let coData = {}, coSeen = new Set(), coFirst = true, kitchenData = {}, kSeen = new Set(), kFirst = true, lastPub = '';
+  let coRang = 0, coData = {}, coSeen = new Set(), coFirst = true, kitchenData = {}, kSeen = new Set(), kFirst = true, lastPub = '';
   function beep(){ try{ if(window.SeyirNative || localStorage.getItem('posMute') === '1') return;  const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); setTimeout(() => { o.stop(); a.close(); }, 350); }catch(e){} }
-  const pendingCO = () => Object.entries(coData || {}).filter(([, o]) => o && o.status === 'bekliyor').sort((a, b) => a[1].ts - b[1].ts);
+  // müşteri verisi dışarıdan gelir: masa yalnızca rakam olabilir ('.', '/' gibi karakterler sunucu kaydını bozar); ekrandaki masa adı gönderenden alınmaz
+  const pendingCO = () => Object.entries(coData || {}).filter(([, o]) => o && o.status === 'bekliyor' && /^\d{1,6}$/.test(String(o.table))).sort((a, b) => a[1].ts - b[1].ts);
+  const knownTable = t => /^\d{1,6}$/.test(String(t)) && regions.some(r => r.tables.includes(+t));
+  const coName = o => knownTable(o.table) ? tname(+o.table) : 'Bilinmeyen masa';
+  const coItems = o => arr(o.items).filter(Boolean).slice(0, 40).map(i => (Math.floor(+i.qty) || 1) + '× ' + esc(String(i.name).slice(0, 120)));
   const hhmm = ts => new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   const byNames = cart => [...new Set((cart || []).map(i => i.by).filter(Boolean))];   // adisyona ürün giren kişiler
   function renderCO(){
     const list = pendingCO();
     const bd = $id('coBadge'); bd.textContent = list.length; bd.classList.toggle('on', list.length > 0);
-    $id('coList').innerHTML = list.length ? list.map(([id, o]) =>
-      '<div class="co-card"><b>' + esc(o.label) + '</b> <span style="color:var(--ink-faint);font-size:.8rem;">· ' + hhmm(o.ts) + '</span>' +
-      arr(o.items).map(i => '<div>' + i.qty + '× ' + esc(i.name) + '</div>').join('') +
-      (o.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(o.note) + '</div>' : '') +
+    const shown = list.slice(0, 40);
+    $id('coList').innerHTML = (list.length > 3 ? '<div class="acts" style="margin-bottom:10px"><button class="b-no" data-a="all">✕ Bekleyenlerin tümünü reddet (' + list.length + ')</button></div>' : '') + (list.length ? shown.map(([id, o]) =>
+      '<div class="co-card"><b>' + esc(coName(o)) + '</b> <span style="color:var(--ink-faint);font-size:.8rem;">· ' + hhmm(o.ts) + '</span>' +
+      coItems(o).map(t => '<div>' + t + '</div>').join('') +
+      (o.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(String(o.note).slice(0, 200)) + '</div>' : '') +
       '<div class="acts"><button class="b-ok" data-id="' + esc(id) + '" data-a="ok">✔ Onayla</button><button class="b-no" data-id="' + esc(id) + '" data-a="no">✕ Reddet</button></div></div>'
-    ).join('') : '<p style="color:var(--ink-faint);text-align:center;">Bekleyen müşteri siparişi yok.</p>';
+    ).join('') + (list.length > shown.length ? '<p style="color:var(--ink-faint);text-align:center;">+' + (list.length - shown.length) + ' sipariş daha</p>' : '') : '<p style="color:var(--ink-faint);text-align:center;">Bekleyen müşteri siparişi yok.</p>');
   }
   function sweepCO(){
     if(!staffMode) return false;
@@ -5093,6 +5098,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   setInterval(() => { if(sweepCO()){ renderCO(); try{ renderSmKanban(); renderSmTableGrid(); renderTableGrid(); }catch(e){} } }, 30000);
   $id('coList').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.a === 'all'){
+      uiConfirm('Bekleyen ' + pendingCO().length + ' müşteri siparişinin tümü reddedilsin mi?').then(ok => { if(!ok) return; pendingCO().forEach(([id]) => { coData[id].status = 'reddedildi'; Promise.resolve(RT.set('customerOrders/' + id + '/status', 'reddedildi')).catch(() => {}); }); renderCO(); $id('coModal').classList.remove('show'); });
+      return;
+    }
     const o = coData[b.dataset.id]; if(!o || o.status !== 'bekliyor') return;
     if(b.dataset.a === 'ok') approveCO(b.dataset.id, o); else RT.set('customerOrders/' + b.dataset.id + '/status', 'reddedildi');
     setTimeout(() => { if(!pendingCO().length) $id('coModal').classList.remove('show'); }, 80);
@@ -5121,7 +5130,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       coData = v || {}; sweepCO();
       const pend = pendingCO(); let fresh = 0;
       pend.forEach(([id]) => { if(!coSeen.has(id)){ coSeen.add(id); fresh++; } });
-      if(fresh && !coFirst){ appNotify('🔔 Yeni müşteri siparişi', pend[pend.length - 1][1].label); beep(); showToast('🔔 Yeni müşteri siparişi: ' + pend[pend.length - 1][1].label); }
+      if(fresh && !coFirst && Date.now() - coRang > 3000){ coRang = Date.now(); const who = coName(pend[pend.length - 1][1]); appNotify('🔔 Yeni müşteri siparişi', who); beep(); showToast('🔔 Yeni müşteri siparişi: ' + who); }
       if(coFirst && pend.length) showToast('🔔 ' + pend.length + ' bekleyen müşteri siparişi var.');
       coFirst = false; renderCO(); try{ renderSmKanban(); renderSmTableGrid(); renderTableGrid(); }catch(e){}
     });
@@ -6174,24 +6183,25 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(a === 'ready') safe(RT.set('kitchen/' + id + '/status', 'hazir')); else if(a === 'del') safe(RT.remove('kitchen/' + id));
   });
   function approveCO(id, o){
-    const key = 'table_' + o.table;
+    if(!knownTable(o.table)){ showToast('Bu sipariş kayıtlı bir masaya ait değil, alınmadı.', 4200); RT.set('customerOrders/' + id + '/status', 'reddedildi'); return; }
+    const key = 'table_' + (+o.table), label = tname(+o.table), note = String(o.note || '').slice(0, 200);
     if(!carts[key]) carts[key] = [];
     const by = {};
     let skipped = 0;
     arr(o.items).forEach(raw => {
       const fp = findProd(raw && raw.name), q = Math.max(1, Math.min(50, Math.floor(+(raw && raw.qty)) || 1));
       if(!fp || !isFinite(+fp.price)){ skipped++; return; }   // menüde olmayan ürün alınmaz; fiyat her zaman menüden gelir
-      const it = { name: fp.name, sub: (raw && raw.sub) || 'tam', unit: +fp.price, qty: q };
+      const it = { name: fp.name, sub: String((raw && raw.sub) || 'tam').slice(0, 20), unit: +fp.price, qty: q };
       const ex = carts[key].find(i => i.name === it.name && i.unit === it.unit && !i.note && i.by === 'Müşteri (QR)');
       if(ex){ ex.qty += it.qty; ex.sent = (ex.sent || 0) + it.qty; }
       else carts[key].push({ name: it.name, sub: it.sub, unit: it.unit, qty: it.qty, sent: it.qty, by: 'Müşteri (QR)', at: Date.now() });
       const g = grpOf(it.name); (by[g] = by[g] || []).push({ name: it.name, qty: it.qty });
     });
     if(skipped) showToast(skipped + ' ürün menüde bulunamadığı için alınmadı.', 4200);
-    Object.keys(by).forEach(g => RT.push('kitchen', { table: key, label: o.label, grp: g, items: by[g], note: o.note || '', ts: Date.now(), status: 'hazirlaniyor', src: 'müşteri', by: uname() }));
+    Object.keys(by).forEach(g => RT.push('kitchen', { table: key, label, grp: g, items: by[g], note, ts: Date.now(), status: 'hazirlaniyor', src: 'müşteri', by: uname() }));
     RT.set('customerOrders/' + id + '/status', 'onaylandi');
     renderTableGrid(); renderSiparisMasa(); updateHomeStats(); saveState();
-    showToast(o.label + ' siparişi onaylandı, mutfağa iletildi.');
+    showToast(label + ' siparişi onaylandı, mutfağa iletildi.');
   }
 
   // ---- sipariş kanbanı (masa + paket + gel-al) ----
@@ -6219,7 +6229,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const w = (typeof pendingCO === 'function') ? pendingCO() : [];
     $id('smWaitHead').textContent = '🕐 Bekleyen Müşteri Siparişleri (' + w.length + ')';
     const wb = $id('smWaitBody');
-    wb.innerHTML = w.map(([id, o]) => '<div class="sm-order-card"><div class="oc-name">' + esc(o.label) + '</div><div class="oc-timer">' + arr(o.items).map(i => i.qty + '× ' + esc(i.name)).join(', ') + '</div></div>').join('');
+    wb.innerHTML = w.slice(0, 20).map(([id, o]) => '<div class="sm-order-card"><div class="oc-name">' + esc(coName(o)) + '</div><div class="oc-timer">' + coItems(o).join(', ') + '</div></div>').join('');
     wb.onclick = () => { renderCO(); $id('coModal').classList.add('show'); };
   }
 
@@ -8224,10 +8234,15 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   const seenCalls = {};
   const callTimer = setInterval(() => {
     if(!staffMode) return; clearInterval(callTimer);
+    const rang = {}; let rangAt = 0;
     RT.on('calls', v => Object.entries(v || {}).forEach(([id, c]) => {
-      if(!c || seenCalls[id] || Date.now() - c.ts > 120000) return; seenCalls[id] = 1;
-      appNotify(c.type === 'hesap' ? '🧾 Hesap isteniyor' : '🙋 Garson çağrıldı', c.label); beep(); showToast((c.type === 'hesap' ? '🧾 Hesap isteniyor: ' : '🙋 Garson çağrıldı: ') + c.label);
+      if(!c || seenCalls[id] || !(Math.abs(Date.now() - c.ts) < 120000)) return; seenCalls[id] = 1;
       setTimeout(() => RT.remove('calls/' + id), 60000);
+      if(!knownTable(c.table)) return;
+      const what = c.type === 'hesap' ? '🧾 Hesap isteniyor' : '🙋 Garson çağrıldı', key = c.table + ':' + c.type, now = Date.now();
+      if(now - (rang[key] || 0) < 25000 || now - rangAt < 2500) return;
+      rang[key] = rangAt = now; const who = tname(+c.table);
+      appNotify(what, who); beep(); showToast(what + ': ' + who);
     }));
   }, 1000);
 
