@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SEYİR CAFE</title>
 <style>body{margin:0;background:#0f1a2e}</style></head><body><script>
-// Kısa masa adresi: .../salon1  ->  .../?masa=salon1
+// Kısa masa adresi: .../salon1-7k3q  ->  .../?masa=salon1-7k3q
 (function(){
   var p = location.pathname.replace(/\/+$/, ''), i = p.lastIndexOf('/'), s = p.slice(i + 1).toLowerCase(), base = p.slice(0, i + 1) || '/';
   var q = location.search.slice(1);
-  location.replace(/^[a-z0-9]{1,40}$/.test(s) ? base + '?masa=' + s + (q ? '&' + q : '') : base);
+  location.replace(/^[a-z0-9]{1,40}(-[a-z0-9]{4})?$/.test(s) ? base + '?masa=' + s + (q ? '&' + q : '') : base);
 })();
 </script></body></html>

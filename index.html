@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-10">
+<meta name="build" content="20270126-11">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -4836,13 +4836,14 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   var cvBgVer = 0, cvBlobUrl = '', cView = 'home', qrCfg = { strict: false, hours: 6 }, custSessExp = 0, qrSecrets = {}, qrSess = {}, qrListening = false, qrTried = false;
   const qp = new URLSearchParams(location.search);
   const slugOf = s => String(s || '').toLocaleLowerCase('tr').replace(/[çğıöşü]/g, c => ({ 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' })[c]).replace(/[^a-z0-9]/g, '');
-  // QR'daki masa: eski bağlantıda numara, kısa bağlantıda masa adı (salon1)
+  // QR'daki masa: eski bağlantıda numara, kısa bağlantıda masa adı + masaya özel ek (salon1-7k3q)
+  const qrRaw = () => { const v = qp.get('masa') || '', m = v.match(/^([a-z0-9]+)-([a-z0-9]{4})$/); return m ? { name: m[1], code: m[2] } : { name: v, code: (qp.get('k') || '').slice(0, 4) }; };
   function qrMasa(){
-    const raw = qp.get('masa') || ''; if(!raw || /^\d+$/.test(raw)) return raw;
+    const raw = qrRaw().name; if(!raw || /^\d+$/.test(raw)) return raw;
     const t = customerData().tables.find(x => slugOf(x.label) === slugOf(raw)); return t ? String(t.n) : '';
   }
   { const raw = qp.get('masa') || '';   // adres çubuğunda kısa hali kalsın
-    if(raw && !/^\d+$/.test(raw) && slugOf(raw) === raw && !qp.get('k') && !window.__cfgId){ try{ history.replaceState(history.state, '', raw); }catch(e){} } }
+    if(/^[a-z0-9]+-[a-z0-9]{4}$/.test(raw) && !qp.get('k') && !window.__cfgId){ try{ history.replaceState(history.state, '', raw); }catch(e){} } }
   function customerData(){
     if(pubData && pubData.categories){
       const tb = arr(pubData.tables);
@@ -4914,9 +4915,9 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   }
   function billWatch(){
     if(staffMode || RT.local) return;
-    const n = qrMasa(); if(!n || n === billNo) return;
+    const n = qrMasa(), code = qrRaw().code; if(!n || !code || n === billNo) return;
     billNo = n;
-    RT.on('customerOrders/masa-' + n, v => { if(billNo === n){ billData = v && billAllowed(v) ? v : null; billRender(); } });
+    RT.on('customerOrders/masa-' + n + '-' + code, v => { if(billNo === n){ billData = v && billAllowed(v) ? v : null; billRender(); } });
   }
   setInterval(() => { if(staffMode) ['cBillBtn', 'cBill'].forEach(id => { const e = $id(id); if(e) e.remove(); }); }, 1000);
   function billRender(){
@@ -7754,7 +7755,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     n = +n;
     const nm = x => slugOf(tableLabels[x] || ('Masa ' + x)), s = nm(n);
     if(qrCfg.strict || window.__cfgId || !/[a-z]/.test(s) || qrTables().some(x => x !== n && nm(x) === s)) return qrLongUrl(n);
-    return location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '') + s;
+    if(!qrSecrets[n]) return qrLongUrl(n);
+    return location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '') + s + '-' + qrSecrets[n].slice(0, 4);
   }
   async function qrEnsureSecrets(){
     if(RT.local || !adminDev()) return false; const upd = {};
@@ -9946,7 +9948,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     }, 300);
   }
 
-  // ---- masa hesabı: personel cihazları dolu masaların hesabını 'customerOrders/masa-<no>' altına yazar; masadaki QR'ı okutan müşteri görür.
+  // ---- masa hesabı: personel cihazları dolu masaların hesabını 'customerOrders/masa-<no>-<masanın eki>' altına yazar; masadaki QR'ı okutan müşteri görür.
   // note.s her oturumda yenidir: müşterinin telefonu, kendi oturumu kapandıktan sonraki hesabı göstermez. ----
   {
     const n2 = v => Math.round((+v || 0) * 100) / 100;
@@ -9963,11 +9965,14 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     const sidOf = id => { try{ return JSON.parse(coData[id].note).s || ''; }catch(e){ return ''; } };
     const newSid = () => { const a = new Uint32Array(2); crypto.getRandomValues(a); return a[0].toString(36) + a[1].toString(36); };
     const fresh = {};   // henüz yazılmamış oturum kimliği (iki turda aynı kalsın)
+    let secAsk = 0;
     setInterval(() => {
       if(RT.local || !staffMode || !curUser || syncing() || coFirst) return;
+      if(adminDev() && Date.now() - secAsk > 60000 && qrTables().some(n => !qrSecrets[n])){ secAsk = Date.now(); setTimeout(qrEnsureSecrets, 5000); }   // yeni masaya kod
       const want = {};
       regions.forEach(r => { if(!r.temp) r.tables.forEach(n => {
-        const key = 'table_' + n, id = 'masa-' + n; if(!(carts[key] || []).length){ delete fresh[id]; return; }
+        const key = 'table_' + n; if(!qrSecrets[n]) return;
+        const id = 'masa-' + n + '-' + qrSecrets[n].slice(0, 4); if(!(carts[key] || []).length){ delete fresh[id]; return; }
         const old = sidOf(id); if(old) delete fresh[id];
         want[id] = billOf(n, key, old || (fresh[id] = fresh[id] || newSid()));
       }); });
