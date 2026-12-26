@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-2">
+<meta name="build" content="20270126-3">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1779,7 +1779,7 @@ body.staff .region-tab:hover{background:rgba(0,0,0,.04)}
 #customerView.cv .cv-back{display:none;align-items:center;gap:4px;color:#fff;background:none;border:0;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;padding:8px 4px}
 #customerView.cv .cv-back svg{width:18px;height:18px}
 #customerView.cv.v-cat .c-head{flex-direction:row!important;position:sticky;top:0;z-index:40;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:var(--cv-teal);box-shadow:0 2px 10px rgba(0,0,0,.12)}
-#customerView.cv.v-cat .c-head .c-logo{width:auto;max-width:132px;margin:0;background:#fff;border-radius:12px;padding:5px 12px;order:1}
+#customerView.cv.v-cat .c-head .c-logo{width:auto;max-width:132px;margin:0;background:none;padding:0;order:1}
 #customerView.cv.v-cat .c-head .c-logo svg{height:34px;width:auto;filter:none!important}
 #customerView.cv.v-cat .cv-back{display:flex;order:2}
 #customerView.cv .c-masa.cv-masa{display:flex!important;z-index:45;position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:45;margin:0;padding:6px 10px;gap:6px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.28);border-radius:20px;color:#fff;box-shadow:none;font-size:13px}
@@ -1788,8 +1788,8 @@ body.staff .region-tab:hover{background:rgba(0,0,0,.04)}
 #customerView.cv .cv-masa select{background:transparent;color:#fff;border:0;font:600 13px inherit;font-family:inherit;padding:2px;max-width:120px}
 #customerView.cv .cv-masa select option{color:#111}
 #customerView.cv.v-home .cv-masa select{max-width:150px}
-#customerView.cv.v-cat .c-head .c-logo{width:112px;max-width:30vw;padding:5px 8px;box-sizing:border-box}
-#customerView.cv.v-cat .c-head .c-logo svg{width:100%!important;height:auto!important;max-height:34px;display:block}
+#customerView.cv.v-cat .c-head .c-logo{width:132px;max-width:36vw}
+#customerView.cv.v-cat .c-head .c-logo svg{width:100%!important;height:auto!important;max-height:44px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))!important}
 #customerView.cv.v-cat .cv-masa > span{display:none}
 #customerView.cv.v-cat .cv-masa select{max-width:112px}
 .c-carthead{display:flex;align-items:center;justify-content:space-between;padding:0 0 6px}
@@ -1857,8 +1857,8 @@ body.staff .region-tab:hover{background:rgba(0,0,0,.04)}
 .cv-grab{width:46px;height:5px;border-radius:3px;background:#cfd8d4;margin:0 auto 10px}
 .cv-x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:#e7eeeb;color:#4a5a54;font-size:15px;cursor:pointer}
 .cv-h3{margin:14px 0 12px;font-size:20px;font-weight:700}
-.cvi-logo{width:96px;height:96px;margin:6px auto 8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #e7eeeb,0 6px 18px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:14px}
-.cvi-logo svg{width:100%;height:100%}
+.cvi-logo{width:min(220px,60%);margin:6px auto 8px;background:none}
+.cvi-logo svg{width:100%;height:auto;display:block}
 .cvi-name{text-align:center;margin:6px 0 18px;font-size:26px;font-weight:800}
 .cvi-card{background:#fff;border:1px solid #e8eceb;border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
 .cvi-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}.cvi-row b{flex:1;font-size:17px}
@@ -2120,6 +2120,7 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
 .tb-box .mv-grid button{min-height:58px}
 .tb-box .mv-grid button.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .tb-x{border:0;background:transparent;color:var(--ink);font-size:20px;padding:6px 4px;cursor:pointer}
+.cvi-logo + .cvi-name{display:none}
 </style>
 </head>
 <body data-theme="light">
@@ -8922,7 +8923,7 @@ return { Code: M.index, Level: M.QRErrorCorrectLevel };
     const pd = getPub() || {}, src = getPub() ? pd : settings, name = (APP_CONFIG.brand && APP_CONFIG.brand.name) || '';
     const w = wifiInfo(), soc = pubSocial().filter(x => x && /^https?:\/\//i.test(x.u || ''));
     const COL = { instagram: 'linear-gradient(135deg,#f9a03c,#e1306c 55%,#833ab4)', facebook: '#1877f2', tripadvisor: '#00a680', maps: '#4285f4', whatsapp: '#25d366', youtube: '#ff0000', tiktok: '#111', x: '#111', twitter: '#111', web: '#4e7f70' };
-    let h = '<div class="cvi-logo">' + logoSVG('mark').replace(/lgR/g, 'lgRi') + '</div><h2 class="cvi-name">' + esc(name) + '</h2>';
+    let h = '<div class="cvi-logo">' + logoSVG('full').replace(/lgR/g, 'lgRi') + '</div><h2 class="cvi-name">' + esc(name) + '</h2>';
     if(w.on) h += '<div class="cvi-card"><div class="cvi-row"><span class="cvi-ico">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.8 12.6a9.3 9.3 0 0 1 12.4 0"/><path d="M9 16a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor"/></svg>' + '</span><b>Wi-Fi</b>' + (w.nm ? '<button type="button" class="cvi-chip" id="cviWifiQr">QR ile bağlan</button>' : '') + '</div>' +
       '<div class="cvi-wifi">' + (w.nm ? '<div><small>AĞ ADI</small><b>' + esc(w.nm) + '</b></div>' : '') + '<div class="cvi-pw"><div><small>ŞİFRE</small><b>' + esc(w.pw) + '</b></div><button type="button" id="cviCopy">Kopyala</button></div></div></div>';
     if(soc.length) h += '<div class="cvi-sec"><span>BİZİ TAKİP ET</span></div><div class="cvi-soc">' + soc.map(x => '<a href="' + escA(x.u) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escA(x.t) + '" style="background:' + (COL[x.k] || '#4e7f70') + '">' + (socDef(x.k).i || '') + '</a>').join('') + '</div>';
