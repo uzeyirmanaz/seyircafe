@@ -71,9 +71,9 @@ $('logo').addEventListener('click', () => {
   if(/SeyirEkran/.test(navigator.userAgent)) return;
   clearTimeout(dokunZ); dokunZ = setTimeout(() => { dokun = 0; }, 1500);
   if(++dokun < 3) return; dokun = 0;
-  if(gomulu) parent.postMessage({ k: 'tap3' }, location.origin); else location.href = 'index.html?kiosk=1';
+  if(gomulu) parent.postMessage({ k: 'tap3' }, location.origin); else location.href = 'index.html?kiosk=1&pin=1&_v=' + Date.now();   // _v: saklanan eski sayfa açılmasın
 });
-try{ if(!gomulu && localStorage.getItem('posKiosk') === '1' && !/SeyirEkran/.test(navigator.userAgent)) location.replace('index.html?kiosk=1'); }catch(e){}
+try{ if(!gomulu && Object.keys(localStorage).some(k => /(^|:)posKiosk$/.test(k) && localStorage.getItem(k) === '1') && !/SeyirEkran/.test(navigator.userAgent)) location.replace('index.html?kiosk=1&_v=' + Date.now()); }catch(e){}
 function ciz(){
   const v = veri, taze = v && v.items && Math.abs(Date.now() + fark - (v.ts || 0)) < 180000;   // kasa kapanırsa eski fiş ekranda kalmasın
   $('bos').style.display = taze ? 'none' : 'flex'; $('fis').style.display = taze ? 'flex' : 'none';
