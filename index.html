@@ -25,7 +25,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270121-1">
+<meta name="build" content="20270122-1">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2089,6 +2089,10 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
 .rd-list{max-height:38vh;overflow:auto}.rd-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #d8e6dd}.rd-row>div{flex:1;min-width:0}.rd-row b{font-size:1.1rem}.rd-row small{color:#4d6656;font-weight:700}.rd-row span{display:block;font-size:.85rem;color:#4d6656}
 .rd-row button{border:0;background:#1f9d6a;color:#fff;border-radius:12px;min-height:48px;padding:0 14px;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
 .rd-pill{border:2px solid #fff;background:#1f9d6a;color:#fff;border-radius:999px;min-height:48px;padding:0 18px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);animation:rdPulse 1.2s ease-in-out infinite}
+.k-item{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:1.05rem;margin-top:4px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.k-item>div{flex:1;min-width:0}.k-item em{font-style:normal;font-size:.8rem;font-weight:700;color:#1f9d6a}.k-item .k-nt{font-size:.9rem;font-weight:700;color:var(--red)}
+.k-item.done{opacity:.55}.k-item.done .k-nm{text-decoration:line-through}.k-item.done .k-nt{display:none}
+.k-ib{display:flex;gap:6px;flex:none}.k-ib button{border:0;border-radius:10px;min-height:44px;padding:0 12px;background:#1f9d6a;color:#fff;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}.k-ib button.one{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body data-theme="light">
@@ -5851,7 +5855,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     box.className = !list.length ? '' : rdyQuiet ? 'show small' : 'show';
     box.innerHTML = !list.length ? '' : rdyQuiet ? '<button type="button" class="rd-pill">✔ ' + list.length + ' sipariş hazır</button>'
       : '<div class="rd-head"><b>✔ Sipariş hazır</b><button type="button" class="rd-min">🔕 Sustur, küçült</button></div><div class="rd-list">' +
-        list.map(([id, k]) => '<div class="rd-row"><div><b>' + esc(k.label) + '</b>' + (k.grp ? ' <small>' + esc(k.grp) + '</small>' : '') + '<span>' + esc(groupLines(arr(k.items)).map(g => g.qty + '× ' + g.name).join(', ')) + '</span></div><button type="button" data-rid="' + esc(id) + '">Teslim Edildi</button></div>').join('') + '</div>';
+        list.map(([id, k]) => '<div class="rd-row"><div><b>' + esc(k.label) + '</b>' + (k.grp ? ' <small>' + esc(k.grp) + '</small>' : '') + '<span>' + esc(groupLines(arr(k.items)).filter(g => kLeft(g) > 0).map(g => kLeft(g) + '× ' + g.name).join(', ')) + '</span></div><button type="button" data-rid="' + esc(id) + '">Teslim Edildi</button></div>').join('') + '</div>';
   }
   setInterval(() => { try{ readyRender(); }catch(e){} }, 2000);
 
@@ -5860,8 +5864,27 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   const kElapsed = ts => { const s = kSecs(ts), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0'); return (h ? h + ':' + p(m) : m) + ':' + p(s % 60); };
   const kTimeCls = ts => { const s = kSecs(ts); return s >= 1200 ? ' late' : s >= 600 ? ' warn' : ''; };
   setInterval(() => { document.querySelectorAll('#kitchenList .k-timer').forEach(e => { const ts = +e.dataset.ts; e.textContent = '⏱ ' + kElapsed(ts); e.className = 'k-timer' + kTimeCls(ts); }); }, 1000);
+  // ürünler tek tek teslim edilebilir; hepsi aynı masa kartında kalır, verilenin üstü çizilir
+  const kDone = i => Math.min(+i.dlv || 0, +i.qty || 0);
+  const kLeft = g => Math.round((g.qty - g.list.reduce((a, i) => a + kDone(i), 0)) * 100) / 100;
+  function kLines(id, k, canAct){
+    const groups = groupLines(arr(k.items)), many = groups.length > 1;
+    return groups.map(g => { const n = noteSum(g.list), left = kLeft(g), done = Math.round((g.qty - left) * 100) / 100;
+      const btn = canAct && left > 0 && (many || left > 1) ? '<span class="k-ib">' + (left > 1 ? '<button type="button" class="one" data-a="dl" data-n="1" data-id="' + id + '" data-k="' + esc(g.key) + '">1 tane</button>' : '') + '<button type="button" data-a="dl" data-n="all" data-id="' + id + '" data-k="' + esc(g.key) + '">✓ Teslim</button></span>' : '';
+      return '<div class="k-item' + (left <= 0 ? ' done' : '') + '"><div><span class="k-nm">' + g.qty + '× ' + esc(g.name) + '</span>' + (left <= 0 ? ' <em>✔ teslim edildi</em>' : done > 0 ? ' <em>' + done + ' teslim · ' + left + ' kaldı</em>' : '') + (n ? '<div class="k-nt">📝 ' + esc(n) + '</div>' : '') + '</div>' + btn + '</div>'; }).join('');
+  }
+  function kDeliver(id, key, count){
+    const k = kitchenData[id]; if(!k || !k.items) return;
+    const safe = p => { try{ Promise.resolve(p).catch(() => showToast('Teslim bilgisi iletilemedi.')); }catch(_){} };
+    let need = count === 'all' ? Infinity : +count;
+    Object.keys(k.items).forEach(x => { const i = k.items[x]; if(!i || need <= 0 || i.name + '|' + (i.unit || 0) !== key) return;
+      const take = Math.min(need, (+i.qty || 0) - kDone(i)); if(take <= 0) return;
+      need -= take; i.dlv = kDone(i) + take; safe(RT.set('kitchen/' + id + '/items/' + x + '/dlv', i.dlv)); });
+    if(arr(k.items).every(i => !i || kDone(i) >= i.qty)){ delete kitchenData[id]; safe(RT.remove('kitchen/' + id)); }   // hepsi verildi: kart kalkar
+    renderKitchen(); try{ renderSmTableGrid(); renderTableGrid(); }catch(_){}
+  }
   function renderKitchen(){
-    const list = Object.entries(kitchenData || {}).filter(([, k]) => k).sort((a, b) => a[1].ts - b[1].ts);
+    const list = Object.entries(kitchenData || {}).filter(([, k]) => k && k.status).sort((a, b) => a[1].ts - b[1].ts);
     const open = list.filter(([, k]) => k.status === 'hazirlaniyor').length;
     const kb = $id('kBadge'); if(kb){ kb.textContent = open; kb.classList.toggle('on', open > 0); }
     const names = mutfakGruplari.map(g => g.name);
@@ -5875,7 +5898,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const acts = !kc ? '<div class="k-st">' + (un ? '⏳ Henüz okunmadı' : k.status === 'hazir' ? '✔ Hazır' : '👁 Okundu · hazırlanıyor') + '</div>'
         : '<div class="acts">' + (un ? '<button class="b-read" data-id="' + id + '" data-a="ack">👁 Okudum Anladım</button>' : k.status === 'hazir' ? '<button class="b-no" data-id="' + id + '" data-a="del">Teslim Edildi</button>' : '<button class="b-ok" data-id="' + id + '" data-a="ready">✔ Hazır</button>') + '</div>';
       return '<div class="k-card ' + (k.status === 'hazir' ? 'hazir ' : '') + (un ? 'new' : '') + '"><b>' + esc(k.label) + '</b> <span class="tag">' + esc(k.grp || '') + '</span> <span class="tag who">👤 ' + esc(who) + '</span><span class="k-timer' + kTimeCls(k.ts) + '" data-ts="' + (+k.ts || 0) + '">⏱ ' + kElapsed(k.ts) + '</span>' +
-        groupLines(arr(k.items)).map(g => { const n = noteSum(g.list); return '<div style="font-size:1.05rem;margin-top:4px;">' + g.qty + '× ' + esc(g.name) + (n ? '<div style="font-size:.9rem;font-weight:700;color:var(--red);">📝 ' + esc(n) + '</div>' : '') + '</div>'; }).join('') +
+        kLines(id, k, kc && !un) +
         (k.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(k.note) + '</div>' : '') + acts + '</div>';
     }).join('') : '<p style="color:var(--ink-faint);">Bekleyen mutfak siparişi yok.</p>';
     kAlarmSync();
@@ -5898,6 +5921,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   $id('kitchenList').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b || !can('kitchen')) return;
     const id = b.dataset.id, a = b.dataset.a, safe = p => { try{ Promise.resolve(p).catch(() => {}); }catch(_){} };
+    if(a === 'dl'){ kDeliver(id, b.dataset.k, b.dataset.n); return; }
     if(a === 'ack'){
       const ts = Date.now(); if(kitchenData[id]){ kitchenData[id].ack = ts; kitchenData[id].ackBy = uname(); }
       safe(RT.set('kitchen/' + id + '/ack', ts)); safe(RT.set('kitchen/' + id + '/ackBy', uname())); renderKitchen(); return;
