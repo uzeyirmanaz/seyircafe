@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-29">
+<meta name="build" content="20270126-30">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -7243,6 +7243,92 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     old.forEach(x => { if(x && !seen.has(id(x))) out.push(x); });
     return out.filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
   }
+  // ---- Eski kayıtların gün gün ayrılması (adminArchive) ----
+  // adminState'te yalnızca dün ve bugün tutulur; daha eski satış/ödeme/işlem kayıtları gün gün arşivlenir.
+  // Yönetici cihazı her günü bir kez indirir (IndexedDB'de saklar); raporlar yine bellekteki tam listeden çalışır.
+  // Arşiv yolları okunamazsa (kural yayınlanmadıysa) eski düzen aynen sürer. Kayıt yalnızca yedek yükleme / yer açma ile eksilir.
+  const ARC_KEYS = ['saleLog', 'payLog', 'auditLog'];
+  let arcOn = false, arcShrink = false, arcStarted = false;
+  const arcDays = {};
+  const arcCut = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1); return d.getTime(); };
+  const arcDay = ts => { const d = new Date(+ts || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const arcId = x => [x.iid, x.ts, x.key, x.label, x.method, x.amount, x.user, x.k, x.text].join('|');
+  function arcUnion(main, extra){   // aynı kayıt bir kez; main'deki sürüm geçerli, hiçbir kayıt düşmez
+    const n = new Map(), out = main.slice();
+    main.forEach(x => n.set(arcId(x), (n.get(arcId(x)) || 0) + 1));
+    extra.forEach(x => { const i = arcId(x), c = n.get(i) || 0; if(c) n.set(i, c - 1); else out.push(x); });
+    return out.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  }
+  const arcStable = v => Array.isArray(v) ? '[' + v.map(arcStable).join(',') + ']' : (v && typeof v === 'object') ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + arcStable(v[k])).join(',') + '}' : JSON.stringify(v === undefined ? null : v);
+  function arcHash(d){ const t = arcStable(fbNorm(d) || {}); let a = 0x811c9dc5; for(let i = 0; i < t.length; i++) a = Math.imul(a ^ t.charCodeAt(i), 0x01000193); return (a >>> 0).toString(16) + '-' + t.length; }
+  function arcShape(d){ const o = {}; ARC_KEYS.forEach(k => { o[k] = arr((d || {})[k]); }); return o; }
+  let arcDbP = null;
+  function arcDb(){
+    if(!arcDbP) arcDbP = new Promise((res, rej) => { const r = indexedDB.open('seyir-arsiv', 1); r.onupgradeneeded = () => r.result.createObjectStore('gun'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    return arcDbP;
+  }
+  const arcDone = t => new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error); });
+  async function arcLoadCache(){
+    try{ const t = (await arcDb()).transaction('gun'), r = t.objectStore('gun').openCursor();
+      r.onsuccess = () => { const c = r.result; if(c){ arcDays[c.key] = c.value; c.continue(); } }; await arcDone(t); }catch(e){ console.error(e); }
+  }
+  async function arcPut(day, val){
+    if(val) arcDays[day] = val; else delete arcDays[day];
+    try{ const t = (await arcDb()).transaction('gun', 'readwrite'); if(val) t.objectStore('gun').put(val, day); else t.objectStore('gun').delete(day); await arcDone(t); }catch(e){ console.error(e); }
+  }
+  function arcMerge(){
+    ARC_KEYS.forEach(k => { let all = []; Object.keys(arcDays).forEach(d => { all = all.concat(arcDays[d].data[k]); }); if(all.length) privSet(k, arcUnion(privGet(k), all)); });
+  }
+  async function arcPull(idx){
+    idx = idx || {}; let n = 0;
+    for(const day of Object.keys(idx)){
+      if(arcDays[day] && arcDays[day].rev === idx[day]) continue;
+      const data = arcShape(await RT.get('adminArchive/' + day)); await arcPut(day, { rev: idx[day], data }); n++;
+    }
+    for(const day of Object.keys(arcDays)) if(!idx[day]){ await arcPut(day, null); n++; }
+    return n;
+  }
+  async function arcStart(done){
+    if(RT.local || arcStarted){ done(); return; }
+    await arcLoadCache(); arcMerge();
+    const run = async () => {
+      try{ await arcPull(await RT.get('adminArchiveIdx')); }
+      catch(e){
+        if(/permission/i.test(String(e && (e.code || e.message)))){ console.warn('Arşiv kuralı yok, eski düzen sürüyor'); arcStarted = true; done(); return; }
+        setTimeout(run, 8000); return;   // bağlantı yok: kayıtlar tam inmeden yazılmaz
+      }
+      arcStarted = arcOn = true; arcMerge(); done();
+      let busy = Promise.resolve();
+      RT.on('adminArchiveIdx', idx => { busy = busy.then(() => arcPull(idx)).then(n => { if(n){ arcMerge(); try{ updateHomeStats(); renderGunSonu(); kpRefresh(); }catch(e){} } }).catch(e => console.error(e)); });
+    };
+    run();
+  }
+  // Yazılacak veriyi ayırır: eski günler arşive, dün+bugün adminState'e; ikisi tek seferde (birlikte) yazılır.
+  function arcWrite(priv, meta){
+    if(!arcOn){ RT.set('adminState', Object.assign(priv, meta)); return; }
+    const cut = arcCut(), groups = {}, upd = {}, full = JSON.parse(JSON.stringify(priv));
+    ARC_KEYS.forEach(k => { const hot = []; arr(priv[k]).forEach(x => { if((x.ts || 0) >= cut){ hot.push(x); return; } const d = arcDay(x.ts); (groups[d] = groups[d] || arcShape())[k].push(x); }); priv[k] = hot; });
+    const first = !Object.keys(arcDays).length && Object.keys(groups).length;
+    const days = new Set(Object.keys(groups).concat(arcShrink ? Object.keys(arcDays).filter(d => d < arcDay(cut)) : []));
+    days.forEach(day => {
+      let g = groups[day] || arcShape(); const old = arcDays[day];
+      if(old){
+        const lost = ARC_KEYS.some(k => { const have = new Set(g[k].map(arcId)); return old.data[k].some(x => !have.has(arcId(x))); });
+        if(lost && !arcShrink) ARC_KEYS.forEach(k => { g[k] = arcUnion(g[k], old.data[k]); });
+        else if(lost) upd['adminArchiveBackup/' + day + '_' + Date.now()] = old.data;
+      }
+      const rev = arcHash(g);
+      if(old && arcHash(old.data) === rev) return;
+      const empty = ARC_KEYS.every(k => !g[k].length);
+      upd['adminArchive/' + day] = empty ? null : g; upd['adminArchiveIdx/' + day] = empty ? null : rev;
+      arcPut(day, empty ? null : { rev, data: JSON.parse(JSON.stringify(g)) });
+    });
+    if(first) upd['adminArchiveBackup/ilk'] = full;   // ilk ayırmadan önceki hâlin tamamı saklanır
+    arcShrink = false;
+    upd.adminState = Object.assign(priv, meta);
+    const sent = Array.from(days);
+    Promise.resolve(RT.update('/', JSON.parse(JSON.stringify(upd)))).catch(e => { console.error(e); sent.forEach(d => arcPut(d, null)); lastPriv = ''; });   // gitmeyen günler bir sonraki kayıtta yeniden yazılır
+  }
   function privObj(){ const o = {}; PRIV_KEYS.forEach(k => { o[k] = k === 'closedAt' ? closedAt : privGet(k); }); return o; }
   function logPriv(k, e){
     if(adminDev()){ if(k === 'cancelLog') cancelLog.unshift(e); else privGet(k).push(e); return; }
@@ -7331,7 +7417,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const savedAt = (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && !syncReady) ? lastSavedAt : Date.now(); lastSavedAt = savedAt;   // sunucu verisi okunmadan yapılan kayıt 'daha yeni' sayılmaz
     const base = Object.assign(JSON.parse(full), { savedAt, dev: DEV }), adm = adminDev();
     if(!adm) PRIV_KEYS.forEach(k => { delete base[k]; });   // personel cihazında yönetici verisi (ciro, gider…) tutulmaz
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(base)); storageOK = true; }catch(e){ storageOK = false; if(!warned){ warned = true; showToast('⚠ Veriler kaydedilemiyor! Ayarlar > Yedek & Sistem’den yedek alın.'); } }
+    let keep = base;   // arşiv açıkken eski kayıtlar tarayıcı hafızasında ikinci kez tutulmaz
+    if(arcOn){ const cut = arcCut(); keep = Object.assign({}, base); ARC_KEYS.forEach(k => { if(Array.isArray(keep[k])) keep[k] = keep[k].filter(x => x && (x.ts || 0) >= cut); }); }
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(keep)); storageOK = true; }catch(e){ storageOK = false; if(!warned){ warned = true; showToast('⚠ Veriler kaydedilemiyor! Ayarlar > Yedek & Sistem’den yedek alın.'); } }
     if(!RT.local && staffMode){
       delete base.staffUsers; delete base.pin;
       const priv = {}; PRIV_KEYS.forEach(k => { if(k in base){ priv[k] = base[k]; delete base[k]; } });
@@ -7342,7 +7430,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
           else{ const d = stateDiff(syncedBase, sh); if(d){ d.savedAt = savedAt; d.dev = DEV; syncedBase = sh; Promise.resolve(RT.update('state', d)).catch(() => { syncedBase = null; }); } }
         }
       }catch(e){ console.error(e); }
-      if(adm && adminReady){ const ps = JSON.stringify(priv); if(ps !== lastPriv){ lastPriv = ps; lastPrivAt = savedAt; try{ RT.set('adminState', Object.assign(priv, { savedAt, dev: DEV })); }catch(e){} } }
+      if(adm && adminReady){ const ps = JSON.stringify(priv); if(ps !== lastPriv){ lastPriv = ps; lastPrivAt = savedAt; try{ arcWrite(priv, { savedAt, dev: DEV }); }catch(e){ console.error(e); } } }
     }
     try{ syncStaffDir(); }catch(e){ console.error(e); }
     try{ auditDiff(); }catch(e){ console.error(e); }
@@ -7426,11 +7514,12 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     });
     if(adminDev()){
       let lastInbox = null;
+      arcStart(() => {
       RT.on('adminState', v => {
         let apply = false;
         if(v && v.dev !== DEV && (v.savedAt || 0) > lastPrivAt){
           PRIV_KEYS.forEach(k => privSet(k, k === 'closedAt' ? (+v[k] || 0) : (Array.isArray(v[k]) ? v[k] : [])));
-          lastPrivAt = v.savedAt || 0; lastPriv = JSON.stringify(privObj()); apply = true;
+          arcMerge(); lastPrivAt = v.savedAt || 0; lastPriv = JSON.stringify(privObj()); apply = true;
           try{ updateHomeStats(); renderGunSonu(); renderGiderler(); kpRefresh(); }catch(e){}
         }
         const first = !adminReady; if(first){ adminReady = true; if(!v) lastPriv = ''; }
@@ -7438,9 +7527,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         if(lastInbox) mergeInbox(lastInbox);
       });
       RT.on('inbox', v => { lastInbox = v; if(adminReady) mergeInbox(v); });
+      });
     }
   }
-  window.addEventListener('storage', e => { if(e.key === window.__nsk(STORE_KEY) && e.newValue){ try{ applyState(JSON.parse(e.newValue), false); }catch(err){} } });
+  window.addEventListener('storage', e => { if(e.key === window.__nsk(STORE_KEY) && e.newValue){ try{ applyState(JSON.parse(e.newValue), false); if(arcOn) arcMerge(); }catch(err){} } });
   $id('btnBackup').addEventListener('click', () => downloadFile('pos-yedek-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(Object.assign(JSON.parse(fullStr()), { savedAt: Date.now() })), 'application/json'));
   $id('btnRestore').addEventListener('click', () => $id('restoreFile').click());
   $id('restoreFile').addEventListener('change', e => {
@@ -7450,7 +7540,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       try{
         const s = JSON.parse(r.result); if(!s.carts || !s.regions) throw 0;
         if(!await uiConfirm('Mevcut veriler bu yedekle değiştirilsin mi?')) return;
-        s.savedAt = Date.now(); s.dev = DEV; applyState(s, true); lastSaved = ''; saveState(); showToast('Yedek yüklendi.');
+        s.savedAt = Date.now(); s.dev = DEV; arcShrink = true; applyState(s, true); lastSaved = ''; saveState(); showToast('Yedek yüklendi.');
       }catch(err){ showToast('Geçersiz yedek dosyası.'); }
     };
     r.readAsText(f); e.target.value = '';
@@ -7598,7 +7688,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         }
         if(!done) break;
       }
-      if(changed) setTimeout(() => { try{ lastSaved = ''; recomputeStats(); saveState(); }catch(e){ console.error(e); } }, 0);
+      if(changed) setTimeout(() => { try{ arcShrink = true; lastSaved = ''; recomputeStats(); saveState(); }catch(e){ console.error(e); } }, 0);
     }catch(e){ console.error(e); }
     finally{ trimBusy = false; }
   }
