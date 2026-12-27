@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-24">
+<meta name="build" content="20270126-25">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -4909,7 +4909,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   function preloadMenuImgs(d){
     if(_preDone) return; _preDone = true;
     const urls = []; d.categories.forEach(c => { if(/^https:/i.test(c.img || '')) urls.push(c.img); c.products.forEach(p => { if(/^https:/i.test(p.img || '')) urls.push(p.img); }); });
-    (function go(){ urls.splice(0, 6).forEach(u => { const im = new Image(); im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.src = u; }); if(urls.length) (window.requestIdleCallback || setTimeout)(go, 250); })();
+    (function go(){ urls.splice(0, 6).forEach(u => { const im = new Image(); im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.src = u; }); if(urls.length) { if(window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 250); } })();
   }
   const _lastHtml = {};
   function setHtml(id, html){ if(_lastHtml[id] === html && $id(id).innerHTML) return; _lastHtml[id] = html; $id(id).innerHTML = html; }
@@ -5128,6 +5128,24 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   $id('btnKitchen').addEventListener('click', () => { showScreen('mutfak'); renderKitchen(); });
 
   // ---------------- GARSON PANELİ BAŞLAT ----------------
+  // Firebase indirme kotası: sitede dosyası olan fotoğraflar menüye adres olarak yazılır (menuimg/ klasörü).
+  // Listede olmayan (yeni yüklenen) fotoğraf eskisi gibi verinin içinde gider.
+  const MENU_IMGS = new Set('047a20ac87b81c8a-69947 04d49fcca177711a-35715 060db316130e0f40-18639 068c1884b4ed452e-18903 08b1ce38bfc2fcea-25915 094a02b05979f856-15923 0bb200d257133a74-17879 0c7ddda65728be40-19307 0ce0e37f3074bb51-30155 0e4146acfeefff1a-24927 0e7ebb7229365efc-22839 0f71c36a9f23c548-20451 133e151bddef51f5-22719 13638d4825a45eae-16583 14123ece31109658-18939 17849b2b5a412df5-31243 17d70591acbe12ff-23063 18f413aa402fbad4-14331 19784ebba9874eb9-19447 1cb4666df3c6d867-26711 1d50e3bd20ae432b-30535 1dac0ffbe68ece19-26363 20fbb509dfd76753-30507 226a6450a5de7c32-28675 23128effaa8f80c9-15515 23862a2d566dfed3-32119 2511c0da1b839838-20067 2539a1529b66417c-30527 25caf88ad7040bbc-27851 26e6c80b6aa38d35-15699 29614299a096803b-28295 299581ca49cd399c-33291 2bb77e76cb0dad60-21895 317ca484dcca078a-63959 3196020f117480f5-26751 32eb46604f34b5be-18771 33eacfe4168b964a-18943 375902795f49341b-47995 3bf5f2f0a723d25e-16175 3c34d3f9053e3f47-17031 3f751310dd6bced6-29547 3f7a2ecbaf171835-22067 400a5f7ee4f7f77c-16803 4111327457e7350e-23615 42919b0abdf0a89c-24011 4bd7eebe30b198b0-16907 4efc087f165be64d-29619 549d70c329000d8d-13899 5677803e6b9105f8-17955 56c83d57e8e62a8d-36511 588e8d102a05a03e-33847 58a7a86aa1559afc-19959 5a2e6ef057334f9a-19603 5bf24f275c0059b5-24723 60e0ca0a6ee21c44-24655 618be460987fd4fa-16803 6412f65d04e39cb3-15519 641d0249792fbf97-44171 67ad22b8d1a715f6-20103 69e96aa9369a4d2b-18959 6a579141280e35ff-19099 6ac1fc72c2c18118-25735 6b3573367dfe8014-19399 7138b972af265370-30747 723a18406878dc1a-26691 729e817ab651973c-21099 74e005410a279cab-26515 7658bdcfa129defd-21667 767940182740ed1e-21659 796ab0075f17e8b1-25451 79740f73e391df79-22375 7a8a93067f9b0774-44563 7c2545d7ba894641-20075 7c3b8e4b3ea1e7bd-17567 8113e723874c13a5-23567 8180bb1f7b17d7ad-22075 821ec90b95b9c6dd-31151 8561198bf91c0645-18011 8ed111fa7aa9e820-56207 936109dd29a45873-39311 949b481a4d412f7c-37147 9739a25f8a44ee29-19143 97498953d6b66f61-19467 97be228e7af2622c-19959 98c596508c3bded2-25263 99c115ad9d2c33c3-15071 99e58943270d1cf9-22179 9b3e1e19f64bfaeb-19619 9d45ed84537c4f02-39951 9f9249f26d1c83d4-24019 a00b09e2ed5da788-40375 a0807f4c133844da-17159 a0e881fc959bd9da-21555 a2a508edbffd047b-27363 a31560457eb7ffdb-17779 a48cf3f7852f93ad-22947 a4e587efda2cecd9-15243 a561904449c3ccd2-24267 a7d9c5d8638bf942-36827 a84e066769445575-18815 a8a6704cbfa49dea-36703 aa04bfaff5dd79c1-14571 aafabfa58fe58113-34571 ab60fbf1198951ff-25259 acc45b122432a240-21363 ad8a0d0cf063f986-32219 af398f4d626eba73-14331 b13bb5c1609da4e7-20055 b1bf84ef4ffc80c5-30799 b1fd108d8d061e97-26179 b37a63d2a1d4563c-33299 b882fb9248556bec-22979 b8a50d4007a7943a-19175 b929a0506a19919a-20375 bac5be05f1a2bff7-16923 bc6a3856b4d74510-35031 be8701142b2861ce-18171 beb95d7fb1e2c645-16511 c0143e64c75299e2-18663 c026decc0287e076-21895 c45c5db816868766-23443 c5891e238f5f37c5-16891 c7a5dfe42c5ecf52-34159 ca3f9739fa040eef-33587 ca9d2f0e05ac4628-19275 cadc43f1afa3a483-15659 cc0700802be70886-29951 d24bfec1e3d573f3-21331 d75aa12c77dc080e-19919 d85a62b286587d38-17499 d87c249508ecdab7-21455 da7eca4db1ad5a13-33323 dad6b4509c370a76-18891 dbf51f37b994f431-40267 e21ca917c07c5229-27675 e235c069da58334f-33619 e3de92f6e6a030e0-16511 e479965aa7d77704-17231 eb05cee59ff4f0ff-30587 eb97d84831d3a87e-18407 ebcb6f792a0e2423-45451 ecf07efe4354978c-19075 f19337f8cb2a7526-19207 f2721f1bab6636a5-32419 f4dac93ba7523c99-23879 f530a03e90f5ab14-29507 f5444adbfb498225-55935 f6a29fc5a5e1a80f-26667 f8776360629f6946-19935 fc807144606211ba-19383 fdcd1e9e306d979c-31055'.split(' '));
+  const imgKeyCache = new Map();
+  function imgKey(t){
+    let k = imgKeyCache.get(t); if(k) return k;
+    let a = 0x811c9dc5, b = 0x01000193;
+    for(let i = 0; i < t.length; i++){ const c = t.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x85ebca6b); }
+    k = (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0') + '-' + t.length;
+    imgKeyCache.set(t, k); return k;
+  }
+  function lightImgs(o){
+    if(location.protocol !== 'https:') return o;
+    return JSON.parse(JSON.stringify(o, (n, v) => {
+      if(typeof v !== 'string' || v.indexOf('data:image/jpeg;base64,') !== 0) return v;
+      const k = imgKey(v); return MENU_IMGS.has(k) ? new URL('menuimg/' + k + '.jpg', location.href).href : v;
+    }));
+  }
   function publishPublic(){
     const tables = regions.flatMap(r => r.tables.map(n => ({ n, label: tableLabels[n] || ('Masa ' + n), r: r.name })));
     const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ ...(typeof c.so === 'number' ? { so: c.so } : {}), name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '' })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
@@ -5135,7 +5153,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     if(!RT.local && !syncReady) return; // sunucudaki kayıt okunmadan müşteri menüsü yayınlanmaz
     if(holdImgs) return; // güncel veri gelmeden eski yerel menüyü yayınlayıp müşteriye eski görseli gösterme
     const s = JSON.stringify(data);
-    if(s !== lastPub){ lastPub = s; RT.set('public', data); }
+    if(s !== lastPub){ lastPub = s; RT.set('public', lightImgs(data)); }
   }
   function enterStaff(){
     if(staffMode) return;
