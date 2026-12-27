@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-23">
+<meta name="build" content="20270126-24">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -5209,7 +5209,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   }
   function canAny(need){ return !need || (Array.isArray(need) ? need.some(can) : can(need)); }
   function kpIsRoot(){ try{ return !!(RT.local ? (curUser && curUser.admin) : (RT.isRoot && RT.isRoot())); }catch(e){ return false; } }
-  function screenAllowed(name){ if(name === 'istekler') return kpIsRoot(); return !staffMode || canAny(SCR_PERM[name]); }
+  function screenAllowed(name){ if(name === 'istekler') return fbCan(); return !staffMode || canAny(SCR_PERM[name]); }
   function uname(){ return curUser ? curUser.ad : ''; }
   function regionAllowed(r){ return !curUser || curUser.admin || !curUser.bolge || curUser.bolge === '—' || curUser.bolge === r.name; }
 
@@ -5241,7 +5241,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     const wOnly = !!curUser && !curUser.admin && !kOnly && screenAllowed('siparis-masa') && !Object.keys(SCR_PERM).filter(k => ['siparis-masa', 'order', 'mutfak'].indexOf(k) < 0).some(screenAllowed);
     document.body.classList.toggle('no-pay', !!curUser && !can('pay'));
     document.body.classList.toggle('waiter-only', wOnly); if(wOnly){ try{ smShowTab('b'); }catch(e){} }
-    { const ni = document.querySelector('.sidebar .nav-item[data-screen="istekler"]'); if(ni) ni.style.display = kpIsRoot() ? '' : 'none'; try{ reqListen(); reqRender(); }catch(e){} }
+    { const ni = document.querySelector('.sidebar .nav-item[data-screen="istekler"]'); if(ni) ni.style.display = fbCan() ? '' : 'none'; try{ reqListen(); reqRender(); }catch(e){} }
     if(kOnly) keepAwake();
     if(staffMode && curUser){
       const sh = document.querySelector('.screen.show'), nm = sh ? sh.id.slice(7) : '';
@@ -7713,11 +7713,13 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // ---- İstekler Kutusu: yapay zekânın yakaladığı eksik özellik talepleri (yalnızca admin) ----
   let reqData = {}, reqListening = false, fbData = {}, fbListening = false, fbFirst = true;
   const fbList = () => Object.entries(fbData || {}).filter(([, x]) => x).map(([id, x]) => Object.assign({ id }, x));
+  // müşteri mesajlarını Admin ve Yönetici görür (yapay zekâ talepleri yalnızca Admin'de kalır)
+  function fbCan(){ try{ return !!(RT.local ? (curUser && curUser.admin) : (RT.isAdmin && RT.isAdmin())); }catch(e){ return false; } }
   function fbListen(){
-    if(fbListening || !kpIsRoot()) return; fbListening = true; const seenIds = new Set();
+    if(fbListening || !fbCan()) return; fbListening = true; const seenIds = new Set();
     try{ RT.on('feedback', v => {
       fbData = v || {}; let fresh = 0; Object.keys(fbData).forEach(k => { if(!seenIds.has(k)){ seenIds.add(k); fresh++; } });
-      if(fresh && !fbFirst && kpIsRoot()) showToast('💬 Yeni müşteri mesajı: İstekler Kutusu');
+      if(fresh && !fbFirst && fbCan()){ showToast('💬 Yeni müşteri mesajı: İstekler Kutusu'); try{ appNotify('💬 Yeni müşteri mesajı', 'İstekler Kutusu'); }catch(e){} }
       fbFirst = false; reqRender();
     }); }catch(e){ fbListening = false; }
   }
@@ -7732,9 +7734,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   function reqListen(){ fbListen(); if(reqListening || RT.local || !kpIsRoot()) return; reqListening = true; try{ RT.on('featureRequests', v => { reqData = v || {}; reqRender(); }); }catch(e){ reqListening = false; } }
   function reqRender(viewing){
-    if(!kpIsRoot()){ document.body.classList.remove('req-alert'); return; }
+    if(!fbCan()){ document.body.classList.remove('req-alert'); return; }
+    const root = kpIsRoot(); { const c = $id('reqList') && $id('reqList').closest('.panel-card'); if(c) c.style.display = root ? '' : 'none'; }
     let seen = 0; try{ seen = +localStorage.getItem('posReqSeen') || 0; }catch(e){}
-    const list = reqList().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const list = (root ? reqList() : []).sort((a, b) => (b.ts || 0) - (a.ts || 0));
     if(viewing === true && list.length){ seen = Date.now(); try{ localStorage.setItem('posReqSeen', String(seen)); }catch(e){} }
     const fbs = fbList().sort((a, b) => (b.ts || 0) - (a.ts || 0));
     if(viewing === true && fbs.length){ seen = Date.now(); try{ localStorage.setItem('posReqSeen', String(seen)); }catch(e){} }
@@ -7747,7 +7750,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     box.innerHTML = list.length ? list.map(x => '<div class="kp-row sale"><div class="kp-ic">📥</div><div class="kp-main"><b>' + esc(x.s || '') + '</b><span class="kp-it">“' + esc(x.q || '') + '”</span><span>' + kpWhen(x.ts) + ' · ' + esc(x.user || '—') + (x.role ? ' (' + esc(x.role) + ')' : '') + '</span></div><button type="button" class="btn-mini kp-act" data-req="' + esc(x.id) + '">✔ Tamamlandı</button></div>').join('') : '<p style="color:var(--ink-faint);padding:12px 24px">Henüz talep yok. Kullanıcılar yapay zekâya sistemde olmayan bir özellik sorduğunda burada görünür.</p>';
   }
   document.addEventListener('click', async e => {
-    const d = e.target && e.target.closest && e.target.closest('[data-fbdel]'); if(!d || !kpIsRoot()) return;
+    const d = e.target && e.target.closest && e.target.closest('[data-fbdel]'); if(!d || !fbCan()) return;
     const id = d.dataset.fbdel; if(!await uiConfirm('Mesaj silinsin mi?')) return;
     try{ await RT.remove('feedback/' + id); delete fbData[id]; }catch(_){ showToast('Silinemedi.'); }
     reqRender();
