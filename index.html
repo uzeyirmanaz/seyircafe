@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-16">
+<meta name="build" content="20270126-17">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2854,7 +2854,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         <!-- GİDER / MASRAF İŞLEMLERİ -->
         <div class="screen" id="screen-gider">
           <div class="panel-card">
-            <div class="panel-head"><div class="pi">📉</div><div><h2>Gider / Masraf İşlemleri</h2><p>Toplam: <b id="giderToplam">₺0,00</b></p></div><button class="btn-mini" id="btnGiderEkle">＋ Gider Ekle</button></div>
+            <div class="panel-head"><div class="pi">📉</div><div><h2>Gider / Masraf İşlemleri</h2><p><span id="giderEtiket">Bugünkü toplam</span>: <b id="giderToplam">₺0,00</b></p></div><button class="btn-mini" id="btnGiderEkle">＋ Gider Ekle</button></div>
+            <div style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="btn-mini" data-gf="today">Bugün</button><button type="button" class="btn-mini" data-gf="all">Tüm zamanlar</button></div>
             <div class="plist" id="giderList"></div>
           </div>
         </div>
@@ -4545,10 +4546,15 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   // GİDER / MASRAF — data-driven, feeds the home dashboard total
   // ======================================================================
   let giderler = [];
+  let giderTumu = false;   // varsayılan: yalnızca bugün (eski kayıtlar silinmez)
   function renderGiderler(){
     const wrap = document.getElementById('giderList');
     wrap.innerHTML = '';
-    giderler.forEach(g => {
+    const bugun = new Date().toLocaleDateString('tr-TR'), liste = giderTumu ? giderler : giderler.filter(g => g.date === bugun);
+    document.querySelectorAll('[data-gf]').forEach(b => { b.style.background = (b.dataset.gf === 'all') === giderTumu ? '' : 'var(--ink-faint)'; });
+    document.getElementById('giderEtiket').textContent = giderTumu ? 'Tüm zamanların toplamı' : 'Bugünkü toplam';
+    if(!liste.length) wrap.innerHTML = '<p style="color:var(--ink-faint);padding:6px 2px">' + (giderTumu ? 'Kayıtlı gider yok.' : 'Bugün gider yok.') + '</p>';
+    liste.forEach(g => {
       const row = document.createElement('div');
       row.className = 'prow';
       row.innerHTML = '<span class="pic">🧾</span><div class="pmain"><b>' + g.name + '</b><span>' + g.date + '</span></div>' +
@@ -4558,7 +4564,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       row.appendChild(d);
       wrap.appendChild(row);
     });
-    const total = giderler.reduce((s, g) => s + g.amount, 0);
+    const total = liste.reduce((s, g) => s + g.amount, 0);
     document.getElementById('giderToplam').textContent = '₺' + total.toLocaleString('tr-TR', {minimumFractionDigits:2});
     if(typeof updateHomeStats === 'function') updateHomeStats();
   }
@@ -4571,6 +4577,11 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     showToast(name + ' eklendi.');
   });
   renderGiderler();
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-gf],[data-screen="gider"]'); if(!t) return;
+    giderTumu = t.dataset.gf === 'all';   // ekrana her girişte bugün gösterilir
+    renderGiderler();
+  });
 
   // ======================================================================
   // ANA SAYFA — live totals from carts, payments and expenses
