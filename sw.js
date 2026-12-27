@@ -25,6 +25,11 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(u.href).then(hit => hit || fetch(req).then(r => save(u.href, r))));
     return;
   }
+  // menü fotoğrafları: adı içeriğine göre verildiği için değişmez, bir kez iner ve çevrimdışı da görünür
+  if(same && /\/menuimg\/[\w-]+\.jpg$/.test(u.pathname)){
+    e.respondWith(caches.match(u.href).then(hit => hit || fetch(u.href).then(r => save(u.href, r))));
+    return;
+  }
   const page = req.mode === 'navigate' && same && /(\/|\/index\.html|\/ekran\.html)$/.test(u.pathname);
   const conf = same && /\/(config\.js|qr\.js|configs\/[\w-]+\.js)$/.test(u.pathname);
   if(!page && !conf) return;

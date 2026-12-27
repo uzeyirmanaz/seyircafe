@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-25">
+<meta name="build" content="20270126-26">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -5146,12 +5146,28 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       const k = imgKey(v); return MENU_IMGS.has(k) ? new URL('menuimg/' + k + '.jpg', location.href).href : v;
     }));
   }
+  // Aynı fotoğraflar kayıtlı menüde de (state) adrese çevrilir: her cihaz açılışta megabaytlarca veri indirmesin.
+  function lightenMenu(){
+    if(location.protocol !== 'https:') return 0;
+    let n = 0;
+    const fix = o => {
+      if(!o || typeof o.img !== 'string' || o.img.indexOf('data:image/jpeg;base64,') !== 0) return;
+      const k = imgKey(o.img); if(!MENU_IMGS.has(k)) return;
+      const url = new URL('menuimg/' + k + '.jpg', location.href).href;
+      const sig = x => x.length + ':' + x.slice(-40); if(o.auto && o.auto === sig(o.img)) o.auto = sig(url);   // "otomatik görsel" işareti korunur
+      o.img = url; n++;
+    };
+    categories.forEach(c => { fix(c); (c.products || []).forEach(fix); });
+    groupMeta.forEach(fix);
+    return n;
+  }
   function publishPublic(){
     const tables = regions.flatMap(r => r.tables.map(n => ({ n, label: tableLabels[n] || ('Masa ' + n), r: r.name })));
     const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ ...(typeof c.so === 'number' ? { so: c.so } : {}), name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '' })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
     if(!RT.local && RT.isAdmin && !RT.isAdmin()){ if(curUser && curUser.admin && Date.now() - (window.__pubWarn || 0) > 60000){ window.__pubWarn = Date.now(); showToast('Menü yayınlanamadı: çıkış yapıp isim "Yönetici" + şifre ile giriş yapın.'); } return; } // yalnızca yönetici hesabı yayınlar
     if(!RT.local && !syncReady) return; // sunucudaki kayıt okunmadan müşteri menüsü yayınlanmaz
     if(holdImgs) return; // güncel veri gelmeden eski yerel menüyü yayınlayıp müşteriye eski görseli gösterme
+    if(lightenMenu()){ saveState(); publishPublic(); return; }   // yalnızca sunucu kaydı okunduktan sonra (yukarıdaki denetimler)
     const s = JSON.stringify(data);
     if(s !== lastPub){ lastPub = s; RT.set('public', lightImgs(data)); }
   }
