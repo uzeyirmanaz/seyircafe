@@ -23,6 +23,54 @@ def walk(v):
         for x in v:
             yield from walk(x)
 
+# Yöneticinin yüklediği menü arka planını (video / görsel) menubg/ klasörüne kopyalar.
+def arka_plan():
+    url = re.search(r'databaseURL:\s*"([^"]+)"', open('config.js', encoding='utf-8').read()).group(1).rstrip('/')
+    def get(p):
+        with urllib.request.urlopen(url + '/' + p + '.json', timeout=120) as r:
+            return json.load(r)
+    meta = get('menuBgMeta')
+    info = 'menubg/arka.json'
+    old = None
+    if os.path.exists(info):
+        with open(info, encoding='utf-8') as f:
+            old = json.load(f)
+    if old and meta and old.get('ver') == meta.get('ver'):
+        return   # değişmemiş: büyük dosya boşuna indirilmez
+    new, keep = None, set()
+    if meta:
+        ver, kind = int(meta['ver']), meta['kind']
+        d = get('menuBg')
+        os.makedirs('menubg', exist_ok=True)
+        def save(data, name):
+            m = re.match(r'data:(video/mp4|video/webm|video/quicktime|image/jpeg|image/png|image/webp)[^,]*;base64,', data or '')
+            if not m:
+                return None
+            raw = base64.b64decode(data[m.end():])
+            if len(raw) > 6 * 1024 * 1024:
+                return None
+            ext = {'video/quicktime': 'mov', 'image/jpeg': 'jpg'}.get(m.group(1), m.group(1).split('/')[1])
+            path = 'menubg/%s-%d.%s' % (name, ver, ext)
+            with open(path, 'wb') as f:
+                f.write(raw)
+            keep.add(path)
+            return path
+        main_file = save(d.get('data'), 'arka')
+        if not main_file or kind not in ('video', 'image'):
+            print('Arka plan biçimi desteklenmiyor, kopyalanmadı')
+            return
+        new = {'ver': meta['ver'], 'kind': kind, 'file': main_file, 'poster': save(d.get('poster'), 'kapak') or ''}
+    if os.path.isdir('menubg'):
+        for n in os.listdir('menubg'):   # yalnız bu betiğin ürettiği eski kopyalar silinir
+            if re.fullmatch(r'(arka|kapak)-\d+\.\w+', n) and 'menubg/' + n not in keep:
+                os.remove('menubg/' + n)
+    if new:
+        with open(info, 'w', encoding='utf-8') as f:
+            json.dump(new, f)
+        print('Arka plan kopyalandı:', new['file'])
+    elif os.path.exists(info):
+        os.remove(info)
+
 def main():
     if len(sys.argv) > 1:   # deneme: dışa aktarılmış dosyadan oku
         with open(sys.argv[1], encoding='utf-8') as f:
@@ -56,3 +104,5 @@ def main():
     print('Yeni görsel:', new, '| toplam:', len(names))
 
 main()
+if len(sys.argv) == 1:
+    arka_plan()
