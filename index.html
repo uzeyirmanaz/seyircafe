@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-18">
+<meta name="build" content="20270126-19">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2925,11 +2925,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
             </div>
           </div>
           <div class="panel-card" style="margin-top:18px;">
-            <div class="panel-head"><div class="pi">🗓️</div><div><h2>Geçmiş Günler</h2><p>Günü kapat ile arşive alınan raporlar</p></div></div>
-            <div class="plist" id="repDays"></div>
-          </div>
-          <div class="panel-card" style="margin-top:18px;">
-            <div class="panel-head"><div class="pi">❌</div><div><h2>İptal Kayıtları</h2><p>Neden ve yetkili bilgisiyle iptal edilen adisyonlar</p></div></div>
+            <div class="panel-head"><div class="pi">❌</div><div><h2>Bugünkü İptaller</h2><p>Neden ve yetkili bilgisiyle iptal edilen adisyonlar</p></div></div>
             <div class="plist" id="repCancel"></div>
           </div>
         </div>
@@ -2953,6 +2949,14 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
           <div class="panel-card" style="margin-top:18px;">
             <div class="panel-head"><div class="pi">🧾</div><div><h2>Dönem tablosu</h2><p>Grafikteki verinin tablo hali</p></div></div>
             <div class="ct-tablewrap" id="ctTable"></div>
+          </div>
+          <div class="panel-card" style="margin-top:18px;">
+            <div class="panel-head"><div class="pi">🗓️</div><div><h2>Geçmiş Günler</h2><p>Günü kapat ile arşive alınan raporlar</p></div></div>
+            <div class="plist" id="repDays"></div>
+          </div>
+          <div class="panel-card" style="margin-top:18px;">
+            <div class="panel-head"><div class="pi">❌</div><div><h2>Tüm İptal Kayıtları</h2><p>Geçmiş günler dahil (son 100 kayıt)</p></div></div>
+            <div class="plist" id="repCancelAll"></div>
           </div>
         </div>
 
@@ -8285,8 +8289,13 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       (rows.length ? '<div class="prow"><span class="pic">Σ</span><div class="pmain"><b>Toplam fire maliyeti</b><span>' + rows.length + ' kayıt' + (nc ? ' · ' + nc + ' kaydın maliyeti girilmemiş' : '') + '</span></div><span class="pval">' + money(tot) + '</span></div>' : '');
   }
   function renderCancelLog(){
-    $id('repCancel').innerHTML = cancelLog.slice(0, 100).map(c => '<div class="prow"><span class="pic">❌</span><div class="pmain"><b>' + esc(c.reason) + ' · ' + esc(String(c.total != null ? money(+c.total) : '')) + '</b><span>' + new Date(c.ts).toLocaleString('tr-TR') + ' · ' + esc(c.by || '') + ' · ' + esc((c.items || []).join(', ')) + '</span></div></div>').join('') || '<p style="color:var(--ink-faint);padding:8px;">İptal kaydı yok.</p>';
+    const satir = c => '<div class="prow"><span class="pic">❌</span><div class="pmain"><b>' + esc(c.reason) + ' · ' + esc(String(c.total != null ? money(+c.total) : '')) + '</b><span>' + new Date(c.ts).toLocaleString('tr-TR') + ' · ' + esc(c.by || '') + ' · ' + esc((c.items || []).join(', ')) + '</span></div></div>';
+    const yaz = (id, liste, bos) => { $id(id).innerHTML = liste.slice(0, 100).map(satir).join('') || '<p style="color:var(--ink-faint);padding:8px;">' + bos + '</p>'; };
+    const bas = dayStart();
+    yaz('repCancel', cancelLog.filter(c => c && (c.ts || 0) >= bas), 'Bugün iptal yok.');
+    yaz('repCancelAll', cancelLog, 'İptal kaydı yok.');
   }
+  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-screen="rapor-gunsonu"],[data-screen="ciro"]')){ try{ renderCancelLog(); renderGunSonu(); }catch(_){} } });
   function zayiForm(){
     const names = []; categories.forEach(c => c.products.forEach(p => names.push(p.name)));
     const units = (lists.birimler || []).map(r => r.name).concat(['Adet']).filter((x, i, a) => a.indexOf(x) === i);
