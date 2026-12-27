@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-20">
+<meta name="build" content="20270126-21">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2985,6 +2985,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         </div>
 
         <div class="screen" id="screen-istekler">
+          <div class="panel-card" style="margin-bottom:18px;">
+            <div class="panel-head"><div class="pi">💬</div><div><h2>Müşteri Görüş ve Şikâyetleri</h2><p>Menüdeki Bilgi bölümünden yazılanlar</p></div></div>
+            <div id="fbList"></div>
+          </div>
           <div class="panel-card">
             <div class="panel-head"><div class="pi">📥</div><div><h2>İstekler Kutusu</h2><p>Kullanıcıların yapay zekâya sorduğu, sistemde olmayan özellikler ve eksiklikler</p></div></div>
             <div id="reqList"></div>
@@ -7707,7 +7711,16 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function stgHtml(n){ const s = kStage(n); return s ? '<span class="stg">' + s + '</span>' : ''; }
 
   // ---- İstekler Kutusu: yapay zekânın yakaladığı eksik özellik talepleri (yalnızca admin) ----
-  let reqData = {}, reqListening = false;
+  let reqData = {}, reqListening = false, fbData = {}, fbListening = false, fbFirst = true;
+  const fbList = () => Object.entries(fbData || {}).filter(([, x]) => x).map(([id, x]) => Object.assign({ id }, x));
+  function fbListen(){
+    if(fbListening || !kpIsRoot()) return; fbListening = true; const seenIds = new Set();
+    try{ RT.on('feedback', v => {
+      fbData = v || {}; let fresh = 0; Object.keys(fbData).forEach(k => { if(!seenIds.has(k)){ seenIds.add(k); fresh++; } });
+      if(fresh && !fbFirst && kpIsRoot()) showToast('💬 Yeni müşteri mesajı: İstekler Kutusu');
+      fbFirst = false; reqRender();
+    }); }catch(e){ fbListening = false; }
+  }
   function reqList(){
     if(RT.local){ try{ return JSON.parse(localStorage.getItem('posReq') || '[]').map((x, i) => Object.assign({ id: 'l' + i }, x)); }catch(e){ return []; } }
     return Object.entries(reqData || {}).filter(([, x]) => x).map(([id, x]) => Object.assign({ id }, x));
@@ -7717,18 +7730,28 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(RT.local){ try{ const a = JSON.parse(localStorage.getItem('posReq') || '[]'); a.unshift(rec); localStorage.setItem('posReq', JSON.stringify(a.slice(0, 300))); reqRender(); }catch(e){} return; }
     try{ Promise.resolve(RT.push('featureRequests', rec)).catch(() => {}); }catch(e){}
   }
-  function reqListen(){ if(reqListening || RT.local || !kpIsRoot()) return; reqListening = true; try{ RT.on('featureRequests', v => { reqData = v || {}; reqRender(); }); }catch(e){ reqListening = false; } }
+  function reqListen(){ fbListen(); if(reqListening || RT.local || !kpIsRoot()) return; reqListening = true; try{ RT.on('featureRequests', v => { reqData = v || {}; reqRender(); }); }catch(e){ reqListening = false; } }
   function reqRender(viewing){
     if(!kpIsRoot()){ document.body.classList.remove('req-alert'); return; }
     let seen = 0; try{ seen = +localStorage.getItem('posReqSeen') || 0; }catch(e){}
     const list = reqList().sort((a, b) => (b.ts || 0) - (a.ts || 0));
     if(viewing === true && list.length){ seen = Date.now(); try{ localStorage.setItem('posReqSeen', String(seen)); }catch(e){} }
-    const unread = list.filter(x => (x.ts || 0) > seen).length;
+    const fbs = fbList().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    if(viewing === true && fbs.length){ seen = Date.now(); try{ localStorage.setItem('posReqSeen', String(seen)); }catch(e){} }
+    const unread = list.concat(fbs).filter(x => (x.ts || 0) > seen).length;
+    const fbox = $id('fbList');
+    if(fbox) fbox.innerHTML = fbs.length ? fbs.map(x => '<div class="kp-row ' + (x.type === 'sikayet' ? 'cancel' : 'sale') + '"><div class="kp-ic">' + (x.type === 'sikayet' ? '⚠' : '💡') + '</div><div class="kp-main"><b>' + (x.type === 'sikayet' ? 'Şikâyet' : 'Görüş') + (x.table ? ' · ' + esc(x.table) : '') + '</b><span class="kp-it" style="white-space:pre-wrap">' + esc(x.text || '') + '</span><span>' + kpWhen(x.ts) + (x.name ? ' · ' + esc(x.name) : '') + '</span></div><button type="button" class="btn-mini kp-act" data-fbdel="' + esc(x.id) + '">🗑 Sil</button></div>').join('') : '<p style="color:var(--ink-faint);padding:12px 24px">Henüz mesaj yok.</p>';
     document.body.classList.toggle('req-alert', unread > 0);
     const bd = $id('reqBadge'); if(bd){ bd.textContent = unread; bd.style.display = unread ? '' : 'none'; }
     const box = $id('reqList'); if(!box) return;
     box.innerHTML = list.length ? list.map(x => '<div class="kp-row sale"><div class="kp-ic">📥</div><div class="kp-main"><b>' + esc(x.s || '') + '</b><span class="kp-it">“' + esc(x.q || '') + '”</span><span>' + kpWhen(x.ts) + ' · ' + esc(x.user || '—') + (x.role ? ' (' + esc(x.role) + ')' : '') + '</span></div><button type="button" class="btn-mini kp-act" data-req="' + esc(x.id) + '">✔ Tamamlandı</button></div>').join('') : '<p style="color:var(--ink-faint);padding:12px 24px">Henüz talep yok. Kullanıcılar yapay zekâya sistemde olmayan bir özellik sorduğunda burada görünür.</p>';
   }
+  document.addEventListener('click', async e => {
+    const d = e.target && e.target.closest && e.target.closest('[data-fbdel]'); if(!d || !kpIsRoot()) return;
+    const id = d.dataset.fbdel; if(!await uiConfirm('Mesaj silinsin mi?')) return;
+    try{ await RT.remove('feedback/' + id); delete fbData[id]; }catch(_){ showToast('Silinemedi.'); }
+    reqRender();
+  });
   document.addEventListener('click', e => {
     const b = e.target && e.target.closest && e.target.closest('[data-req]'); if(!b || !kpIsRoot()) return;
     const id = b.dataset.req;
@@ -7934,7 +7957,37 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(hours.length) h += '<div class="cvi-sec"><span>ÇALIŞMA SAATLERİ</span></div><div class="cvi-card cvi-hours">' + hours.map(r => '<div><span>' + esc(r[0] || '') + '</span><b>' + esc(r[1] || '') + '</b></div>').join('') + '</div>';
     const addr = String(src.infoAddr || '').trim(), ph = String(src.infoPhone || '').trim();
     if(addr || ph) h += '<div class="cvi-card cvi-contact">' + (addr ? '<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>' + esc(addr) + '</span></div>' : '') + (ph ? '<a href="tel:' + escA(ph.replace(/[^\d+]/g, '')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>' + esc(ph) + '</span></a>' : '') + '</div>';
+    h += '<button type="button" id="cviFb" class="cvi-card" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:600 15px inherit;font-family:inherit;color:#1f2b27"><span style="font-size:24px">💬</span><span>Görüş ve şikâyet yaz<br><small style="font-weight:400;color:#6b7a75">Mesajınız yalnızca yöneticiye gider</small></span></button>';
     return h;
+  }
+  // ---- müşteri görüş / şikâyet formu ----
+  function fbForm(){
+    const bg = document.createElement('div'); bg.className = 'modal-bg show'; bg.style.zIndex = 1300;
+    const inp = 'width:100%;box-sizing:border-box;padding:11px;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--ink);font:inherit;font-size:16px';
+    bg.innerHTML = '<div class="modal-box" style="max-width:420px;width:94%"><h3 style="margin:0 0 10px">Görüş ve şikâyet</h3>' +
+      '<select data-f="type" style="' + inp + '"><option value="gorus">💡 Görüş / öneri</option><option value="sikayet">⚠ Şikâyet</option></select>' +
+      '<textarea data-f="text" rows="5" maxlength="500" placeholder="Mesajınızı yazın…" style="' + inp + '"></textarea>' +
+      '<input data-f="name" maxlength="80" placeholder="Adınız / telefonunuz (isteğe bağlı)" style="' + inp + '">' +
+      '<div data-f="msg" style="min-height:20px;font-size:.88rem;margin-bottom:8px"></div>' +
+      '<div style="display:flex;gap:8px"><button type="button" class="btn-save" data-a="ok" style="margin:0;flex:1">Gönder</button><button type="button" class="btn-save" data-a="x" style="margin:0;flex:1;background:var(--ink-faint)">Kapat</button></div></div>';
+    document.body.appendChild(bg);
+    const f = k => bg.querySelector('[data-f="' + k + '"]'), say = t => { f('msg').textContent = t; };
+    bg.addEventListener('click', e => {
+      const b = e.target.closest('button[data-a]'); if(!b) return;
+      if(b.dataset.a === 'x'){ bg.remove(); return; }
+      const text = f('text').value.trim().slice(0, 500); if(text.length < 3){ say('Lütfen mesajınızı yazın.'); return; }
+      let last = 0; try{ last = +localStorage.getItem('posFbAt') || 0; }catch(_){}
+      if(Date.now() - last < 60000){ say('Lütfen bir dakika bekleyip tekrar gönderin.'); return; }
+      const m = qrMasa(), t = m && customerData().tables.find(x => String(x.n) === m);
+      const rec = { ts: Date.now(), type: f('type').value, text, name: f('name').value.trim().slice(0, 80), table: m ? String(t ? t.label : 'Masa ' + m).slice(0, 60) : '' };
+      const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      b.disabled = true; say('Gönderiliyor…');
+      const wait = setTimeout(() => say('Bağlantı zayıf. İnternet gelince gönderilecek, sayfayı kapatmayın.'), 9000);
+      Promise.resolve().then(() => RT.set('feedback/' + id, rec)).then(() => {
+        clearTimeout(wait); try{ localStorage.setItem('posFbAt', String(Date.now())); }catch(_){}
+        say('✔ Teşekkürler, mesajınız yöneticiye iletildi.'); b.style.display = 'none'; f('text').disabled = true;
+      }).catch(() => { clearTimeout(wait); b.disabled = false; say('Gönderilemedi. Lütfen personelimize iletin.'); });
+    });
   }
   function cvBind(){
     const cv = $id('customerView');
@@ -7946,6 +7999,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     $id('cvNavInfo').addEventListener('click', () => { $id('cvInfoBody').innerHTML = cvInfoHtml(); cvSheet('cvInfo', true);
       const cp = $id('cviCopy'); if(cp) cp.addEventListener('click', () => copyText(wifiInfo().pw, () => { cp.textContent = '✓ Kopyalandı'; setTimeout(() => { cp.textContent = 'Kopyala'; }, 2500); }, () => showToast('Kopyalanamadı; şifreye basılı tutup kopyalayın.')));
       const qr = $id('cviWifiQr'); if(qr) qr.addEventListener('click', showWifiCard);
+      const fb = $id('cviFb'); if(fb) fb.addEventListener('click', () => { cvSheet('cvInfo', false); fbForm(); });
     });
     $id('cvNavMenu').addEventListener('click', () => {
       const gs = menuGroups(customerData().categories);
@@ -8052,6 +8106,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
 
   // ---- Kapananlar / İptaller: tarih-saat filtreli geçmiş + yanlış kapanan / iptal edilen fişi geri açma ----
   // İptal kayıtları SİLİNEMEZ: silme düğmesi yok; geri açılan kayıt silinmez, "geri açıldı" işaretiyle kalır.
+  const kpWhen = x => new Date(x).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const kpF = { type: 'all', sort: 'new' };
   try{ if(localStorage.getItem('posKpSort') === 'old') kpF.sort = 'old'; }catch(e){}
   // bugünün başlangıcı (gün sonu alınsa da o günün fişleri listede kalır)
