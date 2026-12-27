@@ -1,0 +1,35 @@
+name: Menü görsellerini kopyala
+
+on:
+  schedule:
+    - cron: '30 1 * * *'   # her gece Türkiye saatiyle 04:30
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/gorsel-kopyala.py', '.github/workflows/gorsel-kopyala.yml']
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: gorsel-kopyala
+
+jobs:
+  kopyala:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/gorsel-kopyala.py
+      - name: Yeni görsel varsa kaydet ve siteyi yenile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add menuimg
+          if git diff --cached --quiet; then echo "Yeni görsel yok"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Menü görselleri kopyalandı"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
