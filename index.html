@@ -4569,7 +4569,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       row.innerHTML = '<span class="pic">🧾</span><div class="pmain"><b>' + g.name + '</b><span>' + g.date + '</span></div>' +
         '<span class="pval">₺' + g.amount.toLocaleString('tr-TR', {minimumFractionDigits:2}) + '</span>';
       const d = document.createElement('span'); d.className = 'link-btn'; d.textContent = '🗑';
-      d.onclick = async () => { if(await uiConfirm('Gider silinsin mi?')){ const ix = giderler.findIndex(x => x === g || (x.ts === g.ts && x.name === g.name && x.amount === g.amount)); if(ix >= 0) giderler.splice(ix, 1); renderGiderler(); } };
+      d.onclick = async () => { if(await uiConfirm('Gider silinsin mi?')){ const ix = giderler.findIndex(x => x === g || (x.ts === g.ts && x.name === g.name && x.amount === g.amount)); if(ix >= 0) privDrop(() => giderler.splice(ix, 1)); renderGiderler(); } };
       row.appendChild(d);
       wrap.appendChild(row);
     });
@@ -4671,7 +4671,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     if(!c.apiKey || !c.databaseURL) return;
     try{
       const B = 'https://www.gstatic.com/firebasejs/11.10.0/'; window.__fbB = B;
-      const [{ initializeApp }, { getDatabase, ref, set, push, onValue, remove, get, update, goOffline, goOnline }, { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider, GoogleAuthProvider, signInWithPopup, linkWithCredential, linkWithPopup, unlink, deleteUser, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, browserPopupRedirectResolver }] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-database.js'), import(B + 'firebase-auth.js')]);
+      const [{ initializeApp }, { getDatabase, ref, set, push, onValue, remove, get, update, runTransaction, goOffline, goOnline }, { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider, GoogleAuthProvider, signInWithPopup, linkWithCredential, linkWithPopup, unlink, deleteUser, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, browserPopupRedirectResolver }] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-database.js'), import(B + 'firebase-auth.js')]);
       const app = initializeApp(c), db = getDatabase(app), auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence] }); window.__fbApp = app;   // getAuth açılışta Google giriş penceresi altyapısını da yükleyip bekletiyordu
       if(auth.authStateReady) await auth.authStateReady();
       if(!auth.currentUser) await signInAnonymously(auth);
@@ -4827,6 +4827,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         update: (p, o) => update(ref(db, p), clean(o)).catch(e => { rtErr('yazma', p, e); throw e; }),
         remove: p => remove(ref(db, p)).catch(e => { rtErr('silme', p, e); throw e; }),
         get: p => get(ref(db, p)).then(s => s.val()),
+        tx: (p, fn) => runTransaction(ref(db, p), cur => { const r = fn(cur); return r === undefined ? undefined : clean(r); }, { applyLocally: false }).then(r => r.snapshot.val()).catch(e => { rtErr('yazma', p, e); throw e; }),
         on: (p, cb) => onValue(ref(db, p), s => cb(s.val()), err => rtErr('okuma', p, err)),
         reconnect: () => { goOffline(db); goOnline(db); }   // uyku / ağ değişimi sonrası beklemeden yeniden bağlan
       };
@@ -6698,6 +6699,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         { id: 'bal', label: 'Bakiye / borç (₺)', type: 'number', step: '0.01', value: c ? c.balance : 0 }
       ],
       onOk(v){
+        const shown = c ? c.balance : 0;
+        if(c){ const live = customers[custFind(customers, c)]; if(!live) return 'Müşteri silinmiş. Pencereyi kapatın.'; if(v.bal === shown) v.bal = live.balance; c = live; }
         if(!v.name) return 'Ad Soyad gerekli.';
         if(v.phone && customers.some(x => x !== c && x.phone === v.phone)) return 'Bu telefon başka bir müşteride kayıtlı.';
         const bal = isNaN(v.bal) ? 0 : Math.round(v.bal * 100) / 100;
@@ -6714,9 +6717,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(!can('customers')) return;
     const c = customers.find(x => x.no === +b.dataset.no); if(!c) return;
     if(b.dataset.c === 'edit') openCustomerForm(c);
-    else if(b.dataset.c === 'del'){ if(await uiConfirm('"' + c.name + '" silinsin mi?' + (c.balance ? ' Müşterinin ' + money(c.balance) + ' bakiyesi var!' : ''))){ customers.splice(customers.indexOf(c), 1); renderCustomers(); saveState(); } }
+    else if(b.dataset.c === 'del'){ if(await uiConfirm('"' + c.name + '" silinsin mi?' + (c.balance ? ' Müşterinin ' + money(c.balance) + ' bakiyesi var!' : ''))){ const i = custFind(customers, c); if(i >= 0) customers.splice(i, 1); renderCustomers(); saveState(); } }
     else if(b.dataset.c === 'col') openForm({ title: 'Tahsilat — ' + c.name, sub: 'Bakiye: ' + money(c.balance), fields: [{ id: 'a', label: 'Tutar (₺)', type: 'number', step: '0.01', value: c.balance }, { id: 'm', label: 'Ödeme şekli', type: 'select', options: ['Nakit', 'Kredi Kartı'] }],
-      onOk(v){ if(!(v.a > 0)) return 'Geçerli tutar girin.'; if(v.a > c.balance + 0.005) return 'Tutar bakiyeden fazla olamaz.'; c.balance = Math.round((c.balance - v.a) * 100) / 100; logPriv('colLog', { ts: Date.now(), amount: v.a, method: v.m, cust: c.name, user: uname() }); renderCustomers(); renderGunSonu(); saveState(); showToast('Tahsilat alındı.'); } });
+      onOk(v){ const c = customers.find(x => x.no === +b.dataset.no); if(!c) return 'Müşteri silinmiş.'; if(!(v.a > 0)) return 'Geçerli tutar girin.'; if(v.a > c.balance + 0.005) return 'Tutar bakiyeden fazla olamaz.'; c.balance = Math.round((c.balance - v.a) * 100) / 100; logPriv('colLog', { ts: Date.now(), amount: v.a, method: v.m, cust: c.name, user: uname() }); renderCustomers(); renderGunSonu(); saveState(); showToast('Tahsilat alındı.'); } });
   });
 
   // ---- kullanıcılar ----
@@ -7252,7 +7255,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // Personel cihazları satış/ödeme kaydını 'inbox' kutusuna bırakır (yazılır, okunamaz); yönetici cihazı alıp kendi kaydına işler.
   const PRIV_KEYS = ['saleLog', 'payLog', 'giderler', 'dayReports', 'closedAt', 'colLog', 'waiveLog', 'cancelLog', 'auditLog'];
   const adminDev = () => RT.local || !!(RT.isAdmin && RT.isAdmin());
-  let adminReady = false, lastPriv = '', lastPrivAt = 0;
+  let adminReady = false, lastPriv = '';
   function privGet(k){ return ({ saleLog, payLog, giderler, dayReports, colLog, waiveLog, cancelLog, auditLog })[k]; }
   function privSet(k, v){
     if(Array.isArray(v)) v = v.filter(x => x != null);
@@ -7277,16 +7280,47 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // Yönetici cihazı her günü bir kez indirir (IndexedDB'de saklar); raporlar yine bellekteki tam listeden çalışır.
   // Arşiv yolları okunamazsa (kural yayınlanmadıysa) eski düzen aynen sürer. Kayıt yalnızca yedek yükleme / yer açma ile eksilir.
   const ARC_KEYS = ['saleLog', 'payLog', 'auditLog'];
-  let arcOn = false, arcShrink = false, arcStarted = false;
+  let arcOn = false, arcStarted = false;
   const arcDays = {};
   const arcCut = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1); return d.getTime(); };
   const arcDay = ts => { const d = new Date(+ts || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const arcId = x => [x.iid, x.ts, x.key, x.label, x.method, x.amount, x.user, x.k, x.text].join('|');
-  function arcUnion(main, extra){   // aynı kayıt bir kez; main'deki sürüm geçerli, hiçbir kayıt düşmez
-    const n = new Map(), out = main.slice();
-    main.forEach(x => n.set(arcId(x), (n.get(arcId(x)) || 0) + 1));
-    extra.forEach(x => { const i = arcId(x), c = n.get(i) || 0; if(c) n.set(i, c - 1); else out.push(x); });
-    return out.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  // Kayıtlar hiçbir cihazda 'üzerine yazılmaz', birleştirilir. Bir kayıt yalnız bilerek silinince (silinenler listesi: tomb) eksilir.
+  const recId = x => [x.iid, x.ts, x.key, x.label, x.method, x.amount, x.user, x.k, x.text, x.name, x.date, x.cust, x.reason].join('|');
+  function recMap(list){ const n = new Map(), m = new Map(); arr(list).forEach(x => { const i = recId(x), c = (n.get(i) || 0) + 1; n.set(i, c); m.set(i + '#' + c, x); }); return m; }
+  const strHash = t => { let a = 0x811c9dc5; for(let i = 0; i < t.length; i++) a = Math.imul(a ^ t.charCodeAt(i), 0x01000193); return (a >>> 0).toString(16) + '-' + t.length; };
+  const TOMB_KEY = 'posPrivTomb';
+  let tomb = (() => { try{ return JSON.parse(localStorage.getItem(TOMB_KEY)) || {}; }catch(e){ return {}; } })();   // + silindi (zaman), - geri getirildi
+  function tombJoin(o){
+    let changed = false;
+    Object.keys(o || {}).forEach(h => { if(!tomb[h] || Math.abs(o[h]) > Math.abs(tomb[h])){ tomb[h] = o[h]; changed = true; } });
+    if(changed) try{ localStorage.setItem(TOMB_KEY, JSON.stringify(tomb)); }catch(e){}
+  }
+  const isDead = (k, key) => tomb[strHash(k + '|' + key)] > 0;
+  const recCopy = x => JSON.parse(JSON.stringify(x));
+  // srv: sunucudaki/arşivdeki, loc: bu cihazdaki. Yeni sürüm (rev) kazanır; eşitse sunucu (keepLoc ise cihaz) geçerli.
+  function recMerge(k, srv, loc, keepLoc){
+    const a = recMap(srv), b = recMap(loc), dead = Object.keys(tomb).length > 0, out = [];
+    a.forEach((x, key) => {
+      if(dead && isDead(k, key)) return;
+      const y = b.get(key);
+      if(y === undefined){ out.push(recCopy(x)); return; }
+      if(x === y){ out.push(y); return; }
+      const rx = +x.rev || 0, ry = +y.rev || 0;
+      out.push(ry > rx || (ry === rx && (keepLoc || eqV(x, y))) ? y : recCopy(x));
+    });
+    b.forEach((y, key) => { if(!a.has(key) && !(dead && isDead(k, key))) out.push(y); });
+    const desc = k === 'dayReports' || k === 'cancelLog';
+    return out.sort((p, q) => desc ? (q.ts || 0) - (p.ts || 0) : (p.ts || 0) - (q.ts || 0));
+  }
+  // Bilerek yapılan silme (gider sil, yedek yükle, yer açma): önce/sonra farkı 'silinenler'e yazılır.
+  function privDrop(fn){
+    const ids = () => { const o = {}; PRIV_KEYS.forEach(k => { if(k !== 'closedAt') o[k] = recMap(privGet(k)); }); return o; };
+    const before = ids(); fn(); const after = ids(), now = Date.now(), t = {};
+    Object.keys(before).forEach(k => {
+      before[k].forEach((x, key) => { if(!after[k].has(key)) t[strHash(k + '|' + key)] = now; });
+      after[k].forEach((x, key) => { const h = strHash(k + '|' + key); if(tomb[h] > 0) t[h] = -now; });
+    });
+    tombJoin(t);
   }
   const arcStable = v => Array.isArray(v) ? '[' + v.map(arcStable).join(',') + ']' : (v && typeof v === 'object') ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + arcStable(v[k])).join(',') + '}' : JSON.stringify(v === undefined ? null : v);
   function arcHash(d){ const t = arcStable(fbNorm(d) || {}); let a = 0x811c9dc5; for(let i = 0; i < t.length; i++) a = Math.imul(a ^ t.charCodeAt(i), 0x01000193); return (a >>> 0).toString(16) + '-' + t.length; }
@@ -7306,7 +7340,23 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     try{ const t = (await arcDb()).transaction('gun', 'readwrite'); if(val) t.objectStore('gun').put(val, day); else t.objectStore('gun').delete(day); await arcDone(t); }catch(e){ console.error(e); }
   }
   function arcMerge(){
-    ARC_KEYS.forEach(k => { let all = []; Object.keys(arcDays).forEach(d => { all = all.concat(arcDays[d].data[k]); }); if(all.length) privSet(k, arcUnion(privGet(k), all)); });
+    ARC_KEYS.forEach(k => { let all = []; Object.keys(arcDays).forEach(d => { all = all.concat(arcDays[d].data[k]); }); privSet(k, recMerge(k, all, privGet(k), true)); });
+  }
+  const sigMemo = new WeakMap();
+  function daySig(data){
+    let s = sigMemo.get(data);
+    if(!s){ s = new Set(); ARC_KEYS.forEach(k => recMap(data[k]).forEach((x, key) => s.add(k + '|' + key + '|' + (+x.rev || 0)))); sigMemo.set(data, s); }
+    return s;
+  }
+  // cihazdaki listede olup arşivde (aynı sürümle) henüz bulunmayan eski kayıtlar
+  function arcSplit(k, cut){
+    const hot = [], waiting = [], done = [];
+    recMap(privGet(k)).forEach((x, key) => {
+      if((x.ts || 0) >= cut){ hot.push(x); return; }
+      const d = arcDays[arcDay(x.ts)];
+      (d && daySig(d.data).has(k + '|' + key + '|' + (+x.rev || 0)) ? done : waiting).push(x);
+    });
+    return { hot, waiting, done };
   }
   async function arcPull(idx){
     idx = idx || {}; let n = 0;
@@ -7332,37 +7382,84 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     };
     run();
   }
-  // Yazılacak veriyi ayırır: eski günler arşive, dün+bugün adminState'e; ikisi tek seferde (birlikte) yazılır.
-  function arcWrite(priv, meta){
-    if(!arcOn){ RT.set('adminState', Object.assign(priv, meta)); return; }
-    const cut = arcCut(), groups = {}, upd = {}, full = JSON.parse(JSON.stringify(priv));
-    ARC_KEYS.forEach(k => { const hot = []; arr(priv[k]).forEach(x => { if((x.ts || 0) >= cut){ hot.push(x); return; } const d = arcDay(x.ts); (groups[d] = groups[d] || arcShape())[k].push(x); }); priv[k] = hot; });
-    const first = !Object.keys(arcDays).length && Object.keys(groups).length;
-    const days = new Set(Object.keys(groups).concat(arcShrink ? Object.keys(arcDays).filter(d => d < arcDay(cut)) : []));
-    days.forEach(day => {
-      let g = groups[day] || arcShape(); const old = arcDays[day];
-      if(old){
-        const lost = ARC_KEYS.some(k => { const have = new Set(g[k].map(arcId)); return old.data[k].some(x => !have.has(arcId(x))); });
-        if(lost && !arcShrink) ARC_KEYS.forEach(k => { g[k] = arcUnion(g[k], old.data[k]); });
-        else if(lost) upd['adminArchiveBackup/' + day + '_' + Date.now()] = old.data;
-      }
-      const rev = arcHash(g);
-      if(old && arcHash(old.data) === rev) return;
-      const empty = ARC_KEYS.every(k => !g[k].length);
-      upd['adminArchive/' + day] = empty ? null : g; upd['adminArchiveIdx/' + day] = empty ? null : rev;
-      arcPut(day, empty ? null : { rev, data: JSON.parse(JSON.stringify(g)) });
+  // Eski günleri arşive işler. Her gün sunucudakiyle birleştirilerek yazılır.
+  async function arcSave(){
+    const cut = arcCut(), days = new Set();
+    ARC_KEYS.forEach(k => arcSplit(k, cut).waiting.forEach(x => days.add(arcDay(x.ts))));
+    if(Object.keys(tomb).length) Object.keys(arcDays).forEach(d => { if(ARC_KEYS.some(k => Array.from(recMap(arcDays[d].data[k]).keys()).some(key => isDead(k, key)))) days.add(d); });
+    if(!days.size) return;
+    if(!Object.keys(arcDays).length) await RT.tx('adminArchiveBackup/ilk', cur => cur ? undefined : recCopy(privObj()));   // ilk ayırmadan önceki hâlin tamamı saklanır
+    for(const day of Array.from(days).sort()){
+      let before = null;
+      if(ARC_KEYS.some(k => Array.from(recMap(((arcDays[day] || {}).data || {})[k]).keys()).some(key => isDead(k, key)))) before = arcDays[day].data;
+      if(before) await RT.set('adminArchiveBackup/' + day + '_' + Date.now(), before);   // kayıt silinecek günün önceki hâli saklanır
+      const res = await RT.tx('adminArchive/' + day, cur => {
+        const srv = arcShape(cur), g = {};
+        ARC_KEYS.forEach(k => { g[k] = recMerge(k, srv[k], arr(privGet(k)).filter(x => (x.ts || 0) < cut && arcDay(x.ts) === day)); });
+        return ARC_KEYS.every(k => !g[k].length) ? null : g;
+      });
+      const data = arcShape(res), empty = ARC_KEYS.every(k => !data[k].length), rev = arcHash(data);
+      await arcPut(day, empty ? null : { rev, data });
+      await RT.set('adminArchiveIdx/' + day, empty ? null : rev);
+    }
+  }
+  // Sunucudaki kayıtları bu cihazdakilerle birleştirip belleğe alır.
+  function privAbsorb(v){
+    tombJoin(v.tomb);
+    PRIV_KEYS.forEach(k => { if(k === 'closedAt') closedAt = Math.max(+closedAt || 0, +v[k] || 0); else privSet(k, recMerge(k, v[k], privGet(k))); });
+  }
+  async function privWrite(){
+    if(!(adminDev() && adminReady && !RT.local)) return false;
+    if(arcOn) await arcSave();
+    const res = await RT.tx('adminState', cur => {
+      cur = cur || {}; tombJoin(cur.tomb);
+      const out = {}, cut = arcCut();
+      PRIV_KEYS.forEach(k => {
+        if(k === 'closedAt'){ out[k] = Math.max(+closedAt || 0, +cur[k] || 0); return; }
+        let gone = null;
+        if(arcOn && ARC_KEYS.indexOf(k) >= 0){ gone = new Set(arcSplit(k, cut).done.map(x => recId(x) + '|' + (+x.rev || 0))); }   // arşivlenenler adminState'ten çıkar
+        let list = recMerge(k, cur[k], privGet(k));   // önce en yeni sürüm seçilir, sonra arşivdekiler çıkarılır
+        if(gone) list = list.filter(x => (x.ts || 0) >= cut || !gone.has(recId(x) + '|' + (+x.rev || 0)));
+        out[k] = list;
+      });
+      out.tomb = tomb;
+      const old = Object.assign({}, cur); delete old.savedAt; delete old.dev;
+      if(eqV(old, out)) return undefined;
+      return Object.assign(out, { savedAt: Date.now(), dev: DEV });
     });
-    if(first) upd['adminArchiveBackup/ilk'] = full;   // ilk ayırmadan önceki hâlin tamamı saklanır
-    arcShrink = false;
-    upd.adminState = Object.assign(priv, meta);
-    const sent = Array.from(days);
-    Promise.resolve(RT.update('/', JSON.parse(JSON.stringify(upd)))).catch(e => { console.error(e); sent.forEach(d => arcPut(d, null)); lastPriv = ''; });   // gitmeyen günler bir sonraki kayıtta yeniden yazılır
+    if(res) privAbsorb(res);
+    return true;
+  }
+  // Yazmalar sıraya girer; bağlantı yokken bekler, hata olursa yeniden denenir.
+  let privChain = Promise.resolve(), privQueued = null;
+  function privCommit(){
+    if(privQueued) return privQueued;
+    privQueued = privChain.then(() => { privQueued = null; return privWrite(); }).catch(e => { console.error(e); setTimeout(() => { privCommit(); }, 10000); return false; });
+    privChain = privQueued;
+    return privQueued;
   }
   function privObj(){ const o = {}; PRIV_KEYS.forEach(k => { o[k] = k === 'closedAt' ? closedAt : privGet(k); }); return o; }
   function logPriv(k, e){
     if(adminDev()){ if(k === 'cancelLog') cancelLog.unshift(e); else privGet(k).push(e); return; }
-    try{ RT.push('inbox', { k, v: JSON.parse(JSON.stringify(e)), ts: Date.now() }); }catch(_){}
+    try{
+      const id = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9), q = outboxRead();
+      q[id] = { k, v: JSON.parse(JSON.stringify(e)), ts: Date.now() }; outboxWrite(q); outboxSend(id);
+    }catch(_){}
   }
+  // Sunucuya ulaşana kadar personel cihazında saklanır (bağlantı yokken uygulama kapansa da kaybolmaz).
+  const OUTBOX_KEY = 'posOutbox', outboxBusy = new Set();
+  const outboxRead = () => { try{ return JSON.parse(localStorage.getItem(OUTBOX_KEY)) || {}; }catch(e){ return {}; } };
+  const outboxWrite = q => { try{ localStorage.setItem(OUTBOX_KEY, JSON.stringify(q)); }catch(e){} };
+  function outboxSend(id){
+    const e = outboxRead()[id]; if(!e || RT.local || outboxBusy.has(id)) return;
+    outboxBusy.add(id);
+    const done = () => { const q = outboxRead(); delete q[id]; outboxWrite(q); outboxBusy.delete(id); };
+    Promise.resolve(RT.set('inbox/' + id, e)).then(done).catch(x => {   // 'izin yok': kayıt sunucuda zaten var
+      if(/permission/i.test(String(x && (x.code || x.message))) && e.tries >= 3) done();
+      else{ const q = outboxRead(); if(q[id]){ q[id].tries = (q[id].tries || 0) + 1; outboxWrite(q); } outboxBusy.delete(id); }
+    });
+  }
+  const outboxFlush = () => Object.keys(outboxRead()).forEach(outboxSend);
   function mergeInbox(v){
     if(!v || !adminDev()) return;
     const ids = Object.keys(v), touched = new Set();
@@ -7376,7 +7473,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       try{ updateHomeStats(); renderGunSonu(); }catch(e){}
       lastSaved = ''; saveState();
     }
-    ids.forEach(id => { try{ Promise.resolve(RT.remove('inbox/' + id)).catch(() => {}); }catch(_){} });
+    privCommit().then(ok => { if(ok) ids.forEach(id => { try{ Promise.resolve(RT.remove('inbox/' + id)).catch(() => {}); }catch(_){} }); });   // kayıt sunucuya yazılmadan kutudan silinmez
   }
   function snapshot(){
     readSettings();
@@ -7393,7 +7490,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // Eskiden her kayıtta durumun TAMAMI yazılıyordu; iki cihaz aynı anda farklı masada çalışırsa sonuncu diğerinin işlemini silebiliyordu.
   // Artık yalnızca değişen masa/kayıt yazılır; gelen değişiklikler, bu cihazda henüz gönderilmemiş değişikliklerle birleştirilir.
   const MAP_KEYS = ['carts', 'tableLabels', 'tableGuest', 'orderOpenedAt', 'adisyonNoByKey', 'discountByKey', 'guestsByKey', 'paidByKey', 'paymentHistoryByKey', 'extOrders'];
-  const SKIP_KEYS = ['savedAt', 'dev', 'staffUsers', 'pin'].concat(PRIV_KEYS);
+  const SKIP_KEYS = ['savedAt', 'dev', 'staffUsers', 'pin', 'customers'].concat(PRIV_KEYS);
   let syncedBase = null, syncReady = false, flushT = [];
   function fbNorm(v){   // sunucunun sakladığı biçim: null / boş dizi / boş nesne / sonsuz sayı saklanmaz
     if(v === null || v === undefined) return undefined;
@@ -7420,12 +7517,76 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const now = Date.now(); flushT = flushT.filter(x => now - x < 3000); if(flushT.length > 8) return;   // sonsuz döngü koruması
     if(stateDiff(syncedBase, sharedLocal())){ flushT.push(now); lastSaved = ''; saveState(); }
   }
+  // ---- müşteri hesapları: iki cihaz aynı anda işlem yapsa da borçlar toplanır, biri diğerini silmez ----
+  const CB_KEY = 'posCustBase', CQ_KEY = 'posCustQ';
+  const lsJson = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } };
+  let custBase = lsJson(CB_KEY, null), custQ = lsJson(CQ_KEY, []), custSrv = null, custBusy = false;
+  const custStore = () => { try{ localStorage.setItem(CB_KEY, JSON.stringify(custBase)); localStorage.setItem(CQ_KEY, JSON.stringify(custQ)); }catch(e){} };
+  const tl2 = n => Math.round((+n || 0) * 100) / 100;
+  const custFind = (list, c) => list.findIndex(x => c.uid ? x.uid === c.uid : (!x.uid && x.no === c.no));
+  function custApply(list, op){
+    const out = arr(list).map(x => Object.assign({}, x));
+    op.ch.forEach(({ b, l }) => {
+      const i = custFind(out, b || l), cur = out[i];
+      if(cur && arr(cur.ops).indexOf(op.id) >= 0) return;   // zaten işlenmiş
+      const mark = c => { c.ops = arr(c.ops).concat(op.id).slice(-8); return c; };
+      if(!l){ if(cur && Math.abs(tl2(cur.balance) - tl2(b.balance)) < 0.005) out.splice(i, 1); return; }
+      if(!cur){
+        if(b && Math.abs(tl2(l.balance) - tl2(b.balance)) < 0.005) return;   // başka cihaz sildi
+        const n = Object.assign({}, l); if(out.some(x => x.no === n.no)) n.no = Math.max.apply(null, out.map(x => x.no || 0)) + 1;
+        out.push(mark(n)); return;
+      }
+      if(!b) return;
+      Object.keys(l).forEach(f => { if(f !== 'balance' && f !== 'ops' && f !== 'no' && !eqV(l[f], b[f])) cur[f] = l[f]; });
+      cur.balance = tl2(tl2(cur.balance) + tl2(l.balance) - tl2(b.balance)); mark(cur);
+    });
+    return out;
+  }
+  function custShow(){
+    if(!custSrv) return false;
+    const next = custQ.reduce(custApply, custSrv);
+    const changed = !eqV(next, customers);
+    if(changed) customers = next;
+    custBase = recCopy(next); custStore();
+    return changed;
+  }
+  function custSync(){
+    if(RT.local || !staffMode || !custBase) return;
+    if(!eqV(customers, custBase)){
+      customers.forEach(c => { if(!c.uid && !custBase.some(x => !x.uid && x.no === c.no)) c.uid = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); });
+      const ch = [];
+      customers.forEach(c => { const i = custFind(custBase, c), b = custBase[i]; if(!b) ch.push({ b: null, l: recCopy(c) }); else if(!eqV(b, c)) ch.push({ b, l: recCopy(c) }); });
+      custBase.forEach(b => { if(custFind(customers, b) < 0) ch.push({ b, l: null }); });
+      if(ch.length) custQ.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), ch });
+      custBase = recCopy(customers); custStore();
+    }
+    custSend();
+  }
+  async function custSend(){
+    if(custBusy || !custQ.length || !syncReady) return;
+    custBusy = true;
+    try{
+      while(custQ.length){
+        const op = custQ[0];
+        const res = await RT.tx('state/customers', cur => custApply(cur, op));
+        custSrv = arr(res); custQ = custQ.filter(x => x.id !== op.id);
+        if(custShow()) try{ renderCustomers(); }catch(e){}
+      }
+      custBusy = false;
+    }catch(e){ console.error(e); setTimeout(() => { custBusy = false; custSend(); }, 10000); }
+  }
+  function custIn(v){
+    custSrv = arr(v);
+    if(custShow()) try{ renderCustomers(); renderGunSonu(); }catch(e){}
+    custSend();
+  }
   function mergeRemote(v){
+    custSync();   // bekleyen müşteri değişikliği, gelen veri uygulanmadan önce kuyruğa
     const remote = sharedOf(v);
     if(!syncedBase){
       syncReady = true;
-      if(v.dev !== DEV && (v.savedAt || 0) > lastSavedAt) applyState(v, true);
-      syncedBase = remote; flushPending(); return;
+      if(v.dev !== DEV && (v.savedAt || 0) > lastSavedAt) applyState(Object.assign({}, v, { customers: undefined }), true);   // müşteriler custIn ile gelir
+      syncedBase = remote; custIn(v.customers); outboxFlush(); flushPending(); return;
     }
     const local = sharedLocal(), b0 = syncedBase, merged = JSON.parse(JSON.stringify(local)); let changed = false;
     new Set(Object.keys(remote).concat(Object.keys(local))).forEach(k => {
@@ -7436,7 +7597,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         });
       } else if(eqV(local[k], b0[k]) && !eqV(local[k], remote[k])){ changed = true; if(remote[k] === undefined) delete merged[k]; else merged[k] = remote[k]; }
     });
-    syncedBase = remote;
+    syncedBase = remote; custIn(v.customers); outboxFlush();
     if(changed) applyState(Object.assign(merged, { savedAt: v.savedAt || Date.now(), dev: v.dev || '' }), true);
     flushPending();
   }
@@ -7447,7 +7608,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const base = Object.assign(JSON.parse(full), { savedAt, dev: DEV }), adm = adminDev();
     if(!adm) PRIV_KEYS.forEach(k => { delete base[k]; });   // personel cihazında yönetici verisi (ciro, gider…) tutulmaz
     let keep = base;   // arşiv açıkken eski kayıtlar tarayıcı hafızasında ikinci kez tutulmaz
-    if(arcOn){ const cut = arcCut(); keep = Object.assign({}, base); ARC_KEYS.forEach(k => { if(Array.isArray(keep[k])) keep[k] = keep[k].filter(x => x && (x.ts || 0) >= cut); }); }
+    if(arcOn && adm){ const cut = arcCut(); keep = Object.assign({}, base); ARC_KEYS.forEach(k => { const p = arcSplit(k, cut); keep[k] = p.hot.concat(p.waiting); }); }   // arşive henüz yazılamayanlar saklanır
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(keep)); storageOK = true; }catch(e){ storageOK = false; if(!warned){ warned = true; showToast('⚠ Veriler kaydedilemiyor! Ayarlar > Genel > Yedek al.'); } }
     if(!RT.local && staffMode){
       delete base.staffUsers; delete base.pin;
@@ -7455,12 +7616,13 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       try{
         if(syncReady){
           const sh = sharedOf(base);
-          if(!syncedBase){ RT.set('state', base); syncedBase = sh; }
+          if(!syncedBase){ if(custSrv) base.customers = custSrv; RT.set('state', base); syncedBase = sh; }
           else{ const d = stateDiff(syncedBase, sh); if(d){ d.savedAt = savedAt; d.dev = DEV; syncedBase = sh; Promise.resolve(RT.update('state', d)).catch(() => { syncedBase = null; }); } }
         }
       }catch(e){ console.error(e); }
-      if(adm && adminReady){ const ps = JSON.stringify(priv); if(ps !== lastPriv){ lastPriv = ps; lastPrivAt = savedAt; try{ arcWrite(priv, { savedAt, dev: DEV }); }catch(e){ console.error(e); } } }
+      if(adm && adminReady){ const ps = JSON.stringify(priv) + Object.keys(tomb).length; if(ps !== lastPriv){ lastPriv = ps; privCommit(); } }
     }
+    try{ custSync(); }catch(e){ console.error(e); }
     try{ syncStaffDir(); }catch(e){ console.error(e); }
     try{ auditDiff(); }catch(e){ console.error(e); }
     try{ qrSync(); }catch(e){ console.error(e); }
@@ -7545,21 +7707,28 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       let lastInbox = null;
       arcStart(() => {
       RT.on('adminState', v => {
-        let apply = false;
-        if(v && v.dev !== DEV && (v.savedAt || 0) > lastPrivAt){
-          PRIV_KEYS.forEach(k => privSet(k, k === 'closedAt' ? (+v[k] || 0) : (Array.isArray(v[k]) ? v[k] : [])));
-          arcMerge(); lastPrivAt = v.savedAt || 0; lastPriv = JSON.stringify(privObj()); apply = true;
-          try{ updateHomeStats(); renderGunSonu(); renderGiderler(); kpRefresh(); }catch(e){}
+        const first = !adminReady;
+        if(v){
+          let once = false; try{ once = !localStorage.getItem('posPrivV2'); }catch(e){}
+          if(first && once){   // bu sürüme ilk geçiş: sunucu esas; cihazdan yalnız dün/bugünün gönderilmemiş kayıtları alınır
+            const cut = arcCut(); PRIV_KEYS.forEach(k => { if(k !== 'closedAt') privSet(k, arr(privGet(k)).filter(x => (x.ts || 0) >= cut)); });
+            arcMerge();
+          }
+          privAbsorb(v);
+          if(v.dev !== DEV) try{ updateHomeStats(); renderGunSonu(); renderGiderler(); kpRefresh(); }catch(e){}
         }
-        const first = !adminReady; if(first){ adminReady = true; if(!v) lastPriv = ''; }
-        if(first || apply){ lastSaved = ''; saveState(); }
-        if(lastInbox) mergeInbox(lastInbox);
+        try{ localStorage.setItem('posPrivV2', '1'); }catch(e){}
+        adminReady = true;
+        if(first){ lastPriv = ''; }
+        lastSaved = ''; saveState();
+        privCommit();
+        if(first && lastInbox) mergeInbox(lastInbox);
       });
       RT.on('inbox', v => { lastInbox = v; if(adminReady) mergeInbox(v); });
       });
     }
   }
-  window.addEventListener('storage', e => { if(e.key === window.__nsk(STORE_KEY) && e.newValue){ try{ applyState(JSON.parse(e.newValue), false); if(arcOn) arcMerge(); }catch(err){} } });
+  window.addEventListener('storage', e => { if(e.key === window.__nsk(STORE_KEY) && e.newValue){ try{ applyState(JSON.parse(e.newValue), false); custBase = lsJson(CB_KEY, custBase); custQ = lsJson(CQ_KEY, []); if(arcOn) arcMerge(); }catch(err){} } });
   function backupBlock(){
     if(!adminDev()) return 'Yedeği yalnız Admin veya Yönetici alabilir.';
     if(!RT.local && !adminReady) return 'Kayıtlar henüz inmedi, biraz bekleyip tekrar deneyin.';
@@ -7575,7 +7744,12 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       try{
         const s = JSON.parse(r.result); if(!s.carts || !s.regions) throw 0;
         if(!await uiConfirm('Mevcut veriler bu yedekle değiştirilsin mi?')) return;
-        s.savedAt = Date.now(); s.dev = DEV; arcShrink = true; applyState(s, true); lastSaved = ''; saveState(); showToast('Yedek yüklendi.');
+        s.savedAt = Date.now(); s.dev = DEV;
+        privDrop(() => {
+          PRIV_KEYS.forEach(k => { if(k === 'closedAt' || !Array.isArray(s[k])) return; const cur = recMap(privGet(k)); recMap(s[k]).forEach((x, key) => { const y = cur.get(key); if(y && !eqV(x, y)) x.rev = Date.now(); }); });
+          applyState(s, true);
+        });
+        lastSaved = ''; saveState(); showToast('Yedek yüklendi.');
       }catch(err){ showToast('Geçersiz yedek dosyası.'); }
     };
     r.readAsText(f); e.target.value = '';
@@ -7660,6 +7834,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const n = parseInt(await uiPrompt('İptal nedeni:\n' + CANCEL_REASONS.map((r, i) => (i + 1) + ' - ' + r).join('\n')), 10);
     if(!(n >= 1 && n <= CANCEL_REASONS.length)) return;
     if(!(await askManagerPin())){ showToast('PIN hatalı, iptal yapılmadı.'); return; }
+    if(paidByKey[k]){ showToast('Ödeme alınmış adisyon iptal edilemez.'); return; }
+    if(!(carts[k] || []).length){ showToast('Adisyon bu sırada kapanmış.'); return; }
     logPriv('cancelLog', { ts: Date.now(), key: k, label: orderLabel(k), reason: CANCEL_REASONS[n - 1], total: grossTotal(k), by: uname(), items: carts[k].map(i => i.qty + '× ' + i.name),
       lines: JSON.parse(JSON.stringify(carts[k])), guests: guestsByKey[k] || 0, disc: discountByKey[k] ? JSON.parse(JSON.stringify(discountByKey[k])) : null, adNo: adisyonNoByKey[k] || 0 });
     if(adminDev()) try{ localStorage.setItem('posCancelLog', JSON.stringify(cancelLog)); }catch(_){}
@@ -7710,6 +7886,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         { get: () => cancelLog, set: v => { cancelLog = v; }, m: x => mk(x.ts || 0), cancel: true }
       ];
       let guard = 0, changed = false;
+      privDrop(() => {
       while(used > target && guard++ < 400){
         let done = false;
         for(const tr of tiers){
@@ -7723,7 +7900,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         }
         if(!done) break;
       }
-      if(changed) setTimeout(() => { try{ arcShrink = true; lastSaved = ''; recomputeStats(); saveState(); }catch(e){ console.error(e); } }, 0);
+      });
+      if(changed) setTimeout(() => { try{ lastSaved = ''; recomputeStats(); saveState(); }catch(e){ console.error(e); } }, 0);
     }catch(e){ console.error(e); }
     finally{ trimBusy = false; }
   }
@@ -8381,7 +8559,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(ch){ if(activeRegion >= regions.length) activeRegion = 0; if(smActiveRegion >= regions.length) smActiveRegion = 0; }
     return ch;
   }
+  const kpLive = (rec, list) => { const id = recId(rec); return list.find(x => x && recId(x) === id); };
   function kpFixPay(rec, p, nm){
+    const at = arr(rec.pays).indexOf(p), live = kpLive(rec, saleLog); if(live && live !== rec){ rec = live; p = arr(rec.pays)[at] || p; }
+    rec.rev = Date.now();
     const old = p.method, a = +p.amount || 0, ts = rec.ts || Date.now();
     logPriv('payLog', { ts, amount: -a, method: old, label: rec.label || '', user: uname(), fix: true });
     logPriv('payLog', { ts, amount: a, method: nm, label: rec.label || '', user: uname(), fix: true });
@@ -8410,7 +8591,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     });
   }
   async function kpReopen(t, ts){
-    const rec = (t === 'sale' ? saleLog : cancelLog).find(x => x && (x.ts || 0) === ts); if(!rec) return;
+    let rec = (t === 'sale' ? saleLog : cancelLog).find(x => x && (x.ts || 0) === ts); if(!rec) return;
     if(rec.reopened || rec.reactivated){ showToast('Bu kayıt zaten geri açılmış.'); return; }
     let key = kpKeyOf(rec);
     const temp = !(/^table_\d+$/.test(key) && regions.some(r => r.tables.indexOf(+key.slice(6)) >= 0)) || (carts[key] || []).length > 0;   // masa yok ya da dolu -> geçici alan
@@ -8425,6 +8606,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(t === 'sale'){ const pr = await kpPayDialog(rec, true, info); if(pr === 'cancel') return; }
     else if(!await uiConfirm(info)) return;
     if(!(await askManagerPin())){ showToast('PIN hatalı, işlem yapılmadı.'); return; }
+    rec = kpLive(rec, t === 'sale' ? saleLog : cancelLog);   // beklerken başka cihaz değiştirmiş olabilir
+    if(!rec){ showToast('Kayıt artık listede yok.'); return; }
+    if(rec.reopened || rec.reactivated){ showToast('Bu kayıt zaten geri açılmış.'); return; }
     if(temp) key = newTempTable('Geçici · ' + (rec.label || 'Fiş'));
     if((carts[key] || []).length) return;
     carts[key] = lines;
@@ -8439,8 +8623,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       paidByKey[key] = Math.round(pays.reduce((s, p) => s + (+p.amount || 0), 0) * 100) / 100;
       stkRestore(rec.items);
       rec.orig = { total: rec.total, gross: rec.gross, waived: rec.waived, items: rec.items };   // kayıt silinmez; tutarlar sıfırlanır, aslı orig içinde kalır
+      rec.rev = Date.now();
       rec.reopened = { ts: Date.now(), by: uname() }; rec.total = 0; rec.gross = 0; rec.waived = 0; rec.items = [];
     } else {
+      rec.rev = Date.now();
       rec.reactivated = { ts: Date.now(), by: uname() };
       try{ if(adminDev()) localStorage.setItem('posCancelLog', JSON.stringify(cancelLog)); }catch(_){}
     }
@@ -9151,7 +9337,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const name = $id('aiPhName').value.trim(), amount = parseFloat(String($id('aiPhAmt').value).replace(',', '.')), dt = $id('aiPhDate').value.trim();
       if(!name || !(amount > 0)){ showToast('Gider adı ve geçerli bir tutar gerekli.'); return; }
       const eskiTarih = /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(dt) && dt !== new Date().toLocaleDateString('tr-TR') && dt !== giderGunu(Date.now());
-      giderler.push(eskiTarih ? { name, amount: fixTL(amount), date: dt } : { name, amount: fixTL(amount), date: giderGunu(Date.now()), ts: Date.now() });
+      giderler.push(eskiTarih ? { name, amount: fixTL(amount), date: dt, iid: 'g' + Date.now().toString(36) } : { name, amount: fixTL(amount), date: giderGunu(Date.now()), ts: Date.now() });
       renderGiderler(); saveState(); o.innerHTML = ''; $id('aiPhoto').value = ''; showToast(name + ' gider olarak eklendi.');
     };
   }));
