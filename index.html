@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-31">
+<meta name="build" content="20270126-32">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2407,6 +2407,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
             </div>
 
 <div id="tab-genel">
+              <section class="sg"><header><h3>Yedek</h3><p>Tüm kayıtların dosyasını indirir. Dosyayı kimseyle paylaşmayın.</p></header>
+                <button type="button" class="btn-save" id="btnBackup">⬇ Yedek al</button></section>
               <section class="sg"><header><h3>İşletme</h3><p>Menüde ve raporlarda görünen temel bilgiler</p></header>
                 <div class="field"><label>İşletme adı</label><div class="val" id="setRestName" contenteditable="true"></div></div>
               </section>
@@ -2448,7 +2450,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
               </section>
             </div>
 
-            <div id="legacyBackupStub" hidden><div id="sysStatus"></div><button id="btnBackup"></button><button id="btnRestore"></button><button id="btnWipe"></button><input type="file" id="restoreFile"><div id="autoBkTgl"></div><small id="bkInfo"></small></div>
+            <div id="legacyBackupStub" hidden><div id="sysStatus"></div><button id="btnRestore"></button><button id="btnWipe"></button><input type="file" id="restoreFile"><div id="autoBkTgl"></div><small id="bkInfo"></small></div>
 
             <div id="tab-odeme" style="display:none;">
               <section class="sg"><header><h3>Ödeme yöntemleri</h3><p>Açık olanlar ödeme ekranında görünür. Adlara dokunarak düzenleyebilirsiniz.</p></header>
@@ -4567,7 +4569,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       row.innerHTML = '<span class="pic">🧾</span><div class="pmain"><b>' + g.name + '</b><span>' + g.date + '</span></div>' +
         '<span class="pval">₺' + g.amount.toLocaleString('tr-TR', {minimumFractionDigits:2}) + '</span>';
       const d = document.createElement('span'); d.className = 'link-btn'; d.textContent = '🗑';
-      d.onclick = async () => { if(await uiConfirm('Gider silinsin mi?')){ giderler.splice(giderler.indexOf(g), 1); renderGiderler(); } };
+      d.onclick = async () => { if(await uiConfirm('Gider silinsin mi?')){ const ix = giderler.findIndex(x => x === g || (x.ts === g.ts && x.name === g.name && x.amount === g.amount)); if(ix >= 0) giderler.splice(ix, 1); renderGiderler(); } };
       row.appendChild(d);
       wrap.appendChild(row);
     });
@@ -4578,7 +4580,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   document.getElementById('btnGiderEkle').addEventListener('click', async () => {
     const name = await uiPrompt('Gider adı:');
     if(!name) return;
-    const amount = parseFloat(await uiPrompt('Tutar (₺):', '0')) || 0;
+    let raw = String(await uiPrompt('Tutar (₺):', '0') || '').replace(/[₺\s]|TL/gi, '');
+    if(raw.includes(',')) raw = raw.replace(/\./g, '').replace(',', '.'); else if(/^\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, '');
+    const amount = /^\d+(\.\d+)?$/.test(raw) ? Math.round(+raw * 100) / 100 : 0;
+    if(!(amount > 0)){ showToast('Geçerli bir tutar girin (örnek: 12,50).'); return; }
     giderler.push({ name, amount, date: giderGunu(Date.now()), ts: Date.now() });
     renderGiderler();
     showToast(name + ' eklendi.');
@@ -6572,6 +6577,11 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   function itemChange(item, nq){
     if(!can('orders')){ showToast('Adisyonu düzenleme yetkiniz yok.'); return false; }
+    const pk = currentCartKey, paid = paidByKey[pk] || 0;
+    if(paid > 0 && nq < item.qty){
+      const old = item.qty; item.qty = nq; const left = cartTotal(pk); item.qty = old;
+      if(left < paid - 0.005){ showToast('Bu masadan ' + money(paid) + ' ödeme alınmış. Önce ödemeyi geri alın.'); return false; }
+    }
     if(nq < (item.sent || 0) && !can('cancel')){ showToast('Mutfağa gönderilmiş ürünü azaltmak / silmek için iptal yetkisi gerekir.'); return false; }
     return true;
   }
@@ -6583,12 +6593,12 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   $id('ppMethods').addEventListener('click', e => {
     const btn = e.target.closest('.pp-method'); if(!btn) return;
     if(!can('pay')){ showToast('Ödeme alma yetkiniz yok.'); return; }
-    const method = btn.getAttribute('data-method'), amount = payAmount(); if(!amount) return;
+    const method = btn.getAttribute('data-method'), key = currentCartKey, amount = payAmount(); if(!amount) return;
     if(method === 'Açık Hesap'){
       const cs = customers.filter(c => c.acikHesap);
       if(!cs.length){ showToast('Açık hesaplı müşteri yok. Müşteriler ekranında bir müşteriyi açık hesap olarak işaretleyin.'); return; }
       openForm({ title: 'Açık Hesaba Yaz — ' + money(amount), fields: [{ id: 'c', label: 'Müşteri', type: 'select', options: cs.map(c => ({ v: c.no, t: c.name + ' (bakiye ' + money(c.balance) + ')' })) }],
-        onOk(v){ const c = customers.find(x => x.no === +v.c); if(!c) return 'Müşteri seçin.'; c.balance = Math.round((c.balance + amount) * 100) / 100; settle('Açık Hesap', amount, { label: 'Açık Hesap · ' + c.name }); } });
+        onOk(v){ const c = customers.find(x => x.no === +v.c); if(!c) return 'Müşteri seçin.'; if(currentCartKey !== key || amount > remainingForKey(key) + 0.005) return 'Adisyon değişti. Pencereyi kapatıp tekrar deneyin.'; c.balance = Math.round((c.balance + amount) * 100) / 100; settle('Açık Hesap', amount, { label: 'Açık Hesap · ' + c.name }); } });
       return;
     }
     settle(method, amount, {});
@@ -6655,10 +6665,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   $id('btnWaive').addEventListener('click', () => {
     if(!can('discount')){ showToast('İkram yetkiniz yok.'); return; }
-    const amount = payAmount(); if(!amount) return;
+    const key = currentCartKey, amount = payAmount(); if(!amount) return;
     const reasons = (lists.odenmezler || []).map(r => r.name); if(!reasons.length) reasons.push('İkram');
     openForm({ title: 'Ödenmez / İkram — ' + money(amount), sub: 'Bu tutar tahsil edilmez; raporda ikram olarak görünür.', fields: [{ id: 'r', label: 'Gerekçe', type: 'select', options: reasons }],
-      okText: 'İkram Et', onOk(v){ settle('İkram', amount, { waive: true, reason: v.r, label: 'İkram · ' + v.r }); } });
+      okText: 'İkram Et', onOk(v){ if(currentCartKey !== key || amount > remainingForKey(key) + 0.005) return 'Adisyon değişti. Pencereyi kapatıp tekrar deneyin.'; settle('İkram', amount, { waive: true, reason: v.r, label: 'İkram · ' + v.r }); } });
   });
 
   // ---- müşteriler ----
@@ -6981,7 +6991,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     return Math.max(d.getTime(), closedAt || 0);
   }
   function todayPays(){ const s = dayStart(); return payLog.filter(p => p && p.ts >= s); }
-  function todaySales(){ const s = dayStart(); return saleLog.filter(p => p.ts >= s); }
+  function todaySales(){ const s = dayStart(); return saleLog.filter(p => p.ts >= s && !p.reopened); }
   function recomputeStats(){
     const P = todayPays();
     dailyStats.sales = P.reduce((a, p) => a + p.amount, 0);
@@ -7072,7 +7082,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(v === 'manual') d = parseDisc(await uiPrompt('İndirim (örn. %10 veya 50):'));
     else if(v !== 'none') d = parseDisc((lists.indirimler[+v] || {}).val);
     if(v === 'none'){ delete discountByKey[k]; audit('İndirim', orderLabel(k) + ': indirim kaldırıldı'); } else if(d){ discountByKey[k] = d; audit('İndirim', orderLabel(k) + ': ' + (d.type === 'pct' ? '%' + d.v : '₺' + d.v)); } else { showToast('Geçerli bir indirim girilmedi.'); return; }
-    afterOrderChange(); if((paidByKey[k] || 0) > 0 && remainingForKey(k) <= 0.005){ finalizeOrder(k, 'İndirim sonrası kalan tutar kalmadı.'); return; } renderPaymentPanel(); showToast(v === 'none' ? 'İndirim kaldırıldı.' : 'İndirim uygulandı. Yeni toplam: ' + money(cartTotal(k)));
+    afterOrderChange(); if((paidByKey[k] || 0) > 0 && Math.abs(cartTotal(k) - paidByKey[k]) <= 0.005){ finalizeOrder(k, 'İndirim sonrası kalan tutar kalmadı.'); return; }
+    if((paidByKey[k] || 0) > cartTotal(k) + 0.005){ renderPaymentPanel(); showToast('Alınan ödeme yeni toplamdan ' + money(paidByKey[k] - cartTotal(k)) + ' fazla. Ödemeyi geri alıp doğru tutarı alın.'); return; } renderPaymentPanel(); showToast(v === 'none' ? 'İndirim kaldırıldı.' : 'İndirim uygulandı. Yeni toplam: ' + money(cartTotal(k)));
   });
   $id('guestNo').addEventListener('input', e => { guestsByKey[currentCartKey] = Math.max(1, parseInt(e.target.value) || 1); });
   $id('btnCancelOrder').addEventListener('click', async () => {
@@ -7114,7 +7125,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   async function doMove(k, picks, t){
     const tk = 'table_' + t, srcN = +k.slice(6), tlabel = tname(t);
     const busy = (carts[tk] || []).length > 0;
-    if(busy && !await uiConfirm('⚠️ DİKKAT: ' + tlabel + ' şu anda DOLU (' + fmtTL(cartTotal(tk)) + ' açık adisyon var).\n\nSeçilen ürünler bu masanın mevcut adisyonuna EKLENECEK. Devam edilsin mi?')) return;
+    if(busy && !await uiConfirm('⚠️ DİKKAT: ' + tlabel + ' şu anda DOLU (' + fmtTL(cartTotal(tk)) + ' açık adisyon var).\n\nSeçilen ürünler bu masanın mevcut adisyonuna EKLENECEK.' + (discountByKey[k] ? ' Bu masanın indirimi taşınmaz.' : '') + ' Devam edilsin mi?')) return;
     // Pencere açıkken sunucudan güncelleme gelmiş olabilir: satırlar güncel adisyondan yeniden bulunur
     // (eski nesneler taşınırsa ürün hedefe eklenip kaynaktan düşmez, masa kopyalanır).
     const used = new Set();
@@ -7126,6 +7137,12 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     }).filter(Boolean);
     if(!picks.length){ showToast('Adisyon değişti, taşınacak ürün bulunamadı. Tekrar deneyin.'); return; }
     carts[tk] = carts[tk] || [];
+    const whole = (carts[k] || []).every(i => !(i.qty > 0) || picks.some(p => p.item === i && p.qty >= i.qty));
+    if(!whole && (paidByKey[k] || 0) > 0){   // kısmi taşımada kalan tutar, alınan ödemenin altına inemez
+      const olds = picks.map(p => p.item.qty); picks.forEach(p => { p.item.qty -= Math.min(p.qty, p.item.qty); });
+      const left = cartTotal(k); picks.forEach((p, ix) => { p.item.qty = olds[ix]; });
+      if(left < paidByKey[k] - 0.005){ showToast('Bu masadan ' + money(paidByKey[k]) + ' ödeme alınmış. Tüm adisyonu taşıyın veya önce ödemeyi geri alın.'); return; }
+    }
     picks.forEach(p => {
       const item = p.item, qty = Math.min(p.qty, item.qty), keepSent = Math.min(item.sent || 0, item.qty - qty), movedSent = (item.sent || 0) - keepSent;
       const x = carts[tk].find(y => y.name === item.name && y.unit === item.unit && (y.note || '') === (item.note || ''));
@@ -7137,6 +7154,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(!carts[k].length){
       paidByKey[tk] = (paidByKey[tk] || 0) + (paidByKey[k] || 0);
       paymentHistoryByKey[tk] = (paymentHistoryByKey[tk] || []).concat(paymentHistoryByKey[k] || []);
+      if(!busy){ if(discountByKey[k]) discountByKey[tk] = discountByKey[k]; if(adisyonNoByKey[k]) adisyonNoByKey[tk] = adisyonNoByKey[k]; }
+      if(guestsByKey[k]) guestsByKey[tk] = busy && guestsByKey[tk] ? guestsByKey[tk] + guestsByKey[k] : guestsByKey[k];
       [paidByKey, paymentHistoryByKey, discountByKey, orderOpenedAt, adisyonNoByKey, guestsByKey].forEach(o => delete o[k]);
       if(tableGuest[srcN] && !tableGuest[t]) tableGuest[t] = tableGuest[srcN];   // müşteri adı yeni masaya gider
       delete tableGuest[srcN]; // eski masa kendi adına döner
@@ -7429,7 +7448,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(!adm) PRIV_KEYS.forEach(k => { delete base[k]; });   // personel cihazında yönetici verisi (ciro, gider…) tutulmaz
     let keep = base;   // arşiv açıkken eski kayıtlar tarayıcı hafızasında ikinci kez tutulmaz
     if(arcOn){ const cut = arcCut(); keep = Object.assign({}, base); ARC_KEYS.forEach(k => { if(Array.isArray(keep[k])) keep[k] = keep[k].filter(x => x && (x.ts || 0) >= cut); }); }
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(keep)); storageOK = true; }catch(e){ storageOK = false; if(!warned){ warned = true; showToast('⚠ Veriler kaydedilemiyor! Ayarlar > Yedek & Sistem’den yedek alın.'); } }
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(keep)); storageOK = true; }catch(e){ storageOK = false; if(!warned){ warned = true; showToast('⚠ Veriler kaydedilemiyor! Ayarlar > Genel > Yedek al.'); } }
     if(!RT.local && staffMode){
       delete base.staffUsers; delete base.pin;
       const priv = {}; PRIV_KEYS.forEach(k => { if(k in base){ priv[k] = base[k]; delete base[k]; } });
@@ -7541,7 +7560,13 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     }
   }
   window.addEventListener('storage', e => { if(e.key === window.__nsk(STORE_KEY) && e.newValue){ try{ applyState(JSON.parse(e.newValue), false); if(arcOn) arcMerge(); }catch(err){} } });
-  $id('btnBackup').addEventListener('click', () => downloadFile('pos-yedek-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(Object.assign(JSON.parse(fullStr()), { savedAt: Date.now() })), 'application/json'));
+  function backupBlock(){
+    if(!adminDev()) return 'Yedeği yalnız Admin veya Yönetici alabilir.';
+    if(!RT.local && !adminReady) return 'Kayıtlar henüz inmedi, biraz bekleyip tekrar deneyin.';
+    if(window.SeyirNative) return 'Telefon uygulaması dosya indiremiyor. Yedeği bilgisayardan veya telefonun tarayıcısından alın.';
+    return '';
+  }
+  $id('btnBackup').addEventListener('click', () => { const why = backupBlock(); if(why){ showToast(why); return; } downloadFile('pos-yedek-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(Object.assign(JSON.parse(fullStr()), { savedAt: Date.now() })), 'application/json'); });
   $id('btnRestore').addEventListener('click', () => $id('restoreFile').click());
   $id('restoreFile').addEventListener('change', e => {
     const f = e.target.files[0]; if(!f) return;
@@ -7959,14 +7984,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   const qrTables = () => regions.flatMap(r => r.temp ? [] : r.tables);
   const qrLongUrl = n => location.href.split('#')[0].split('?')[0] + '?' + (window.__cfgId ? 'i=' + window.__cfgId + '&' : '') + 'masa=' + n + (qrSecrets[n] ? '&k=' + qrSecrets[n] : '');
-  // kısa adres yalnızca ad tekilse ve güvenli QR modu kapalıyken (güvenli mod gizli anahtar ister)
-  function qrUrl(n){
-    n = +n;
-    const nm = x => slugOf(tableLabels[x] || ('Masa ' + x)), s = nm(n);
-    if(qrCfg.strict || window.__cfgId || !/[a-z]/.test(s) || qrTables().some(x => x !== n && nm(x) === s)) return qrLongUrl(n);
-    if(!qrSecrets[n]) return qrLongUrl(n);
-    return location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '') + s + '-' + qrSecrets[n].slice(0, 4);
-  }
+  // Kartlarda her zaman masa numaralı bağlantı: ad değişse veya güvenli mod açılsa da basılı kart çalışır.
+  // (Eski kısa bağlantılar okunmaya devam eder.)
+  function qrUrl(n){ return qrLongUrl(+n); }
   async function qrEnsureSecrets(){
     if(RT.local || !adminDev()) return false; const upd = {};
     qrTables().forEach(n => { if(!qrSecrets[n]) upd[n] = qrRnd(); });
@@ -8044,7 +8064,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   async function qrPrintAll(){
     if(RT.local || !adminDev()){ showToast('Bu işlem için canlı bağlantı ve yönetici hesabı gerekir.'); return; }
     if(window.SeyirNative){ showToast('Telefon uygulamasından yazdırılamaz. Bilgisayardan yazdırın.'); return; }
-    await qrEnsureSecrets(); const tb = qrTables(); if(!tb.length) return;
+    if(!await qrEnsureSecrets()){ showToast('Masa anahtarları kaydedilemedi, kartlar hazırlanmadı. İnternetinizi kontrol edip tekrar deneyin.'); return; }
+    const tb = qrTables(); if(!tb.length) return;
     showToast('QR kartları hazırlanıyor…');
     let bg, icon; try{ [bg, icon] = await Promise.all([qrImg('qr-kart.jpg'), qrImg('qr-ikon.png')]); }catch(e){ showToast('Kart tasarımı yüklenemedi, internet bağlantınızı kontrol edin.'); return; }
     const body = tb.map(n => '<img src="' + qrKart(bg, icon, tableLabels[n] || 'Masa ' + n, qrUrl(n)).toDataURL('image/jpeg', .92) + '">').join('');
@@ -8630,8 +8651,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     $id('setPin').value = ''; if($id('setSupPin')) $id('setSupPin').value = '';
     saveState(); lastDirSig = ''; try{ syncStaffDir(); }catch(e){ console.error(e); } applyPerms(); showToast((p && sp) ? 'PIN\'ler güncellendi.' : sp ? 'Admin PIN güncellendi.' : 'PIN güncellendi.');
   });
-  $id('btnBackup').addEventListener('click', () => { settings.lastBackup = Date.now(); });
-  setInterval(() => { if(staffMode && curUser && curUser.admin && !window._bkWarned && Date.now() - (settings.lastBackup || 0) > 7 * 864e5){ window._bkWarned = 1; showToast('⚠ Son yedek 7 günden eski. Ayarlar > Yedek & Sistem\'den yedek indirin.'); } }, 60000);
+  $id('btnBackup').addEventListener('click', () => { if(!backupBlock()) settings.lastBackup = Date.now(); });
+  setInterval(() => { if(staffMode && curUser && curUser.admin && !window._bkWarned && Date.now() - (settings.lastBackup || 0) > 7 * 864e5){ window._bkWarned = 1; showToast('⚠ Son yedek 7 günden eski. Ayarlar > Genel > Yedek al.'); } }, 60000);
   renderReports();
 
   // erişilebilirlik: klavye, rol ve etiketler
@@ -9424,7 +9445,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   function ctData(){
     const D = {}, get = k => D[k] || (D[k] = { sales: 0, cash: 0, open: 0, exp: 0, n: 0, guests: 0, waive: 0, m: {} });
     payLog.forEach(p => { if(!p || !p.ts) return; const o = get(ctBizKey(p.ts)), a = +p.amount || 0; o.sales += a; if(p.method === 'Nakit') o.cash += a; else if(p.method === 'Açık Hesap') o.open += a; else { const k = String(p.method || 'Belirtilmemiş'); o.m[k] = (o.m[k] || 0) + a; } });
-    saleLog.forEach(x => { if(!x || !x.ts) return; const o = get(ctBizKey(x.ts)); o.n++; o.guests += (+x.guests || 0); });
+    saleLog.forEach(x => { if(!x || !x.ts || x.reopened) return; const o = get(ctBizKey(x.ts)); o.n++; o.guests += (+x.guests || 0); });
     waiveLog.forEach(x => { if(x && x.ts) get(ctBizKey(x.ts)).waive += (+x.amount || 0); });
     giderler.forEach(g => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(g.date || '')); if(m) get(m[3] + '-' + ct2(m[2]) + '-' + ct2(m[1])).exp += (+g.amount || 0); });
     return D;
