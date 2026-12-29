@@ -1012,6 +1012,17 @@
   #customerView .c-top .c-tabs{ position:static; }
   #menuPicker{ overflow-y:auto !important; display:none; }
   #menuPicker .mp-grid{ flex:none !important; overflow:visible !important; }
+  #menuPicker.mp-dense .mp-grid{ grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:7px; padding-left:8px; padding-right:8px; }
+  #menuPicker.mp-dense .mp-card{ padding:6px; gap:5px; }
+  #menuPicker.mp-dense .mp-card .vis.v-mp{ height:62px; min-height:62px; --fs:1.9rem; }
+  #menuPicker.mp-dense .mp-card b{ font-size:12px; line-height:1.25; overflow-wrap:anywhere; }
+  #menuPicker.mp-dense .mp-card small{ display:none; }
+  #menuPicker.mp-dense .mp-card .pr{ font-size:12.5px; }
+  #menuPicker.mp-dense .mp-card .ctl{ gap:2px; }
+  #menuPicker.mp-dense .mp-card .ctl button{ height:32px; padding:0; }
+  #menuPicker.mp-dense .mp-card .ctl button.pl{ flex:0 0 36px; width:36px !important; }
+  #menuPicker.mp-dense:not(.sorting) .mp-card .ctl > span:empty{ display:none; }
+  #menuPicker.mp-dense:not(.sorting) .mp-card .ctl button.pl:only-of-type{ flex:1 1 0; width:100% !important; }
   #menuPicker .mp-foot{ position:sticky; bottom:0; z-index:4; margin-top:auto; }
   #mpCart{ position:fixed !important; }
   .vis img{ object-fit:cover; }
@@ -1817,33 +1828,34 @@ body.staff .region-tab:hover{background:rgba(0,0,0,.04)}
 #customerView.cv .cv-hero small{font-size:13px;opacity:.8}
 #customerView.cv.v-cat #cItems{background:#fff;border-radius:22px 22px 0 0;margin:-24px 12px 0;padding:6px 14px 210px;position:relative;z-index:2;display:block;box-shadow:0 -4px 18px rgba(0,0,0,.08)}
 #customerView.cv #cItems .c-subttl{font:700 13px inherit;font-family:inherit;color:var(--cv-teal-d);letter-spacing:.06em;text-transform:uppercase;padding:16px 2px 4px}
-#customerView.cv #cItems .c-item,#customerView.cv #cItems .c-item.card{display:grid!important;grid-template-columns:78px 1fr;grid-template-areas:"vis nm" "vis foot";column-gap:14px;row-gap:4px;padding:14px 2px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--cv-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible;align-items:start}
-#customerView.cv #cItems .c-item:last-child{border-bottom:0!important}
-/* sık görünüm (sağ üstteki düğme): küçük görsel, açıklamasız, ekrana daha çok ürün */
+#customerView.cv.v-cat #cItems{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:auto;gap:10px;align-content:start;padding-left:10px;padding-right:10px}
+#customerView.cv #cItems .c-subttl,#customerView.cv #cItems > p{grid-column:1/-1}
+#customerView.cv #cItems .c-item,#customerView.cv #cItems .c-item.card{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;padding:10px!important;margin:0!important;min-width:0;border:1px solid var(--cv-line)!important;border-radius:12px!important;background:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.06)!important;backdrop-filter:none!important}
+#customerView.cv #cItems .c-item > .vis{width:100%!important;height:92px!important;aspect-ratio:auto;border-radius:8px;overflow:hidden;margin:0;flex:none}
+#customerView.cv #cItems .c-item .nm{padding:0!important;min-width:0;flex:1}
+#customerView.cv #cItems .c-item .nm b{font-size:15px;font-weight:700;color:var(--cv-ink);line-height:1.25;overflow-wrap:anywhere}
+#customerView.cv #cItems .c-item .nm small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;color:var(--cv-mut);font-size:12px;margin-top:3px;line-height:1.3}
+#customerView.cv #cItems .c-item .cfoot{display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:0!important;gap:8px}
+#customerView.cv #cItems .c-item .cfoot .pr{font-weight:800;font-size:15px;color:var(--cv-teal);text-align:left}
+#customerView.cv #cItems .c-item .cfoot > .qbtn{width:48px!important;max-width:none;flex:none!important;align-self:flex-end;height:40px;border-radius:10px;background:var(--cv-teal);border-color:var(--cv-teal);color:#fff;font-size:1.25rem}
+#customerView.cv #cItems .c-item .qty-ctl{width:100%!important;gap:6px;justify-content:space-between}
+#customerView.cv #cItems .c-item .qty-ctl .qbtn{flex:1 1 0!important;max-width:48px;min-width:0;width:auto!important;height:40px;border-radius:10px;border:1px solid var(--cv-line);background:#f2f4f3;color:var(--cv-ink)}
+#customerView.cv #cItems .c-item .qty-ctl .qbtn[data-d="1"]{background:var(--cv-teal);color:#fff;border-color:var(--cv-teal)}
+/* sık ızgara (sağ üstteki düğme): müşteri ve personel ekranında aynı */
 #customerView.cv .cv-hero{position:relative}
 #customerView.cv .cv-view{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-#customerView.cv .cv-view svg{width:24px;height:24px}
+.cv-view svg,#mpView svg{width:22px;height:22px;display:block;margin:auto}
 #customerView.cv .cv-hero h1{padding-right:52px}
-#customerView.cv.cv-dense #cItems .c-item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"vis nm foot";column-gap:10px;padding:7px 0!important;align-items:center}
-#customerView.cv.cv-dense #cItems .c-item > .vis{width:44px!important;height:44px!important;min-height:0}
-#customerView.cv.cv-dense #cItems .c-item .vis .vi{font-size:20px}
-#customerView.cv.cv-dense #cItems .c-item .nm b{font-size:14px}
+#customerView.cv.v-cat.cv-dense #cItems{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px;padding-left:8px;padding-right:8px}
+#customerView.cv.cv-dense #cItems .c-item{padding:6px!important;gap:5px}
+#customerView.cv.cv-dense #cItems .c-item > .vis{height:62px!important}
+#customerView.cv.cv-dense #cItems .c-item .nm b{font-size:12px}
 #customerView.cv.cv-dense #cItems .c-item .nm small{display:none}
-#customerView.cv.cv-dense #cItems .c-item .cfoot{justify-content:flex-end;gap:8px}
-#customerView.cv.cv-dense #cItems .c-item .cfoot .pr{font-size:14px;white-space:nowrap}
-#customerView.cv.cv-dense #cItems .c-item .cfoot > .qbtn{width:34px!important;height:32px}
-#customerView.cv.cv-dense #cItems .c-item .qty-ctl{gap:6px}
-#customerView.cv.cv-dense #cItems .c-item .qty-ctl .qbtn{width:30px!important;height:32px}
-#customerView.cv #cItems .c-item > .vis{grid-area:vis;width:78px!important;height:78px!important;border-radius:8px;overflow:hidden;margin:0}
-#customerView.cv #cItems .c-item .nm{grid-area:nm;padding:0!important;min-width:0}
-#customerView.cv #cItems .c-item .nm b{font-size:16px;font-weight:700;color:var(--cv-ink);line-height:1.25}
-#customerView.cv #cItems .c-item .nm small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;color:var(--cv-mut);font-size:13px;margin-top:3px;line-height:1.35}
-#customerView.cv #cItems .c-item .cfoot{grid-area:foot;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;padding:0!important;gap:10px}
-#customerView.cv #cItems .c-item .cfoot .pr{font-weight:700;font-size:16px;color:var(--cv-teal);text-align:left}
-#customerView.cv #cItems .c-item .cfoot > .qbtn{width:40px!important;max-width:none;flex:none!important;height:36px;border-radius:10px;background:var(--cv-teal);border-color:var(--cv-teal);color:#fff;font-size:1.25rem;font-weight:700}
-#customerView.cv #cItems .c-item .qty-ctl{width:auto!important;gap:10px;justify-content:flex-end}
-#customerView.cv #cItems .c-item .qty-ctl .qbtn{flex:none!important;width:36px!important;height:36px;border-radius:10px;border:1px solid var(--cv-line);background:#f2f4f3;color:var(--cv-ink)}
-#customerView.cv #cItems .c-item .qty-ctl .qbtn[data-d="1"]{background:var(--cv-teal);color:#fff;border-color:var(--cv-teal)}
+#customerView.cv.cv-dense #cItems .c-item .cfoot{gap:4px}
+#customerView.cv.cv-dense #cItems .c-item .cfoot .pr{font-size:12.5px}
+#customerView.cv.cv-dense #cItems .c-item .cfoot > .qbtn{width:100%!important;height:32px}
+#customerView.cv.cv-dense #cItems .c-item .qty-ctl{gap:2px}
+#customerView.cv.cv-dense #cItems .c-item .qty-ctl .qbtn{height:32px;padding:0}
 #customerView.cv #cItems .c-stk,#customerView.cv #cItems .c-soldout{font-size:12px;font-weight:700;color:#c0392b}
 /* alt çubuk: arama + gezinme */
 #customerView.cv .cv-dock{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:0 14px calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(180deg,rgba(53,96,79,0),rgba(53,96,79,.92) 38%,#4e7f70)}
@@ -2531,7 +2543,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
             <div class="order-empty" id="orderEmptyHint">Sepet boş — menüden ürün ekleyin.</div>
 
             <div class="menu-picker" id="menuPicker" style="display:none;">
-              <div class="mp-head"><b id="mpTitle">🍽️ Menü</b><button class="mp-x" id="mpRename" title="Masaya müşteri adı ver" aria-label="Masa adını değiştir">✎</button><button class="mp-x" id="mpAdisyon" title="Adisyon / taşıma / iptal" aria-label="Adisyon">📋</button><button class="mp-x" id="mpClose" title="İşlem yapmadan çık" aria-label="Çık">✕</button></div>
+              <div class="mp-head"><b id="mpTitle">🍽️ Menü</b><button type="button" class="mp-x" id="mpView"></button><button class="mp-x" id="mpRename" title="Masaya müşteri adı ver" aria-label="Masa adını değiştir">✎</button><button class="mp-x" id="mpAdisyon" title="Adisyon / taşıma / iptal" aria-label="Adisyon">📋</button><button class="mp-x" id="mpClose" title="İşlem yapmadan çık" aria-label="Çık">✕</button></div>
               <div class="mp-sw"><input id="mpSearch" placeholder="🔍 Ürün ara…" autocomplete="off"><button type="button" id="mpSortBtn" style="display:none">⇅ Sırala</button></div>
               <div class="mp-tabs" id="mpTabs"></div><div class="mp-tabs mp-subs" id="mpSubs"></div>
               <div class="mp-grid" id="mpGrid"></div>
@@ -8326,12 +8338,23 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   function cvSheet(id, open){ const s = $id(id); if(!s) return; s.classList.toggle('open', !!open); document.body.classList.toggle('cv-lock', !!document.querySelector('.cv-sheet.open')); }
   let cvDense = (() => { try{ return localStorage.getItem('posMenuDense') === '1'; }catch(e){ return false; } })();   // her cihaz kendi seçimini hatırlar
-  const cvViewBtn = () => '<button type="button" class="cv-view" aria-pressed="' + cvDense + '" aria-label="' + (cvDense ? 'Büyük görünüm' : 'Sık görünüm') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
-    (cvDense ? '<rect x="3" y="3" width="18" height="4" rx="1.5"/><rect x="3" y="10" width="18" height="4" rx="1.5"/><rect x="3" y="17" width="18" height="4" rx="1.5"/>' : '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/>') + '</svg></button>';
+  const cvViewIcon = () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+    (cvDense ? [3, 10, 17].map(y => [3, 10, 17].map(x => '<rect x="' + x + '" y="' + y + '" width="4" height="4" rx="1"/>').join('')).join('') : [3, 14].map(y => [3, 14].map(x => '<rect x="' + x + '" y="' + y + '" width="7" height="7" rx="1.5"/>').join('')).join('')) + '</svg>';   // düğme o anki dizilimi gösterir
+  const cvViewLabel = () => cvDense ? 'Büyük görünüm' : 'Sık görünüm';
+  const cvViewBtn = () => '<button type="button" class="cv-view" aria-pressed="' + cvDense + '" aria-label="' + cvViewLabel() + '">' + cvViewIcon() + '</button>';
+  function mpViewApply(){
+    $id('menuPicker').classList.toggle('mp-dense', cvDense);
+    const b = $id('mpView'); b.innerHTML = cvViewIcon(); b.title = cvViewLabel(); b.setAttribute('aria-label', cvViewLabel()); b.setAttribute('aria-pressed', cvDense);
+  }
+  function viewToggle(){
+    cvDense = !cvDense; try{ localStorage.setItem('posMenuDense', cvDense ? '1' : '0'); }catch(x){}
+    $id('customerView').classList.toggle('cv-dense', cvDense); mpViewApply();
+  }
+  $id('mpView').addEventListener('click', viewToggle);
+  mpViewApply();
   $id('cvHero').addEventListener('click', e => {
     const b = e.target.closest('.cv-view'); if(!b) return;
-    cvDense = !cvDense; try{ localStorage.setItem('posMenuDense', cvDense ? '1' : '0'); }catch(x){}
-    b.outerHTML = cvViewBtn(); $id('customerView').classList.toggle('cv-dense', cvDense);
+    viewToggle(); b.outerHTML = cvViewBtn();
   });
   function cvRender(gs, d){
     const cv = $id('customerView'), q = ($id('cSearch').value || '').trim(), view = q ? 'cat' : cView, g = gs[cTab];
