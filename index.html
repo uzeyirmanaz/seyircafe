@@ -4213,9 +4213,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     });
   }
   function deptField(n, what){ return { id: 'dept', label: 'Toplu departman (' + what + ' ' + n + ' ürünün hepsi için)', type: 'select', options: [{ v: '', t: '— Değiştirme —' }].concat(mutfakGruplari.map(x => ({ v: x.name, t: x.name }))), value: '' }; }
+  // Düzenleme penceresi açıkken eşitleme menüyü yenileyebilir: Kaydet'te güncel kayıt yeniden bulunur.
   function editGroup(gname){
-    const g = menuGroups(categories).find(x => x.name === gname); if(!g) return;
-    const cats = g.subs.map(s => s.cat), plain = cats.filter(c => !c.sub), nProd = cats.reduce((n, c) => n + c.products.length, 0);
+    let g = menuGroups(categories).find(x => x.name === gname); if(!g) return;
+    let cats = g.subs.map(s => s.cat), plain = cats.filter(c => !c.sub); const nProd = cats.reduce((n, c) => n + c.products.length, 0);
     const leaf = g.subs.length === 1 && !g.subs[0].cat.sub;
     openForm({
       title: leaf ? 'Kategoriyi Düzenle' : 'Ana Kategoriyi Düzenle',
@@ -4228,6 +4229,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         deptField(nProd, 'bu ana kategorideki')
       ],
       onOk(v){
+        g = menuGroups(categories).find(x => x.name === gname); if(!g) return 'Bu kategori başka cihazda silinmiş veya adı değişmiş. Pencereyi kapatıp yeniden açın.';
+        cats = g.subs.map(s => s.cat); plain = cats.filter(c => !c.sub);
         if(!v.name) return 'Ana kategori adı gerekli.';
         if(v.name !== g.name && menuGroups(categories).some(x => x.name.toLocaleLowerCase('tr-TR') === v.name.toLocaleLowerCase('tr-TR'))) return 'Bu adda bir ana kategori zaten var.';
         const lnk = normImgUrl(v.img); if(lnk === null) return 'Görsel adresi geçerli bir bağlantı olmalı (https://...).';
@@ -4246,7 +4249,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     });
   }
   function editCat(i){
-    const c = categories[i]; if(!c) return;
+    let c = categories[i]; if(!c) return;
+    const was = [c.grp, c.name, c.sub];
     openForm({
       title: 'Alt Kategoriyi Düzenle', sub: catLabel(c),
       fields: [
@@ -4257,6 +4261,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         deptField(c.products.length, 'kategorideki')
       ],
       onOk(v){
+        if(!categories.includes(c)) c = categories.find(x => x.grp === was[0] && x.name === was[1] && x.sub === was[2]);
+        if(!c) return 'Bu kategori başka cihazda silinmiş veya adı değişmiş. Pencereyi kapatıp yeniden açın.';
         if(!v.name) return 'Alt kategori adı gerekli.';
         const lnk = normImgUrl(v.img); if(lnk === null) return 'Görsel adresi geçerli bir bağlantı olmalı (https://...).';
         if(c.sub) c.sub = v.name; else c.name = v.name;
@@ -6049,6 +6055,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function openProductForm(p, ci){
     const kdvNames = (lists.kdv || []).map(r => r.name), birimNames = (lists.birimler || []).map(r => r.name);
     if(!kdvNames.length) kdvNames.push('%10'); if(!birimNames.length) birimNames.push('Adet');
+    const was = p && p.name, openCi = ci;
     openForm({
       title: p ? 'Ürünü Düzenle' : 'Yeni Ürün',
       fields: [
@@ -6062,10 +6069,21 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         { id: 'imgf', label: 'Ürün fotoğrafı (yükle)', type: 'file', value: p && imgOk(p.img) ? p.img : '', icon: p ? p.icon : '', name: p ? p.name : '' }
       ],
       onOk(v){
+        let catNo = +v.cat;
+        if(p){   // eşitleme olduysa aynı ürünün güncel kaydı bulunur (yoksa kendisi "aynı adlı ürün" sayılır)
+          let at = categories.findIndex(c => c.products.includes(p));
+          if(at < 0){
+            const has = c => c && c.products.some(x => x.name === was);
+            at = has(categories[openCi]) ? openCi : categories.findIndex(has);
+            if(at < 0) return 'Bu ürün başka cihazda silinmiş veya adı değişmiş. Pencereyi kapatıp yeniden açın.';
+            p = categories[at].products.find(x => x.name === was);
+          }
+          ci = at; if(catNo === openCi) catNo = at;
+        }
         if(!v.name) return 'Ürün adı gerekli.';
         if(!(v.price >= 0)) return 'Geçerli bir fiyat girin.';
         if(categories.some(c => c.products.some(x => x !== p && x.name.toLowerCase() === v.name.toLowerCase()))) return 'Aynı adlı bir ürün zaten var.';
-        const ni = +v.cat, obj = p || {};
+        const ni = catNo, obj = p || {};
         Object.assign(obj, { name: v.name, portion: v.portion || 'Tam', price: Math.round(v.price * 100) / 100, kdv: (p && p.kdv) || defKdvName(), birim: v.birim, kg: v.kg, desc: (v.desc || '').trim(), img: v.imgf || '', icon: (p && p.icon) || '' });
         if(!p){ categories[ni].products.push(obj); showAllProds = false; }
         else if(ni !== ci){ const a = categories[ci].products; a.splice(a.indexOf(p), 1); categories[ni].products.push(obj); }
@@ -6084,8 +6102,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         '<div class="dt-col dt-actions" style="flex:1;justify-content:flex-end;"><span class="link-btn" data-act="edit">Düzenle</span><span class="link-btn" data-act="del">Sil</span></div>';
       row.querySelector('[data-act="edit"]').addEventListener('click', () => {
         openForm({ title: 'Mutfak Grubu', fields: [{ id: 'n', label: 'Grup adı', value: g.name }], onOk(v){
-          if(!v.n) return 'Ad gerekli.'; if(mutfakGruplari.some(x => x !== g && x.name.toLowerCase() === v.n.toLowerCase())) return 'Bu ad zaten var.';
-          categories.forEach(c => c.products.forEach(p => { if(p.kg === g.name) p.kg = v.n; })); g.name = v.n; renderMutfakRows(); saveState();
+          const cur = mutfakGruplari.includes(g) ? g : mutfakGruplari.find(x => x.name === g.name); if(!cur) return 'Bu grup başka cihazda silinmiş veya adı değişmiş.';
+          if(!v.n) return 'Ad gerekli.'; if(mutfakGruplari.some(x => x !== cur && x.name.toLowerCase() === v.n.toLowerCase())) return 'Bu ad zaten var.';
+          categories.forEach(c => c.products.forEach(p => { if(p.kg === g.name) p.kg = v.n; })); cur.name = v.n; renderMutfakRows(); saveState();
         } });
       });
       row.querySelector('[data-act="del"]').addEventListener('click', async () => {
