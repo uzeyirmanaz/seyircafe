@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "seyircafeniz",
     "public": ".",
     "ignore": [
       "firebase.json",

@@ -5,7 +5,7 @@ on:
       site_url:
         description: "Sitenizin tam adresi (https://... ile)"
         required: true
-        default: "https://uzeyirmanaz.github.io/seyircafe/"
+        default: "https://seyircafeniz.web.app/"
 permissions:
   contents: write
 jobs:

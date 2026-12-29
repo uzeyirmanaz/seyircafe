@@ -13,7 +13,7 @@ using Microsoft.Web.WebView2.WinForms;
 static class Program
 {
     public const string Title = "SEYİR CAFE";
-    public const string Url = "https://uzeyirmanaz.github.io/seyircafe/";
+    public const string Url = "https://seyircafeniz.web.app/";
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string name);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
