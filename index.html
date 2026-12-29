@@ -8175,12 +8175,20 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   const fbList = () => Object.entries(fbData || {}).filter(([, x]) => x).map(([id, x]) => Object.assign({ id }, x));
   // müşteri mesajlarını Admin ve Yönetici görür (yapay zekâ talepleri yalnızca Admin'de kalır)
   function fbCan(){ try{ return !!(RT.local ? (curUser && curUser.admin) : (RT.isAdmin && RT.isAdmin())); }catch(e){ return false; } }
+  // Kutuda en yeni 50 müşteri mesajı tutulur; fazlasının en eskileri kendiliğinden silinir (elle silme yok).
+  const FB_MAX = 50;
+  function fbTrim(){
+    if(!fbCan()) return;
+    fbList().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(FB_MAX).forEach(x => {
+      delete fbData[x.id]; try{ Promise.resolve(RT.remove('feedback/' + x.id)).catch(() => {}); }catch(e){}
+    });
+  }
   function fbListen(){
     if(fbListening || !fbCan()) return; fbListening = true; const seenIds = new Set();
     try{ RT.on('feedback', v => {
       fbData = v || {}; let fresh = 0; Object.keys(fbData).forEach(k => { if(!seenIds.has(k)){ seenIds.add(k); fresh++; } });
       if(fresh && !fbFirst && fbCan()){ showToast('💬 Yeni müşteri mesajı: İstekler Kutusu'); try{ appNotify('💬 Yeni müşteri mesajı', 'İstekler Kutusu'); }catch(e){} }
-      fbFirst = false; reqRender();
+      fbFirst = false; fbTrim(); reqRender();
     }); }catch(e){ fbListening = false; }
   }
   function reqList(){
@@ -8203,18 +8211,12 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(viewing === true && fbs.length){ seen = Date.now(); try{ localStorage.setItem('posReqSeen', String(seen)); }catch(e){} }
     const unread = list.concat(fbs).filter(x => (x.ts || 0) > seen).length;
     const fbox = $id('fbList');
-    if(fbox) fbox.innerHTML = fbs.length ? fbs.map(x => '<div class="kp-row ' + (x.type === 'sikayet' ? 'cancel' : 'sale') + '"><div class="kp-ic">' + (x.type === 'sikayet' ? '⚠' : '💡') + '</div><div class="kp-main"><b>' + (x.type === 'sikayet' ? 'Şikâyet' : 'Görüş') + (x.table ? ' · ' + esc(x.table) : '') + '</b><span class="kp-it" style="white-space:pre-wrap">' + esc(x.text || '') + '</span><span>' + kpWhen(x.ts) + (x.name ? ' · ' + esc(x.name) : '') + '</span></div><button type="button" class="btn-mini kp-act" data-fbdel="' + esc(x.id) + '">🗑 Sil</button></div>').join('') : '<p style="color:var(--ink-faint);padding:12px 24px">Henüz mesaj yok.</p>';
+    if(fbox) fbox.innerHTML = fbs.length ? fbs.map(x => '<div class="kp-row ' + (x.type === 'sikayet' ? 'cancel' : 'sale') + '"><div class="kp-ic">' + (x.type === 'sikayet' ? '⚠' : '💡') + '</div><div class="kp-main"><b>' + (x.type === 'sikayet' ? 'Şikâyet' : 'Görüş') + ' · ' + esc(x.table || 'Masa dışından') + '</b><span class="kp-it" style="white-space:pre-wrap">' + esc(x.text || '') + '</span><span>' + kpWhen(x.ts) + (x.name ? ' · ' + esc(x.name) : '') + '</span></div></div>').join('') : '<p style="color:var(--ink-faint);padding:12px 24px">Henüz mesaj yok.</p>';
     document.body.classList.toggle('req-alert', unread > 0);
     const bd = $id('reqBadge'); if(bd){ bd.textContent = unread; bd.style.display = unread ? '' : 'none'; }
     const box = $id('reqList'); if(!box) return;
     box.innerHTML = list.length ? list.map(x => '<div class="kp-row sale"><div class="kp-ic">📥</div><div class="kp-main"><b>' + esc(x.s || '') + '</b><span class="kp-it">“' + esc(x.q || '') + '”</span><span>' + kpWhen(x.ts) + ' · ' + esc(x.user || '—') + (x.role ? ' (' + esc(x.role) + ')' : '') + '</span></div><button type="button" class="btn-mini kp-act" data-req="' + esc(x.id) + '">✔ Tamamlandı</button></div>').join('') : '<p style="color:var(--ink-faint);padding:12px 24px">Henüz talep yok. Kullanıcılar yapay zekâya sistemde olmayan bir özellik sorduğunda burada görünür.</p>';
   }
-  document.addEventListener('click', async e => {
-    const d = e.target && e.target.closest && e.target.closest('[data-fbdel]'); if(!d || !fbCan()) return;
-    const id = d.dataset.fbdel; if(!await uiConfirm('Mesaj silinsin mi?')) return;
-    try{ await RT.remove('feedback/' + id); delete fbData[id]; }catch(_){ showToast('Silinemedi.'); }
-    reqRender();
-  });
   document.addEventListener('click', e => {
     const b = e.target && e.target.closest && e.target.closest('[data-req]'); if(!b || !kpIsRoot()) return;
     const id = b.dataset.req;
@@ -8466,7 +8468,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       if(Date.now() - last < 60000){ say('Lütfen bir dakika bekleyip tekrar gönderin.'); return; }
       const m = qrMasa(), t = m && customerData().tables.find(x => String(x.n) === m), note = ta.value.trim().slice(0, 200);
       const text = '★'.repeat(star) + '☆'.repeat(5 - star) + ' ' + FB_STARS[star - 1] + (note ? '\n' + note : '');
-      const rec = { ts: Date.now(), type: star <= 2 ? 'sikayet' : 'gorus', text, name: '', table: m ? String(t ? t.label : 'Masa ' + m).slice(0, 60) : '' };
+      const rec = { ts: Date.now(), type: star <= 2 ? 'sikayet' : 'gorus', text, name: '', table: m ? ('Masa ' + m + (t && t.label && t.label !== 'Masa ' + m ? ' (' + t.label + ')' : '')).slice(0, 60) : '' };
       const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       b.disabled = true; say('Gönderiliyor…');
       const wait = setTimeout(() => say('Bağlantı zayıf. İnternet gelince gönderilecek, sayfayı kapatmayın.'), 9000);
