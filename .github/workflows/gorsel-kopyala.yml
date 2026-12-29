@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write
 
 concurrency:
   group: gorsel-kopyala
@@ -33,4 +34,15 @@ jobs:
           git commit -m "Menü görselleri / arka planı kopyalandı"
           git pull --rebase
           git push
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          # Eski GitHub sayfası kapatılmışsa bu adım hata vermesin
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "GitHub sayfası yenilenmedi"
+      - name: Yeni sitede eksik görsel varsa yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          eksik=
+          for f in menuimg/liste.json menubg/arka.json; do
+            [ "$(curl -fsS "https://seyircafeniz.web.app/$f" 2>/dev/null)" = "$(cat "$f" 2>/dev/null)" ] || eksik=1
+          done
+          if [ -z "$eksik" ]; then echo "Yeni site güncel, yayın gerekmiyor"; exit 0; fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/firebase-yayinla.yml/dispatches" -f ref=main

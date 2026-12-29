@@ -4,10 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-  # Gece görsel kopyalama işi kendi kaydettiği dosyalar için "push" tetiklemez; bittiğinde buradan yayınlanır
-  workflow_run:
-    workflows: ["Menü görsellerini kopyala", "Garson APK", "Windows programi"]
-    types: [completed]
+  # Gece görsel kopyalama işi yalnızca yeni sitede eksik görsel varsa bu yayını elle başlatır
 
 permissions:
   contents: read
@@ -17,7 +14,6 @@ concurrency:
 
 jobs:
   yayinla:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

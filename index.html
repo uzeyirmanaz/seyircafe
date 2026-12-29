@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-37">
+<meta name="build" content="20270126-38">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -5223,21 +5223,27 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     k = (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0') + '-' + t.length;
     imgKeyCache.set(t, k); return k;
   }
+  // Fotoğraf adresi hangi siteden girilirse girilsin aynı ana adresle yazılır; eski GitHub adresiyle kayıtlı olanlar da çevrilir.
+  const IMG_HOME = APP_CONFIG.firebase.projectId === 'seyirsistem-6fdb7' ? 'https://seyircafeniz.web.app/' : '';
+  const OLD_HOME_IMG = /^https:\/\/uzeyirmanaz\.github\.io\/seyircafe\/(menuimg\/[\w-]+\.jpg)$/;
+  function lightUrl(v){
+    if(typeof v !== 'string') return v;
+    if(v.indexOf('data:image/jpeg;base64,') === 0){
+      const k = imgKey(v); return MENU_IMGS.has(k) ? new URL('menuimg/' + k + '.jpg', IMG_HOME || location.href).href : v;
+    }
+    const m = IMG_HOME && OLD_HOME_IMG.exec(v); return m ? IMG_HOME + m[1] : v;
+  }
   function lightImgs(o){
     if(location.protocol !== 'https:') return o;
-    return JSON.parse(JSON.stringify(o, (n, v) => {
-      if(typeof v !== 'string' || v.indexOf('data:image/jpeg;base64,') !== 0) return v;
-      const k = imgKey(v); return MENU_IMGS.has(k) ? new URL('menuimg/' + k + '.jpg', location.href).href : v;
-    }));
+    return JSON.parse(JSON.stringify(o, (n, v) => lightUrl(v)));
   }
   // Aynı fotoğraflar kayıtlı menüde de (state) adrese çevrilir: her cihaz açılışta megabaytlarca veri indirmesin.
   function lightenMenu(){
     if(location.protocol !== 'https:') return 0;
     let n = 0;
     const fix = o => {
-      if(!o || typeof o.img !== 'string' || o.img.indexOf('data:image/jpeg;base64,') !== 0) return;
-      const k = imgKey(o.img); if(!MENU_IMGS.has(k)) return;
-      const url = new URL('menuimg/' + k + '.jpg', location.href).href;
+      if(!o || typeof o.img !== 'string') return;
+      const url = lightUrl(o.img); if(url === o.img) return;
       const sig = x => x.length + ':' + x.slice(-40); if(o.auto && o.auto === sig(o.img)) o.auto = sig(url);   // "otomatik görsel" işareti korunur
       o.img = url; n++;
     };
