@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-42">
+<meta name="build" content="20270126-43">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1904,6 +1904,10 @@ body.staff .region-tab:hover{background:rgba(0,0,0,.04)}
 .fbx-done{margin:12vh 0 20px;padding:30px 20px}.fbx-done p{margin:0;font-size:16px;line-height:1.6;color:#3d424d}
 .fbx-tick{width:64px;height:64px;margin:8px auto 14px;border-radius:50%;background:#4e7f70;color:#fff;font-size:36px;line-height:64px}
 .fbx-send.fbx-home{background:#d32f2f}
+.fbx-fol{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.fbx-fol a{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:12px;color:#fff;font-weight:600;text-decoration:none}
+.fbx-fol svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.fbx-fol svg .fl{fill:currentColor;stroke:none}
+.fbx-done{margin-top:4vh!important}
 .fbx-msg{min-height:22px;margin:10px 0;text-align:center;font-size:14px}
 .fbx-send{width:100%;padding:15px;border:0;border-radius:10px;background:#6f5948;color:#fff;font-size:17px}.fbx-send:disabled{opacity:.6;cursor:default}
 .cv-sheet{position:fixed;inset:0;z-index:2000;display:none}.cv-sheet.open{display:block}
@@ -8456,6 +8460,13 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     'Güzel değerlendirmeniz için teşekkür ederiz. Beşinci yıldızı da hak etmek için çalışıyoruz.',
     'Bizi çok mutlu ettiniz, teşekkür ederiz! Sizi yeniden ağırlamayı sabırsızlıkla bekliyoruz.'
   ];
+  // Memnun müşteriye (4-5 yıldız) teşekkür ekranında takip düğmeleri; takibi müşteri kendisi onaylar.
+  const FB_FOLLOW = { instagram: 'linear-gradient(135deg,#f9a03c,#e1306c 55%,#833ab4)', tiktok: '#111', facebook: '#1877f2', youtube: '#ff0000', x: '#111', twitter: '#111' };
+  function fbFollow(){
+    const l = pubSocial().filter(x => x && FB_FOLLOW[x.k] && /^https?:\/\//i.test(x.u || ''));
+    if(!l.length) return '';
+    return '<div class="fbx-fol"><b>Bizi takip etmeyi unutmayın ❤️</b>' + l.map(x => '<a href="' + escA(x.u) + '" target="_blank" rel="noopener noreferrer" style="background:' + FB_FOLLOW[x.k] + '">' + (socDef(x.k).i || '') + '<span>' + escA(x.t) + ' · Takip et</span></a>').join('') + '</div>';
+  }
   function fbForm(){
     const bg = document.createElement('div'); bg.className = 'fbx';
     bg.innerHTML = '<div class="fbx-in"><button type="button" class="fbx-back" data-a="x">← Anasayfaya Dön</button>' +
@@ -8473,7 +8484,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     // Teşekkür ekranı, müşteri "Ana menüye dön" deyene kadar kalır.
     const thanks = n => {
       bg.dataset.ok = '1'; bg.scrollTop = 0;
-      bg.querySelector('.fbx-in').innerHTML = '<div class="fbx-card fbx-done" role="status"><div class="fbx-logo">' + logoSVG('full').replace(/lgR/g, 'lgRfb') + '</div><div class="fbx-tick">✓</div><h3>Onaylandı</h3><p>' + FB_THANKS[n - 1] + '</p></div>' +
+      bg.querySelector('.fbx-in').innerHTML = '<div class="fbx-card fbx-done" role="status"><div class="fbx-logo">' + logoSVG('full').replace(/lgR/g, 'lgRfb') + '</div><div class="fbx-tick">✓</div><h3>Onaylandı</h3><p>' + FB_THANKS[n - 1] + '</p>' + (n >= 4 ? fbFollow() : '') + '</div>' +
         '<button type="button" class="fbx-send fbx-home" data-a="x">Ana menüye dön</button>';
     };
     ta.addEventListener('input', () => { bg.querySelector('.fbx-ta i').textContent = ta.value.length + '/200'; });
