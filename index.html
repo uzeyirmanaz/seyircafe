@@ -1819,6 +1819,21 @@ body.staff .region-tab:hover{background:rgba(0,0,0,.04)}
 #customerView.cv #cItems .c-subttl{font:700 13px inherit;font-family:inherit;color:var(--cv-teal-d);letter-spacing:.06em;text-transform:uppercase;padding:16px 2px 4px}
 #customerView.cv #cItems .c-item,#customerView.cv #cItems .c-item.card{display:grid!important;grid-template-columns:78px 1fr;grid-template-areas:"vis nm" "vis foot";column-gap:14px;row-gap:4px;padding:14px 2px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--cv-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible;align-items:start}
 #customerView.cv #cItems .c-item:last-child{border-bottom:0!important}
+/* sık görünüm (sağ üstteki düğme): küçük görsel, açıklamasız, ekrana daha çok ürün */
+#customerView.cv .cv-hero{position:relative}
+#customerView.cv .cv-view{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#customerView.cv .cv-view svg{width:24px;height:24px}
+#customerView.cv .cv-hero h1{padding-right:52px}
+#customerView.cv.cv-dense #cItems .c-item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"vis nm foot";column-gap:10px;padding:7px 0!important;align-items:center}
+#customerView.cv.cv-dense #cItems .c-item > .vis{width:44px!important;height:44px!important;min-height:0}
+#customerView.cv.cv-dense #cItems .c-item .vis .vi{font-size:20px}
+#customerView.cv.cv-dense #cItems .c-item .nm b{font-size:14px}
+#customerView.cv.cv-dense #cItems .c-item .nm small{display:none}
+#customerView.cv.cv-dense #cItems .c-item .cfoot{justify-content:flex-end;gap:8px}
+#customerView.cv.cv-dense #cItems .c-item .cfoot .pr{font-size:14px;white-space:nowrap}
+#customerView.cv.cv-dense #cItems .c-item .cfoot > .qbtn{width:34px!important;height:32px}
+#customerView.cv.cv-dense #cItems .c-item .qty-ctl{gap:6px}
+#customerView.cv.cv-dense #cItems .c-item .qty-ctl .qbtn{width:30px!important;height:32px}
 #customerView.cv #cItems .c-item > .vis{grid-area:vis;width:78px!important;height:78px!important;border-radius:8px;overflow:hidden;margin:0}
 #customerView.cv #cItems .c-item .nm{grid-area:nm;padding:0!important;min-width:0}
 #customerView.cv #cItems .c-item .nm b{font-size:16px;font-weight:700;color:var(--cv-ink);line-height:1.25}
@@ -8310,6 +8325,14 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     cView = v;
   }
   function cvSheet(id, open){ const s = $id(id); if(!s) return; s.classList.toggle('open', !!open); document.body.classList.toggle('cv-lock', !!document.querySelector('.cv-sheet.open')); }
+  let cvDense = (() => { try{ return localStorage.getItem('posMenuDense') === '1'; }catch(e){ return false; } })();   // her cihaz kendi seçimini hatırlar
+  const cvViewBtn = () => '<button type="button" class="cv-view" aria-pressed="' + cvDense + '" aria-label="' + (cvDense ? 'Büyük görünüm' : 'Sık görünüm') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+    (cvDense ? '<rect x="3" y="3" width="18" height="4" rx="1.5"/><rect x="3" y="10" width="18" height="4" rx="1.5"/><rect x="3" y="17" width="18" height="4" rx="1.5"/>' : '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/>') + '</svg></button>';
+  $id('cvHero').addEventListener('click', e => {
+    const b = e.target.closest('.cv-view'); if(!b) return;
+    cvDense = !cvDense; try{ localStorage.setItem('posMenuDense', cvDense ? '1' : '0'); }catch(x){}
+    b.outerHTML = cvViewBtn(); $id('customerView').classList.toggle('cv-dense', cvDense);
+  });
   function cvRender(gs, d){
     const cv = $id('customerView'), q = ($id('cSearch').value || '').trim(), view = q ? 'cat' : cView, g = gs[cTab];
     cv.classList.toggle('v-home', view === 'home'); cv.classList.toggle('v-cat', view === 'cat');
@@ -8317,8 +8340,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(view === 'cat'){
       const sb = g && cSub >= 0 ? g.subs.find(s => s.idx === cSub) : null, n = cList().length;
       hero.style.display = '';
-      hero.innerHTML = '<h1>' + esc(q ? 'Arama sonuçları' : T(g ? g.name : 'Menü')) + '</h1><p>' + esc(q ? '“' + q + '”' : (sb ? T(sb.label) : isMenuOnly() ? '' : 'Dilediğiniz ürünü seçip sepete ekleyin.')) + '</p><small>' + n + ' ürün</small>';
+      hero.innerHTML = '<h1>' + esc(q ? 'Arama sonuçları' : T(g ? g.name : 'Menü')) + '</h1><p>' + esc(q ? '“' + q + '”' : (sb ? T(sb.label) : isMenuOnly() ? '' : 'Dilediğiniz ürünü seçip sepete ekleyin.')) + '</p><small>' + n + ' ürün</small>' + cvViewBtn();
     } else hero.style.display = 'none';
+    cv.classList.toggle('cv-dense', cvDense);
     const aiOn = $id('cAiBtn').style.display !== 'none';
     $id('cvOrb').style.display = aiOn ? '' : 'none'; $id('cSearch').placeholder = aiOn ? "Ara ya da Seyir'e sor…" : 'Menüde ara…';
     $id('cvMic').style.display = (typeof AI_SR !== 'undefined' && AI_SR) ? '' : 'none';
