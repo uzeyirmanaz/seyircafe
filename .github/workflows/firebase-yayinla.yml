@@ -32,3 +32,16 @@ jobs:
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx --yes firebase-tools@14 deploy --only hosting --project seyirsistem-6fdb7 --non-interactive
+      - name: Hata nedenini yaz (anahtar ve jeton yazdırılmaz)
+        if: failure()
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          if ! gcloud auth activate-service-account --key-file="$RUNNER_TEMP/sa.json" >/dev/null 2>"$RUNNER_TEMP/e"; then echo "::error::Anahtar okunamadı"; exit 0; fi
+          if ! T=$(gcloud auth print-access-token 2>"$RUNNER_TEMP/e"); then echo "::error::Anahtar kabul edilmedi: $(grep -oE 'invalid_grant[^,}]*|Invalid JWT Signature[^,}]*' "$RUNNER_TEMP/e" | head -1)"; exit 0; fi
+          echo "::add-mask::$T"
+          for u in https://firebase.googleapis.com/v1beta1/projects/seyirsistem-6fdb7 https://firebasehosting.googleapis.com/v1beta1/projects/seyirsistem-6fdb7/sites/seyircafeniz; do
+            code=$(curl -s -o "$RUNNER_TEMP/r" -w '%{http_code}' -H "Authorization: Bearer $T" "$u")
+            echo "::notice::${u#https://} -> $code $(jq -r '.error.message // "tamam"' "$RUNNER_TEMP/r" | head -c 300)"
+          done
