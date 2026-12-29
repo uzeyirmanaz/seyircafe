@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-40">
+<meta name="build" content="20270126-41">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1901,6 +1901,8 @@ body.staff .region-tab:hover{background:rgba(0,0,0,.04)}
 .fbx label{display:block;text-align:left;font-size:16px;margin-bottom:6px}
 .fbx-ta{position:relative}.fbx-ta textarea{width:100%;box-sizing:border-box;height:140px;padding:12px 14px 28px;border:1px solid #dfe3ea;border-radius:10px;background:#fff;color:#0b1020;font:16px/1.4 inherit;resize:none}
 .fbx-ta i{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:13px;color:#70757f}
+.fbx-done{margin:12vh 0 20px;padding:30px 20px}.fbx-done p{margin:0;font-size:16px;line-height:1.6;color:#3d424d}
+.fbx-tick{width:64px;height:64px;margin:8px auto 14px;border-radius:50%;background:#4e7f70;color:#fff;font-size:36px;line-height:64px}
 .fbx-msg{min-height:22px;margin:10px 0;text-align:center;font-size:14px}
 .fbx-send{width:100%;padding:15px;border:0;border-radius:10px;background:#6f5948;color:#fff;font-size:17px}.fbx-send:disabled{opacity:.6;cursor:default}
 .cv-sheet{position:fixed;inset:0;z-index:2000;display:none}.cv-sheet.open{display:block}
@@ -8444,6 +8446,13 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // ---- müşteri değerlendirme formu (yıldız + görüş) ----
   // Puan mesajın başına yıldız olarak yazılır: veritabanı kurallarında değişiklik gerekmez.
   const FB_STARS = ['Çok Kötü', 'Kötü', 'Orta', 'İyi', 'Çok İyi'];
+  const FB_THANKS = [
+    'Yaşadığınız olumsuzluk için çok üzgünüz. Size yaşatmak istediğimiz deneyim bu değildi; bir sonraki gelişinizde gönlünüzü almak isteriz.',
+    'Beklentinizi karşılayamadığımız için özür dileriz. Görüşünüzü dikkate alıp eksiklerimizi gidereceğiz.',
+    'Görüşünüz için teşekkür ederiz. Bir dahaki sefere daha iyisini sunmak için çalışacağız.',
+    'Güzel değerlendirmeniz için teşekkür ederiz. Beşinci yıldızı da hak etmek için çalışıyoruz.',
+    'Bizi çok mutlu ettiniz, teşekkür ederiz! Sizi yeniden ağırlamayı sabırsızlıkla bekliyoruz.'
+  ];
   function fbForm(){
     const bg = document.createElement('div'); bg.className = 'fbx';
     bg.innerHTML = '<div class="fbx-in"><button type="button" class="fbx-back" data-a="x">← Anasayfaya Dön</button>' +
@@ -8456,13 +8465,21 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       '<div class="fbx-msg" role="status"></div><button type="button" class="fbx-send" data-a="ok" disabled>Gönder</button></div>';
     document.body.appendChild(bg);
     const ta = bg.querySelector('textarea'), say = t => { bg.querySelector('.fbx-msg').textContent = t; };
-    let star = 0;
+    let star = 0, back = 0;
+    const home = () => { clearTimeout(back); if(!bg.isConnected) return; bg.remove(); cView = 'home'; try{ $id('cSearch').value = ''; renderCustomer(); }catch(_){} window.scrollTo(0, 0); };
+    // Teşekkür ekranı 8 saniye kalır, sonra ana menüye döner.
+    const thanks = n => {
+      bg.dataset.ok = '1'; bg.scrollTop = 0;
+      bg.querySelector('.fbx-in').innerHTML = '<div class="fbx-card fbx-done" role="status"><div class="fbx-logo">' + logoSVG('full').replace(/lgR/g, 'lgRfb') + '</div><div class="fbx-tick">✓</div><h3>Onaylandı</h3><p>' + FB_THANKS[n - 1] + '</p></div>' +
+        '<button type="button" class="fbx-send" data-a="x">Ana menüye dön</button>';
+      back = setTimeout(home, 8000);
+    };
     ta.addEventListener('input', () => { bg.querySelector('.fbx-ta i').textContent = ta.value.length + '/200'; });
     bg.addEventListener('click', e => {
       const st = e.target.closest('button[data-star]');
       if(st){ if(ta.disabled) return; star = +st.dataset.star; bg.querySelectorAll('[data-star]').forEach(x => { x.classList.toggle('on', +x.dataset.star <= star); x.setAttribute('aria-pressed', +x.dataset.star === star); }); bg.querySelector('.fbx-send').disabled = false; return; }
       const b = e.target.closest('button[data-a]'); if(!b) return;
-      if(b.dataset.a === 'x'){ bg.remove(); return; }
+      if(b.dataset.a === 'x'){ if(bg.dataset.ok) home(); else bg.remove(); return; }
       if(!star) return;
       let last = 0; try{ last = +localStorage.getItem('posFbAt') || 0; }catch(_){}
       if(Date.now() - last < 60000){ say('Lütfen bir dakika bekleyip tekrar gönderin.'); return; }
@@ -8474,7 +8491,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const wait = setTimeout(() => say('Bağlantı zayıf. İnternet gelince gönderilecek, sayfayı kapatmayın.'), 9000);
       Promise.resolve().then(() => RT.set('feedback/' + id, rec)).then(() => {
         clearTimeout(wait); try{ localStorage.setItem('posFbAt', String(Date.now())); }catch(_){}
-        say('✔ Teşekkürler, değerlendirmeniz yöneticiye iletildi.'); b.style.display = 'none'; ta.disabled = true;
+        if(bg.isConnected) thanks(star);
       }).catch(() => { clearTimeout(wait); b.disabled = false; say('Gönderilemedi. Lütfen personelimize iletin.'); });
     });
   }
