@@ -1903,6 +1903,7 @@ body.staff .region-tab:hover{background:rgba(0,0,0,.04)}
 .fbx-ta i{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:13px;color:#70757f}
 .fbx-done{margin:12vh 0 20px;padding:30px 20px}.fbx-done p{margin:0;font-size:16px;line-height:1.6;color:#3d424d}
 .fbx-tick{width:64px;height:64px;margin:8px auto 14px;border-radius:50%;background:#4e7f70;color:#fff;font-size:36px;line-height:64px}
+.fbx-send.fbx-home{background:#d32f2f}
 .fbx-msg{min-height:22px;margin:10px 0;text-align:center;font-size:14px}
 .fbx-send{width:100%;padding:15px;border:0;border-radius:10px;background:#6f5948;color:#fff;font-size:17px}.fbx-send:disabled{opacity:.6;cursor:default}
 .cv-sheet{position:fixed;inset:0;z-index:2000;display:none}.cv-sheet.open{display:block}
@@ -8465,14 +8466,13 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       '<div class="fbx-msg" role="status"></div><button type="button" class="fbx-send" data-a="ok" disabled>Gönder</button></div>';
     document.body.appendChild(bg);
     const ta = bg.querySelector('textarea'), say = t => { bg.querySelector('.fbx-msg').textContent = t; };
-    let star = 0, back = 0;
-    const home = () => { clearTimeout(back); if(!bg.isConnected) return; bg.remove(); cView = 'home'; try{ $id('cSearch').value = ''; renderCustomer(); }catch(_){} window.scrollTo(0, 0); };
-    // Teşekkür ekranı 8 saniye kalır, sonra ana menüye döner.
+    let star = 0;
+    const home = () => { if(!bg.isConnected) return; bg.remove(); cView = 'home'; try{ $id('cSearch').value = ''; renderCustomer(); }catch(_){} window.scrollTo(0, 0); };
+    // Teşekkür ekranı, müşteri "Ana menüye dön" deyene kadar kalır.
     const thanks = n => {
       bg.dataset.ok = '1'; bg.scrollTop = 0;
       bg.querySelector('.fbx-in').innerHTML = '<div class="fbx-card fbx-done" role="status"><div class="fbx-logo">' + logoSVG('full').replace(/lgR/g, 'lgRfb') + '</div><div class="fbx-tick">✓</div><h3>Onaylandı</h3><p>' + FB_THANKS[n - 1] + '</p></div>' +
-        '<button type="button" class="fbx-send" data-a="x">Ana menüye dön</button>';
-      back = setTimeout(home, 8000);
+        '<button type="button" class="fbx-send fbx-home" data-a="x">Ana menüye dön</button>';
     };
     ta.addEventListener('input', () => { bg.querySelector('.fbx-ta i').textContent = ta.value.length + '/200'; });
     bg.addEventListener('click', e => {
