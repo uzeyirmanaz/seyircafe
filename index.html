@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-36">
+<meta name="build" content="20270126-37">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -5200,9 +5200,9 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   // GitHub, depoda 60 gün değişiklik olmazsa gece işini durdurabilir: 50–59. günlerde Admin ve Yönetici günde bir kez uyarılır.
   async function repoWarn(){
     try{
-      if(!staffMode || !fbCan() || !/\.github\.io$/.test(location.hostname)) return;
+      if(!staffMode || !fbCan() || !/\.(github\.io|web\.app|firebaseapp\.com)$/.test(location.hostname)) return;
       const today = new Date().toDateString(); if(localStorage.getItem('posRepoChk') === today) return;
-      const repo = location.hostname.split('.')[0] + '/' + location.pathname.split('/')[1];
+      const repo = /\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] + '/' + location.pathname.split('/')[1] : 'uzeyirmanaz/seyircafe';
       const r = await fetch('https://api.github.com/repos/' + repo + '/commits?per_page=1', { cache: 'no-cache' }); if(!r.ok) return;
       const days = Math.floor((Date.now() - Date.parse((await r.json())[0].commit.committer.date)) / 86400000);
       localStorage.setItem('posRepoChk', today);
@@ -10442,7 +10442,8 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   // ---- garson uygulaması: personel girişinden sonra Android'de APK indirme düğmesi ----
   (function(){
     if(!/Android/i.test(navigator.userAgent) || /SeyirGarson/.test(navigator.userAgent) || !/^https?:/.test(location.protocol)) return;
-    const APK = 'seyir-garson.apk';   // index.html ile aynı klasöre yüklenir; dosya yoksa düğme görünmez
+    // Firebase adresinde .apk / .exe barındırılamaz: oradan GitHub deposundaki dosya indirilir; dosya yoksa düğme görünmez
+    const APK = (/\.(web\.app|firebaseapp\.com)$/.test(location.hostname) ? 'https://raw.githubusercontent.com/uzeyirmanaz/seyircafe/main/' : '') + 'seyir-garson.apk';
     let box = null, has = false, closed = false;
     fetch(APK, { method: 'HEAD', cache: 'no-store' }).then(r => { has = r.ok && !/text\/html/i.test(r.headers.get('content-type') || ''); }).catch(() => {});
     setInterval(() => {
@@ -10457,8 +10458,9 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   })();
 
   // ---- bilgisayara uygulama olarak yükleme ----
+  function exeUrl(){ return (/\.(web\.app|firebaseapp\.com)$/.test(location.hostname) ? 'https://raw.githubusercontent.com/uzeyirmanaz/seyircafe/main/' : '') + 'SeyirCafe-Kurulum.exe'; }
   async function pcInstall(){
-    if(window.__winExe){ const a = document.createElement('a'); a.href = 'SeyirCafe-Kurulum.exe'; a.download = 'SeyirCafe-Kurulum.exe'; document.body.appendChild(a); a.click(); a.remove(); return; }
+    if(window.__winExe){ const a = document.createElement('a'); a.href = exeUrl(); a.download = 'SeyirCafe-Kurulum.exe'; document.body.appendChild(a); a.click(); a.remove(); return; }
     const ev = window.__bip;
     if(ev){ window.__bip = null; try{ ev.prompt(); await ev.userChoice; }catch(e){} return; }
     await uiConfirm('Chrome: sağ üstteki ⋮ menüsü → “Yayınla, kaydet ve paylaş” → “Sayfayı uygulama olarak yükle”.\n\nEdge: ⋯ menüsü → “Uygulamalar” → “Bu siteyi uygulama olarak yükle”.\n\nYükledikten sonra masaüstündeki SEYİR CAFE simgesinden açın; ilk girişten sonra şifre sorulmaz.');
@@ -10466,7 +10468,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   (function(){
     if(window.__isApp || /Android|iPhone|iPad/i.test(navigator.userAgent) || !/^https?:/.test(location.protocol) || window.__cfgId) return;
     document.body.classList.add('can-install');
-    if(/Windows/i.test(navigator.userAgent)) fetch('SeyirCafe-Kurulum.exe', { method: 'HEAD', cache: 'no-store' }).then(r => {
+    if(/Windows/i.test(navigator.userAgent)) fetch(exeUrl(), { method: 'HEAD', cache: 'no-store' }).then(r => {
       if(!r.ok || /text\/html/i.test(r.headers.get('content-type') || '')) return;
       window.__winExe = true; try{ closed = localStorage.getItem('posExeNo') === '1'; }catch(e){ closed = false; } if(box){ box.remove(); box = null; }
       const m = document.querySelector('[data-um="install"]'); if(m) m.lastChild.textContent = 'Windows programını indir';

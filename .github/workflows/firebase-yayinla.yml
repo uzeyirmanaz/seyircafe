@@ -1,0 +1,34 @@
+name: Firebase'e yayınla
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  # Gece görsel kopyalama işi kendi kaydettiği dosyalar için "push" tetiklemez; bittiğinde buradan yayınlanır
+  workflow_run:
+    workflows: ["Menü görsellerini kopyala", "Garson APK", "Windows programi"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-yayinla
+
+jobs:
+  yayinla:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Yayınla
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::warning::FIREBASE_SERVICE_ACCOUNT sırrı eklenmemiş; yayın atlandı"; exit 0; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@14 deploy --only hosting --project seyirsistem-6fdb7 --non-interactive
