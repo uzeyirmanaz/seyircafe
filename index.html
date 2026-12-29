@@ -3452,17 +3452,18 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 
   // ---- quick-add from the menu (mirrors Menü/Ürünler categories) ----
   let olOpen = '';   // adisyonda işlemleri açık olan satır
-  let mpActiveCat = 0, mpSub = -1, mpList = [], mpDraft = [], mpVoices = [], outVoices = [];
+  let mpActiveCat = 0, mpActiveName = '', mpSub = -1, mpList = [], mpDraft = [], mpVoices = [], outVoices = [];
   const mpEl = id => document.getElementById(id);
   const draftCount = () => mpDraft.reduce((a, i) => a + i.qty, 0);
   const draftTotal = () => Math.round(mpDraft.reduce((a, i) => a + i.qty * i.unit, 0) * 100) / 100;
   function renderMenuPicker(){
-    const groups = menuGroups(categories); if(mpActiveCat >= groups.length) mpActiveCat = 0;
+    const groups = menuGroups(categories), at = groups.findIndex(g => g.name === mpActiveName); if(at >= 0) mpActiveCat = at; if(mpActiveCat >= groups.length) mpActiveCat = 0;
     const q = mpEl('mpSearch').value.trim().toLocaleLowerCase('tr-TR'), saved = carts[currentCartKey] || [];
     const tabs = mpEl('mpTabs'); tabs.innerHTML = '';
     groups.forEach((g, i) => { const t = document.createElement('div'); t.className = 'mp-tab mp-cat' + (i === mpActiveCat && !q ? ' active' : ''); t.innerHTML = catVis(g) + '<span class="lb">' + esc(g.name) + '</span>';
-      t.addEventListener('click', () => { mpActiveCat = i; mpSub = -1; mpEl('mpSearch').value = ''; renderMenuPicker(); }); tabs.appendChild(t); });
+      t.addEventListener('click', () => { mpActiveCat = i; mpActiveName = g.name; mpSub = -1; mpEl('mpSearch').value = ''; renderMenuPicker(); }); tabs.appendChild(t); });
     const g0 = groups[mpActiveCat] || { subs: [] }, subsEl = mpEl('mpSubs'); subsEl.innerHTML = '';
+    if(mpSub >= 0 && !g0.subs.some(sb => sb.idx === mpSub)) mpSub = -1;   // başka kategoriden kalan alt seçim listeyi boşaltmasın
     if(!q && g0.subs.length > 1){ [{ idx: -1, label: 'Tümü' }].concat(g0.subs).forEach(sb => { const t = document.createElement('div'); t.className = 'mp-tab' + (sb.idx === mpSub ? ' active' : ''); t.textContent = sb.label;
       t.addEventListener('click', () => { mpSub = sb.idx; renderMenuPicker(); }); subsEl.appendChild(t); }); subsEl.style.display = ''; } else subsEl.style.display = 'none';
     mpList = q ? orderedCats().flatMap(c => c.products).filter(p => p.name.toLocaleLowerCase('tr-TR').includes(q)) : g0.subs.filter(sb => mpSub < 0 || sb.idx === mpSub).flatMap(sb => sb.cat.products);
@@ -7678,7 +7679,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     ensurePayTypes();
     regions.forEach(r => r.tables.forEach(n => { if(!carts['table_' + n]) carts['table_' + n] = []; if(!tableLabels[n]) tableLabels[n] = 'Masa ' + n; }));
     activeRegion = Math.min(activeRegion, regions.length - 1); smActiveRegion = Math.min(smActiveRegion, regions.length - 1);
-    activeCatIndex = Math.min(activeCatIndex, categories.length - 1); mpActiveCat = 0;
+    activeCatIndex = Math.min(activeCatIndex, categories.length - 1);   // ürün seçme ekranındaki kategori yerinde kalır
     lastSavedAt = Math.max(lastSavedAt, s.savedAt || 0);
     uiReady = false; applySettings(); lastSaved = fullStr();
     if(persist){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(Object.assign(JSON.parse(lastSaved), { savedAt: s.savedAt || Date.now(), dev: s.dev || DEV }))); }catch(e){} }
