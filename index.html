@@ -3125,6 +3125,21 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   const tableGuest = {};
   const tname = n => tableGuest[n] || tableLabels[n] || ('Masa ' + n);
   const _e = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  // Sunucudan gelen sayı alanlarında yazı olursa sayıya çevrilir (araya kod yazılamasın).
+  const NUM_FIELDS = ['qty', 'unit', 'sent', 'amount', 'total', 'gross', 'waived', 'guests', 'balance', 'no', 'price', 'sales', 'cash', 'card', 'open', 'orders', 'expense', 'kdv', 'counted', 'expected', 'diff', 'ts', 'created', 'at', 'adNo'];
+  function numFix(o){
+    if(!o || typeof o !== 'object') return o;
+    NUM_FIELDS.forEach(f => { if(typeof o[f] === 'string' && o[f] !== '') o[f] = Number(o[f]) || 0; });
+    ['items', 'lines', 'pays', 'types'].forEach(f => { if(o[f] && typeof o[f] === 'object') Object.values(o[f]).forEach(x => numFix(x)); });
+    return o;
+  }
+  function dataClean(s){
+    const vals = x => (x && typeof x === 'object') ? Object.values(x) : [];
+    vals(s.carts).forEach(c => vals(c).forEach(numFix));
+    vals(s.extOrders).forEach(numFix); vals(s.paymentHistoryByKey).forEach(h => vals(h).forEach(numFix)); vals(s.customers).forEach(numFix);
+    ['adisyonNoByKey', 'guestsByKey', 'paidByKey', 'orderOpenedAt'].forEach(k => { const m = s[k]; if(m && typeof m === 'object') Object.keys(m).forEach(i => { if(typeof m[i] === 'string') m[i] = Number(m[i]) || 0; }); });
+    vals(s.regions).forEach(r => { if(r && r.tables) r.tables = vals(r.tables).map(Number).filter(n => Number.isFinite(n)); });
+  }
   const cellName = n => tableGuest[n] ? _e(tableGuest[n]) + '<span class="bn">' + _e(tableLabels[n] || ('Masa ' + n)) + '</span>' : _e(tableLabels[n] || ('Masa ' + n));
   let regions = [
     { name: 'Salon', tables: [1,2,3,4,5,6] },
@@ -3272,7 +3287,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       if(!regionAllowed(r)) return;
       const t = document.createElement('div');
       t.className = 'region-tab' + (idx === smActiveRegion ? ' active' : '');
-      t.innerHTML = r.name + ' <span class="badge">' + smRegionCounts(r) + '</span>';
+      t.innerHTML = _e(r.name) + ' <span class="badge">' + smRegionCounts(r) + '</span>';
       t.addEventListener('click', () => { smActiveRegion = idx; renderSmRegionTabs(); renderSmTableGrid(); });
       wrap.appendChild(t);
     });
@@ -3355,7 +3370,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   let adisyonSeq = 0;
   const adisyonNoByKey = {};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const fmtTL = v => '₺' + v.toLocaleString('tr-TR', {minimumFractionDigits:2});
+  const fmtTL = v => '₺' + (+v || 0).toLocaleString('tr-TR', {minimumFractionDigits:2});
 
   function afterOrderChange(){ try{ cleanTempRegion(); }catch(e){}
     if(currentCartKey && currentCartKey.startsWith('table_') && !(carts[currentCartKey] || []).length) delete tableGuest[+currentCartKey.slice(6)];
@@ -4566,7 +4581,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     liste.forEach(g => {
       const row = document.createElement('div');
       row.className = 'prow';
-      row.innerHTML = '<span class="pic">🧾</span><div class="pmain"><b>' + g.name + '</b><span>' + g.date + '</span></div>' +
+      row.innerHTML = '<span class="pic">🧾</span><div class="pmain"><b>' + _e(g.name) + '</b><span>' + _e(g.date) + '</span></div>' +
         '<span class="pval">₺' + g.amount.toLocaleString('tr-TR', {minimumFractionDigits:2}) + '</span>';
       const d = document.createElement('span'); d.className = 'link-btn'; d.textContent = '🗑';
       d.onclick = async () => { if(await uiConfirm('Gider silinsin mi?')){ const ix = giderler.findIndex(x => x === g || (x.ts === g.ts && x.name === g.name && x.amount === g.amount)); if(ix >= 0) privDrop(() => giderler.splice(ix, 1)); renderGiderler(); } };
@@ -6204,7 +6219,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function kLines(id, k, canAct){
     const groups = groupLines(arr(k.items)), many = groups.length > 1;
     return groups.map(g => { const n = noteSum(g.list), left = kLeft(g), done = Math.round((g.qty - left) * 100) / 100;
-      const btn = canAct && left > 0 && (many || left > 1) ? '<span class="k-ib">' + (left > 1 ? '<button type="button" class="one" data-a="dl" data-n="1" data-id="' + id + '" data-k="' + esc(g.key) + '">1 tane</button>' : '') + '<button type="button" data-a="dl" data-n="all" data-id="' + id + '" data-k="' + esc(g.key) + '">✓ Teslim</button></span>' : '';
+      const btn = canAct && left > 0 && (many || left > 1) ? '<span class="k-ib">' + (left > 1 ? '<button type="button" class="one" data-a="dl" data-n="1" data-id="' + _e(id) + '" data-k="' + esc(g.key) + '">1 tane</button>' : '') + '<button type="button" data-a="dl" data-n="all" data-id="' + _e(id) + '" data-k="' + esc(g.key) + '">✓ Teslim</button></span>' : '';
       return '<div class="k-item' + (left <= 0 ? ' done' : '') + '"><div><span class="k-nm">' + g.qty + '× ' + esc(g.name) + '</span>' + (left <= 0 ? ' <em>✔ teslim edildi</em>' : done > 0 ? ' <em>' + done + ' teslim · ' + left + ' kaldı</em>' : '') + (n ? '<div class="k-nt">📝 ' + esc(n) + '</div>' : '') + '</div>' + btn + '</div>'; }).join('');
   }
   function kDeliver(id, key, count){
@@ -6230,10 +6245,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     $id('kitchenList').innerHTML = f.length ? (kc && nUn ? '<div class="k-alert">🔔 ' + nUn + ' yeni sipariş — "Okudum Anladım" a basana kadar uyarı sesi devam eder</div>' : '') + f.map(([id, k]) => {
       const un = isUnread(k), who = k.src === 'müşteri' ? 'Müşteri (QR)' : (k.by || 'Personel');
       const acts = !kc ? '<div class="k-st">' + (un ? '⏳ Henüz okunmadı' : k.status === 'hazir' ? '✔ Hazır' : '👁 Okundu · hazırlanıyor') + '</div>'
-        : '<div class="acts">' + (un ? '<button class="b-read" data-id="' + id + '" data-a="ack">👁 Okudum Anladım</button>' : k.status === 'hazir' ? '<button class="b-no" data-id="' + id + '" data-a="del">Teslim Edildi</button>' : !k.items ? '<button class="b-ok" data-id="' + id + '" data-a="del">✓ Tamam, kaldır</button>' : '<button class="b-ok" data-id="' + id + '" data-a="ready">✔ Hazır</button>') + '</div>';
+        : '<div class="acts">' + (un ? '<button class="b-read" data-id="' + _e(id) + '" data-a="ack">👁 Okudum Anladım</button>' : k.status === 'hazir' ? '<button class="b-no" data-id="' + _e(id) + '" data-a="del">Teslim Edildi</button>' : !k.items ? '<button class="b-ok" data-id="' + _e(id) + '" data-a="del">✓ Tamam, kaldır</button>' : '<button class="b-ok" data-id="' + _e(id) + '" data-a="ready">✔ Hazır</button>') + '</div>';
       return '<div class="k-card ' + (k.status === 'hazir' ? 'hazir ' : '') + (un ? 'new' : '') + '"><b>' + esc(k.label) + '</b> ' + (k.grp ? '<span class="tag">' + esc(k.grp) + '</span>' : !k.items ? '<span class="tag">🎤 Sesli not</span>' : '') + ' <span class="tag who">👤 ' + esc(who) + '</span><span class="k-timer' + kTimeCls(k.ts) + '" data-ts="' + (+k.ts || 0) + '">⏱ ' + kElapsed(k.ts) + '</span>' +
         kLines(id, k, kc && !un) +
-        arr(k.voices).map((v, i) => v ? '<button type="button" class="vn-play" data-a="play" data-id="' + id + '" data-v="' + i + '">▶ Sesli not · ' + vnTime(v.d) + (v.about ? ' · ' + esc(v.about) : '') + '</button>' : '').join('') +
+        arr(k.voices).map((v, i) => v ? '<button type="button" class="vn-play" data-a="play" data-id="' + _e(id) + '" data-v="' + i + '">▶ Sesli not · ' + vnTime(v.d) + (v.about ? ' · ' + esc(v.about) : '') + '</button>' : '').join('') +
         (k.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(k.note) + '</div>' : '') + acts + '</div>';
     }).join('') : '<p style="color:var(--ink-faint);">Bekleyen mutfak siparişi yok.</p>';
     kAlarmSync();
@@ -6304,7 +6319,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     filtered.forEach(key => {
       const label = orderLabel(key), card = document.createElement('div'); card.className = 'sm-order-card';
       card.innerHTML = '<div class="oc-top"><div class="oc-avatar">' + (key.startsWith('table_') ? '🍽️' : (extOrders[key].type === 'paket' ? '📦' : '🛍️')) + '</div><div><div class="oc-name">' + esc(label) + '</div>' +
-        '<div class="oc-timer" data-timer-key="' + key + '">' + fmtElapsed(Date.now() - orderOpenedAt[key]) + '</div></div><div class="oc-no">#' + (adisyonNoByKey[key] || '—') + '</div></div>' +
+        '<div class="oc-timer" data-timer-key="' + _e(key) + '">' + fmtElapsed(Date.now() - orderOpenedAt[key]) + '</div></div><div class="oc-no">#' + (adisyonNoByKey[key] || '—') + '</div></div>' +
         (byNames(carts[key]).length ? '<div class="oc-by">👤 ' + byNames(carts[key]).map(esc).join(', ') + '</div>' : '') + '<div class="oc-total">' + fmtTL(cartTotal(key)) + '</div>';
       card.addEventListener('click', () => openOrder(key, label, key.startsWith('table_') ? 'siparis-masa' : 'paketler'));
       body.appendChild(card);
@@ -6328,9 +6343,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     el.innerHTML = rows.length ? rows.map(([k, o]) => {
       const items = carts[k] || [], cnt = items.reduce((s, i) => s + i.qty, 0);
       const st = o.st === 'yolda' ? '🛵 Yolda' + (o.courier ? ' · ' + esc(o.courier) : '') : o.st === 'hazir' ? '✔ Hazır' : '👨‍🍳 Hazırlanıyor';
-      const nx = !act ? '' : o.type === 'paket' ? (o.st === 'yolda' ? '' : '<span class="link-btn" data-pk="next" data-k="' + k + '">🛵 Yola Çıktı</span>') : (o.st === 'hazir' ? '' : '<span class="link-btn" data-pk="next" data-k="' + k + '">✔ Hazır</span>');
+      const nx = !act ? '' : o.type === 'paket' ? (o.st === 'yolda' ? '' : '<span class="link-btn" data-pk="next" data-k="' + _e(k) + '">🛵 Yola Çıktı</span>') : (o.st === 'hazir' ? '' : '<span class="link-btn" data-pk="next" data-k="' + _e(k) + '">✔ Hazır</span>');
       return '<div class="prow" style="flex-wrap:wrap;gap:6px;"><span class="pic">' + (o.type === 'paket' ? '📦' : '🛍️') + '</span><div class="pmain" style="min-width:170px;flex:1;"><b>' + esc(o.name) + '</b><span>' + esc(o.phone || '') + (o.address ? ' · ' + esc(o.address) : '') + '</span><span>' + cnt + ' ürün · ' + hhmm(o.created) + ' · ' + st + '</span></div>' +
-        '<span class="pval">' + money(remainingForKey(k)) + '</span><span class="link-btn" data-pk="open" data-k="' + k + '">Aç</span>' + nx + '<span class="link-btn" data-pk="del" data-k="' + k + '">🗑</span></div>';
+        '<span class="pval">' + money(remainingForKey(k)) + '</span><span class="link-btn" data-pk="open" data-k="' + _e(k) + '">Aç</span>' + nx + '<span class="link-btn" data-pk="del" data-k="' + _e(k) + '">🗑</span></div>';
     }).join('') : '<p style="color:var(--ink-faint);padding:12px;">Açık ' + (pkTab === 'paket' ? 'paket' : 'gel-al') + ' siparişi yok.</p>';
     $id('btnYeniExt').style.display = can('orders') ? '' : 'none';
   }
@@ -6955,7 +6970,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   const STORE_KEY = 'posAppV2', THEME_KEY = 'posTheme', DEV = 'd' + Math.random().toString(36).slice(2, 8);
   let lastSaved = '', lastSavedAt = 0, storageOK = true, warned = false, stateLoaded = false;
   const LISTKEYS = ['birimler', 'ozellikler', 'kdv', 'indirimler', 'odenmezler', 'zayi'];
-  function money(v){ return '₺' + v.toLocaleString('tr-TR', { minimumFractionDigits: 2 }); }
+  function money(v){ return '₺' + (+v || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 }); }
 
   function seedLists(){
     LISTKEYS.forEach(k => {
@@ -7258,7 +7273,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   let adminReady = false, lastPriv = '';
   function privGet(k){ return ({ saleLog, payLog, giderler, dayReports, colLog, waiveLog, cancelLog, auditLog })[k]; }
   function privSet(k, v){
-    if(Array.isArray(v)) v = v.filter(x => x != null);
+    if(Array.isArray(v)){ v = v.filter(x => x != null); v.forEach(numFix); }
     switch(k){
       case 'saleLog': saleLog = v; break; case 'payLog': payLog = v; break; case 'giderler': giderler = v; break; case 'dayReports': dayReports = v; break;
       case 'colLog': colLog = v; break; case 'waiveLog': waiveLog = v; break; case 'cancelLog': cancelLog = kpKeepCancels(cancelLog, v); break; case 'closedAt': closedAt = v; break;
@@ -7545,6 +7560,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function custShow(){
     if(!custSrv) return false;
     const next = custQ.reduce(custApply, custSrv);
+    next.forEach(numFix);
     const changed = !eqV(next, customers);
     if(changed) customers = next;
     custBase = recCopy(next); custStore();
@@ -7631,6 +7647,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function applyState(s, persist){
     auditBase = null;   // dışarıdan gelen değişiklikler bu cihazın işlemi sayılmasın
     if(!s || typeof s !== 'object') return;
+    dataClean(s);
     const fill = (t, d) => { Object.keys(t).forEach(k => delete t[k]); Object.assign(t, d && typeof d === 'object' ? d : {}); };
     fill(carts, s.carts); fill(tableLabels, s.tableLabels); fill(tableGuest, s.tableGuest); fill(orderOpenedAt, s.orderOpenedAt); fill(adisyonNoByKey, s.adisyonNoByKey); fill(discountByKey, s.discountByKey); fill(guestsByKey, s.guestsByKey);
     if(Array.isArray(s.regions) && s.regions.length) regions = s.regions.filter(x => x != null);
@@ -8072,7 +8089,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(ks.some(k => k.status === 'hazirlaniyor')) return '👁 Hazırlanıyor';
     return '';
   }
-  function tcExtra(n){ try{ const key = 'table_' + n, c = carts[key] || []; if(!c.length) return ''; const t0 = orderOpenedAt[key], mins = t0 ? Math.max(0, Math.floor((Date.now() - t0) / 60000)) : null, by = (c.find(i => i && i.by) || {}).by; return (by ? '<span class="mc-garson">' + esc(by) + '</span>' : '') + (mins != null ? '<span class="mc-timer">' + mins + ' dk</span>' : ''); }catch(e){ return ''; } }
+  function tcExtra(n){ try{ const key = 'table_' + n, c = carts[key] || []; if(!c.length) return ''; const t0 = orderOpenedAt[key], mins = t0 ? Math.max(0, Math.floor((Date.now() - t0) / 60000)) : null, by = (c.find(i => i && i.by) || {}).by; return (by ? '<span class="mc-garson">' + _e(by) + '</span>' : '') + (mins != null ? '<span class="mc-timer">' + mins + ' dk</span>' : ''); }catch(e){ return ''; } }
   function stgHtml(n){ const s = kStage(n); return s ? '<span class="stg">' + s + '</span>' : ''; }
 
   // ---- İstekler Kutusu: yapay zekânın yakaladığı eksik özellik talepleri (yalnızca admin) ----
