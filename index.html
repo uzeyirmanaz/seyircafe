@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-43">
+<meta name="build" content="20270126-44">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2218,6 +2218,11 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   .cb-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eee;font-size:.95rem}.cb-row b{white-space:nowrap}
   .cb-tot{font-size:1.15rem;font-weight:800;border-bottom:0}
   .cb-ok{margin-top:10px;width:100%}
+#screen-ciro .ct-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#screen-ciro .ct-pill{padding:9px 2px;white-space:nowrap;margin:0}
+#screen-ciro .ct-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#screen-ciro .ct-range label,#screen-ciro .ct-range input{min-width:0;width:100%;box-sizing:border-box}
+#screen-ciro .ct-kpi.main{grid-column:1/-1}
 </style>
 </head>
 <body data-theme="light">
@@ -2998,12 +3003,11 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         <!-- CİRO TAKİBİ -->
         <div class="screen" id="screen-ciro">
           <div class="panel-card">
-            <div class="panel-head"><div class="pi">📈</div><div><h2>Ciro Takibi</h2><p>Günlük, aylık, yıllık veya seçtiğiniz tarih aralığında ciro, gider ve net kazanç</p></div><button class="btn-mini" id="ctCsv">⬇ CSV</button></div>
+            <div class="panel-head"><div class="pi">📈</div><div><h2>Ciro Takibi</h2><p>Seçtiğiniz tarih aralığında ciro, gider ve net kazanç</p></div><button class="btn-mini" id="ctCsv">⬇ CSV</button></div>
             <div class="ct-pills" id="ctPills"></div>
             <div class="ct-range">
               <label>Başlangıç<input type="date" id="ctFrom"></label>
               <label>Bitiş<input type="date" id="ctTo"></label>
-              <div class="ct-seg" id="ctSeg" role="group" aria-label="Gruplama"><button data-g="day">Günlük</button><button data-g="month">Aylık</button><button data-g="year">Yıllık</button></div>
             </div>
           </div>
           <div class="ct-kpis" id="ctKpis"></div>
@@ -9778,9 +9782,9 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   // CİRO TAKİBİ — gün / ay / yıl / özel aralık (işletme günü = Ayarlar'daki gün başlangıcına göre)
   // Ciro = alınan ödemelerin toplamı (Gün Sonu "Toplam satış" ile aynı). Net = ciro − açık hesap − gider.
   // =====================================================================
-  const CT_PRE = [['today', 'Bugün'], ['yest', 'Dün'], ['d7', 'Son 7 gün'], ['week', 'Bu hafta'], ['d30', 'Son 30 gün'], ['month', 'Bu ay'], ['pmonth', 'Geçen ay'], ['year', 'Bu yıl'], ['pyear', 'Geçen yıl'], ['all', 'Tümü']];
+  const CT_PRE = [['today', 'Bugün'], ['yest', 'Dün'], ['d7', 'Son 7 gün'], ['d30', 'Son 1 ay']];
   const CT_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], CT_DAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-  let ctPreset = 'month', ctGroup = '', ctLast = null;
+  let ctPreset = 'd30', ctLast = null;
   const ct2 = n => String(n).padStart(2, '0');
   const ctKey = d => d.getFullYear() + '-' + ct2(d.getMonth() + 1) + '-' + ct2(d.getDate());
   const ctDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
@@ -9841,8 +9845,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     if(reset && !$id('ctFrom').value){ const r = ctPresetRange(ctPreset); $id('ctFrom').value = r[0]; $id('ctTo').value = r[1]; }
     $id('ctPills').innerHTML = CT_PRE.map(p => '<button type="button" class="ct-pill' + (ctPreset === p[0] ? ' on' : '') + '" data-p="' + p[0] + '">' + p[1] + '</button>').join('');
     let a = $id('ctFrom').value, b = $id('ctTo').value; if(!a || !b) return; if(a > b){ const t = a; a = b; b = t; $id('ctFrom').value = a; $id('ctTo').value = b; }
-    const nd = ctDiff(a, b) + 1, auto = nd <= 62 ? 'day' : nd <= 800 ? 'month' : 'year', g = ctGroup || auto;
-    document.querySelectorAll('#ctSeg button').forEach(x => x.classList.toggle('on', x.dataset.g === g));
+    const nd = ctDiff(a, b) + 1, g = nd <= 62 ? 'day' : nd <= 800 ? 'month' : 'year';
     const D = ctData(), T = ctSum(D, a, b), pa = ctAdd(a, -nd), pb = ctAdd(a, -1), PV = ctSum(D, pa, pb), B = ctBuckets(D, a, b, g);
     const dl = (v, pv) => pv > 0 ? '<em class="' + (v >= pv ? 'up' : 'dn') + '">' + (v >= pv ? '▲ ' : '▼ ') + Math.abs((v - pv) / pv * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + '% önceki dönem (' + money(pv) + ')</em>' : '<em>Önceki dönemde veri yok</em>';
     const mt = otherMethods(T.m);
@@ -9861,9 +9864,8 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       '</tbody><tfoot><tr><td>Toplam</td><td>' + money(T.sales) + '</td><td>' + money(T.cash) + '</td>' + mt.map(k => '<td>' + money(T.m[k] || 0) + '</td>').join('') + '<td>' + money(T.open) + '</td><td>' + money(T.exp) + '</td><td>' + money(T.net) + '</td><td>' + T.n + '</td></tr></tfoot></table>';
     ctLast = { B, T, a, b, g, mt };
   }
-  $id('ctPills').addEventListener('click', e => { const bt = e.target.closest('[data-p]'); if(!bt) return; ctPreset = bt.dataset.p; ctGroup = ''; const r = ctPresetRange(ctPreset); $id('ctFrom').value = r[0]; $id('ctTo').value = r[1]; renderCiro(); });
-  ['ctFrom', 'ctTo'].forEach(i => $id(i).addEventListener('change', () => { ctPreset = ''; ctGroup = ''; renderCiro(); }));
-  $id('ctSeg').addEventListener('click', e => { const bt = e.target.closest('[data-g]'); if(!bt) return; ctGroup = bt.dataset.g; renderCiro(); });
+  $id('ctPills').addEventListener('click', e => { const bt = e.target.closest('[data-p]'); if(!bt) return; ctPreset = bt.dataset.p; const r = ctPresetRange(ctPreset); $id('ctFrom').value = r[0]; $id('ctTo').value = r[1]; renderCiro(); });
+  ['ctFrom', 'ctTo'].forEach(i => $id(i).addEventListener('change', () => { ctPreset = ''; renderCiro(); }));
   $id('ctChart').addEventListener('pointermove', e => {
     const h = e.target.closest && e.target.closest('.ct-hit'), tip = $id('ctTip'); if(!tip) return;
     if(!h || !ctLast){ tip.style.display = 'none'; return; }
