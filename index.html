@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-41">
+<meta name="build" content="20270126-42">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1911,6 +1911,10 @@ body.staff .region-tab:hover{background:rgba(0,0,0,.04)}
 .cv-sheet-box{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#f6faf8,#fff 40%);border-radius:26px 26px 0 0;padding:14px 18px calc(env(safe-area-inset-bottom) + 26px);font-family:'Roboto',system-ui,sans-serif;color:#1f2b27;animation:cvUp .22s ease-out}
 @keyframes cvUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .cv-grab{width:46px;height:5px;border-radius:3px;background:#cfd8d4;margin:0 auto 10px}
+.cv-wf{position:absolute;top:14px;left:14px;width:34px;height:34px;padding:0;border-radius:50%;border:0;background:#e7eeeb;color:#4a5a54;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cv-wf svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.cv-wf circle{fill:currentColor}
+.cv-wfmsg{position:absolute;top:22px;left:56px;right:56px;font-size:13px;font-weight:600;color:#2f6b5a;user-select:all}
+#cvInfoBody{padding-top:30px}
 .cv-x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:#e7eeeb;color:#4a5a54;font-size:15px;cursor:pointer}
 .cv-h3{margin:14px 0 12px;font-size:20px;font-weight:700}
 .cvi-logo{width:min(220px,60%);margin:6px auto 8px;background:none}
@@ -2237,7 +2241,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         <button type="button" id="cvNavLang"><i class="cv-flag" id="cvFlag">TR</i></button>
       </nav>
     </div>
-    <div class="cv-sheet" id="cvInfo"><div class="cv-sheet-bg" data-close="1"></div><div class="cv-sheet-box"><div class="cv-grab"></div><button type="button" class="cv-x" data-close="1" aria-label="Kapat">✕</button><div id="cvInfoBody"></div></div></div>
+    <div class="cv-sheet" id="cvInfo"><div class="cv-sheet-bg" data-close="1"></div><div class="cv-sheet-box"><div class="cv-grab"></div><button type="button" class="cv-wf" id="cvWf" aria-label="Wi-Fi şifresini kopyala" style="display:none"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.8 12.6a9.3 9.3 0 0 1 12.4 0"/><path d="M9 16a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1.2"/></svg></button><span class="cv-wfmsg" id="cvWfMsg" role="status"></span><button type="button" class="cv-x" data-close="1" aria-label="Kapat">✕</button><div id="cvInfoBody"></div></div></div>
     <div class="cv-sheet" id="cvMenu"><div class="cv-sheet-bg" data-close="1"></div><div class="cv-sheet-box"><div class="cv-grab"></div><button type="button" class="cv-x" data-close="1" aria-label="Kapat">✕</button><div id="cvMenuBody"></div></div></div>
     <div class="cv-sheet" id="cvLangSheet"><div class="cv-sheet-bg" data-close="1"></div><div class="cv-sheet-box"><div class="cv-grab"></div><button type="button" class="cv-x" data-close="1" aria-label="Kapat">✕</button><h3 class="cv-h3">Dil / Language</h3><div class="c-langs" id="cLang" style="display:none"></div></div></div>
   </div>
@@ -8434,8 +8438,6 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const w = wifiInfo(), soc = pubSocial().filter(x => x && /^https?:\/\//i.test(x.u || ''));
     const COL = { instagram: 'linear-gradient(135deg,#f9a03c,#e1306c 55%,#833ab4)', facebook: '#1877f2', tripadvisor: '#00a680', maps: '#4285f4', whatsapp: '#25d366', youtube: '#ff0000', tiktok: '#111', x: '#111', twitter: '#111', web: '#4e7f70' };
     let h = '<div class="cvi-logo">' + logoSVG('full').replace(/lgR/g, 'lgRi') + '</div><h2 class="cvi-name">' + esc(name) + '</h2>';
-    if(w.on) h += '<div class="cvi-card"><div class="cvi-row"><span class="cvi-ico">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.8 12.6a9.3 9.3 0 0 1 12.4 0"/><path d="M9 16a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor"/></svg>' + '</span><b>Wi-Fi</b>' + (w.nm ? '<button type="button" class="cvi-chip" id="cviWifiQr">QR ile bağlan</button>' : '') + '</div>' +
-      '<div class="cvi-wifi">' + (w.nm ? '<div><small>AĞ ADI</small><b>' + esc(w.nm) + '</b></div>' : '') + '<div class="cvi-pw"><div><small>ŞİFRE</small><b>' + esc(w.pw) + '</b></div><button type="button" id="cviCopy">Kopyala</button></div></div></div>';
     if(soc.length) h += '<div class="cvi-sec"><span>BİZİ TAKİP ET</span></div><div class="cvi-soc">' + soc.map(x => '<a href="' + escA(x.u) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escA(x.t) + '" style="background:' + (COL[x.k] || '#4e7f70') + '">' + (socDef(x.k).i || '') + '</a>').join('') + '</div>';
     const hours = String(src.infoHours || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => s.split('|').map(x => x.trim()));
     if(hours.length) h += '<div class="cvi-sec"><span>ÇALIŞMA SAATLERİ</span></div><div class="cvi-card cvi-hours">' + hours.map(r => '<div><span>' + esc(r[0] || '') + '</span><b>' + esc(r[1] || '') + '</b></div>').join('') + '</div>';
@@ -8502,9 +8504,14 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     $id('cvOrb').addEventListener('click', () => { const q = ($id('cSearch').value || '').trim(); $id('cAiBtn').click(); if(q) setTimeout(() => { const i = document.getElementById('aiQ'), s = document.getElementById('aiSend'); if(i && s){ i.value = q; s.click(); $id('cSearch').value = ''; renderCustomer(); } }, 60); });
     $id('cSearch').addEventListener('keydown', e => { if(e.key === 'Enter'){ const q = ($id('cSearch').value || '').trim(); if(q && $id('cAiBtn').style.display !== 'none' && cList().length === 0){ e.preventDefault(); $id('cvOrb').click(); } else $id('cSearch').blur(); } });
     $id('cvMic').addEventListener('click', () => { try{ const r = new AI_SR(); r.lang = AI_VLANG[cLang] || 'tr-TR'; r.interimResults = false; r.onresult = ev => { $id('cSearch').value = ev.results[0][0].transcript; renderCustomer(); }; r.start(); }catch(e){} });
+    // Wi-Fi: sol üstteki yuvarlak simgeye basınca şifre kopyalanır
+    let wfT = 0;
+    $id('cvWf').addEventListener('click', () => {
+      const pw = wifiInfo().pw, say = t => { $id('cvWfMsg').textContent = t; clearTimeout(wfT); };
+      copyText(pw, () => { say('✓ Şifre kopyalandı'); wfT = setTimeout(() => { $id('cvWfMsg').textContent = ''; }, 2500); }, () => say('Şifre: ' + pw));
+    });
     $id('cvNavInfo').addEventListener('click', () => { $id('cvInfoBody').innerHTML = cvInfoHtml(); cvSheet('cvInfo', true);
-      const cp = $id('cviCopy'); if(cp) cp.addEventListener('click', () => copyText(wifiInfo().pw, () => { cp.textContent = '✓ Kopyalandı'; setTimeout(() => { cp.textContent = 'Kopyala'; }, 2500); }, () => showToast('Kopyalanamadı; şifreye basılı tutup kopyalayın.')));
-      const qr = $id('cviWifiQr'); if(qr) qr.addEventListener('click', showWifiCard);
+      $id('cvWf').style.display = wifiInfo().on ? '' : 'none'; $id('cvWfMsg').textContent = '';
       const fb = $id('cviFb'); if(fb) fb.addEventListener('click', () => { cvSheet('cvInfo', false); fbForm(); });
     });
     $id('cvNavMenu').addEventListener('click', () => {
