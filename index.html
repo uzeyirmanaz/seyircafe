@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-52">
+<meta name="build" content="20270126-53">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2267,6 +2267,46 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 #screen-ciro .ct-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #screen-ciro .ct-range label,#screen-ciro .ct-range input{min-width:0;width:100%;box-sizing:border-box}
 #screen-ciro .ct-kpi.main{grid-column:1/-1}
+/* Müşteri menüsü baştan sona buzlu cam */
+#customerView.cv.v-cat .cv-frame{display:block;position:fixed;inset:0;left:0;top:0;width:auto;height:auto;transform:none;border:0;border-radius:0;box-shadow:none}
+#customerView.cv.v-cat .cv-frame::after{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.42) 45%,rgba(14,38,31,.82))!important}
+#customerView.cv.v-cat .cv-bg{display:block;background:#0c0c0c!important}
+#customerView.cv.v-cat{color:#fff}
+#customerView.cv.v-cat .c-head,#customerView.cv.v-cat .c-subs{background:rgba(12,18,16,.5)!important;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+#customerView.cv .c-subs .c-tab{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}
+#customerView.cv .c-subs .c-tab.active{background:rgba(255,255,255,.34)!important;border-color:rgba(255,255,255,.7)!important}
+#customerView.cv .cv-hero{background:none!important}
+#customerView.cv.v-cat #cItems{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2);border-bottom:0;box-shadow:none!important}
+#customerView.cv #cItems .c-subttl,#customerView.cv #cItems > p{color:#fff!important}
+#customerView.cv #cItems .c-item,#customerView.cv #cItems .c-item.card{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;box-shadow:none!important}
+#customerView.cv #cItems .c-item .nm b,#customerView.cv #cItems .c-item .nm small,#customerView.cv #cItems .c-item .cfoot .pr,#customerView.cv #cItems .c-item .qv{color:#fff!important}
+#customerView.cv #cItems .c-item .qbtn,#customerView.cv .c-bar .qbtn{background:rgba(255,255,255,.22)!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff!important}
+#customerView.cv.v-cat .cv-dock{background:rgba(12,18,16,.55)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#customerView.cv .c-bar{background:rgba(20,30,26,.97)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}
+#customerView.cv .c-bar b,#customerView.cv .c-bar span,#customerView.cv .c-bar small,#customerView.cv .c-bar .c-carthead button,#customerView.cv .c-status{color:#fff!important}
+#customerView.cv .c-status,#customerView.cv .c-bar input,#customerView.cv .c-bar textarea,#customerView.cv .c-bar .c-send{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}
+#customerView.cv .cv-sheet-bg{background:rgba(0,0,0,.2);backdrop-filter:none;-webkit-backdrop-filter:none}
+#customerView.cv .cv-sheet-box{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.28);border-bottom:0;box-shadow:0 -10px 40px rgba(0,0,0,.35);color:#fff}
+#customerView.cv .cv-sheet .cv-h3,#customerView.cv .cv-sheet .cv-ic,#customerView.cv .cvm-item i,#customerView.cv .cvi-sec,#customerView.cv .cvi-hours b,#customerView.cv .cvi-contact a,#customerView.cv .cvi-contact div,#customerView.cv .cvi-contact svg,#customerView.cv .cvi-name{color:#fff!important}
+#customerView.cv .cv-sheet .cv-grab{background:rgba(255,255,255,.4)}
+#customerView.cv .cv-sheet .cv-x,#customerView.cv .cv-sheet .cv-wf{background:rgba(255,255,255,.16);color:#fff}
+#customerView.cv .cvm-item,#customerView.cv .cvi-hours div{border-bottom-color:rgba(255,255,255,.18)}
+#customerView.cv .cvi-card,#customerView.cv .cvi-wifi > div,#customerView.cv .cvi-ico,#customerView.cv .cvi-chip,#customerView.cv #cvLangSheet .c-langs button{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;box-shadow:none!important}
+#customerView.cv #cvLangSheet .c-langs button.on{background:rgba(255,255,255,.34)!important;border-color:#fff!important}
+#customerView.cv .cvi-wifi small{color:rgba(255,255,255,.75)}
+#customerView.cv .cvi-sec::before,#customerView.cv .cvi-sec::after{background:rgba(255,255,255,.25)}
+.modal-bg.cv-glass{background:rgba(0,0,0,.35)}
+.modal-bg.cv-glass .modal-box{background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.28)!important;color:#fff!important}
+.modal-bg.cv-glass h3,.modal-bg.cv-glass .mv-region,.modal-bg.cv-glass .tb-x{color:#fff!important}
+.modal-bg.cv-glass .mv-grid button{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important}
+.modal-bg.cv-glass .mv-grid button[class]:not([class=""]){background:rgba(255,255,255,.34)!important;border-color:#fff!important}
+.fbx{background:rgba(8,12,10,.55);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);color:#fff}
+.fbx .fbx-card,.fbx .fbx-ta textarea{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}
+.fbx .fbx-sub,.fbx .fbx-ta i,.fbx .fbx-done p{color:rgba(255,255,255,.82)}
+.fbx .fbx-ta textarea::placeholder{color:rgba(255,255,255,.6)}
+.fbx .fbx-stars button{color:#fff}.fbx .fbx-stars b{color:rgba(255,255,255,.3)}.fbx .fbx-stars button.on b{color:#f2a922}
+.fbx .fbx-h span{border-bottom-color:rgba(255,255,255,.4)}
+.fbx button.fbx-send:not(.fbx-home){background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45)}
 .cv-credit{border:0;background:none;cursor:pointer}
 #cvContact .cv-sheet-bg{background:rgba(0,0,0,.2);backdrop-filter:none;-webkit-backdrop-filter:none}
 #cvContact .cv-sheet-box{background:rgba(255,255,255,.12);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.28);border-bottom:0;box-shadow:0 -10px 40px rgba(0,0,0,.35);color:#fff}
@@ -5201,7 +5241,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   function askTable(last){
     return new Promise(res => {
       const groups = new Map(); customerData().tables.forEach(t => { const r = t.r || ''; if(!groups.has(r)) groups.set(r, []); groups.get(r).push(t); });
-      const bg = document.createElement('div'); bg.className = 'modal-bg show'; bg.style.zIndex = 1300;
+      const bg = document.createElement('div'); bg.className = 'modal-bg show cv-glass'; bg.style.zIndex = 1300;
       bg.innerHTML = '<div class="modal-box tb-box" role="dialog" aria-modal="true"><div style="display:flex;align-items:center"><h3 style="margin:0;flex:1">Hangi masadasınız?</h3><button type="button" class="tb-x" aria-label="Kapat">✕</button></div>' +
         [...groups].map(([r, list]) => (r ? '<div class="mv-region">' + esc(r) + '</div>' : '<div style="height:10px"></div>') + '<div class="mv-grid">' + list.map(t => '<button type="button" data-n="' + esc(String(t.n)) + '"' + (String(t.n) === last ? ' class="on"' : '') + '>' + esc(t.label) + '</button>').join('') + '</div>').join('') + '</div>';
       document.body.appendChild(bg);
