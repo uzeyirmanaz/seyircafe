@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-56">
+<meta name="build" content="20270126-57">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -9549,7 +9549,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   function openAiChat(){
     const canOrder = !isMenuOnly(), canVoice = !!window.speechSynthesis;
-    const greeting = 'Merhaba, hoş geldiniz! Bugün canınız ne çekiyor, nasıl bir şey arıyorsunuz? Birlikte bakalım.' + (canOrder ? ' İsterseniz siparişinizi de buradan alabilirim.' : '');
+    const greeting = 'Hoş geldiniz, iyi ki geldiniz! Söyleyin bakalım, bugün canınız ne çekiyor? Tatlı bir kaçamak mı, yoksa keyifli bir içecek mi?' + (canOrder ? ' İsterseniz siparişinizi de ben alırım, siz hiç yorulmayın.' : '');
     const bg = document.createElement('div'); bg.className = 'modal-bg show'; bg.style.zIndex = 1300;
     bg.classList.add('aix');
     bg.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true" aria-label="Menü Asistanı"><div class="aix-head"><span class="aix-ava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" stroke-width="2.6"/></svg></span><div class="aix-title"><b>Menü Asistanı</b><small>' + esc((window.APP_CONFIG && APP_CONFIG.brand && APP_CONFIG.brand.name) || '') + '</small></div>' +
@@ -9568,12 +9568,24 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const stopAll = () => { voice = false; stopRec(); try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} };
     const close = () => { stopAll(); bg.remove(); };
     bg.querySelector('#aiClose').onclick = close;
+    // Cihazdaki en doğal (tercihen kadın) sesi seçer; sesler bazı telefonlarda geç yüklenir
+    if(canVoice) try{ speechSynthesis.getVoices(); }catch(e){}
+    const bestVoice = lang => {
+      const score = x => (/natural|neural|premium|enhanced|siri|online/i.test(x.name) ? 4 : 0) + (/emel|yelda|seda|filiz|female|kadın/i.test(x.name) ? 3 : 0) + (/google/i.test(x.name) ? 2 : 0) + (String(x.lang).replace('_', '-').toLowerCase() === lang.toLowerCase() ? 1 : 0);
+      return speechSynthesis.getVoices().filter(x => x.lang && x.lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0).sort((a, b) => score(b) - score(a))[0];
+    };
+    const sayText = (t, lang) => {
+      let s = String(t).replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, '');
+      if(lang === 'tr-TR') s = s.replace(/₺\s?([\d.]+)(?:,00)?/g, '$1 lira').replace(/(\d)(?:,00)?\s?(?:TL\b|₺)/g, '$1 lira');
+      return s.replace(/\s+/g, ' ').trim();
+    };
     const speak = (t, done) => {
       if(!voice || !window.speechSynthesis){ done && done(); return; }
       try{
         speechSynthesis.cancel();
-        const lang = AI_VLANG[cLang] || 'tr-TR', u = new SpeechSynthesisUtterance(String(t).replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, '').trim());
-        u.lang = lang; const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0); if(v) u.voice = v;
+        const lang = AI_VLANG[cLang] || 'tr-TR', u = new SpeechSynthesisUtterance(sayText(t, lang));
+        u.lang = lang; const v = bestVoice(lang); if(v) u.voice = v;
+        u.pitch = 1.15; u.rate = 1.04; // daha canlı, şen bir tını
         u.onend = u.onerror = () => { done && done(); };
         speechSynthesis.speak(u);
       }catch(e){ done && done(); }
@@ -9604,7 +9616,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       let say = '';
       try{
         const hist = aiChatHist.slice(-10).join('\n');
-        const r = await aiJSON('Sen bir kafenin güler yüzlü, samimi dijital menü ve sipariş asistanısın. Önce müşteriyi anla: canının ne çektiğini, keyfini, kiminle geldiğini, damak tadını ve acelesi olup olmadığını. İsteği belirsizse önce sıcak, tek ve kısa bir soru sor. Yeterince anladığında menüden 1-2 uygun ürün öner ve nedenini kısaca söyle; fiyatı TL olarak belirt. Asla baskı yapma, pahalı veya fazla ürün itme. SADECE aşağıdaki menüdeki ürünlerden öner; menüde olmayan ürün, malzeme, içerik veya fiyat UYDURMA. Alerji, hassasiyet, helal/vegan gibi kesin bilgi gerektiren konularda kesin konuşma, garsona sormalarını söyle. Müşterinin konuştuğu dilde, en fazla 3-4 kısa cümleyle, sıcak ve doğal konuş. Yanıtın sesli de okunabilir: liste, madde işareti ve tırnak kullanma, en fazla bir emoji kullan.\n\n' + (canOrder ? 'SİPARİŞ ALMA: Müşteri açıkça bir şey sipariş etmek veya sepete eklemek istediğinde (örn. "iki latte alayım", "bunu da ekle") actions listesine {"type":"add","name":"<menüdeki ürün adı birebir>","qty":<adet>} ekle. Öneri vermek sipariş DEĞİLDİR: müşteri istemedikçe asla ürün ekleme. Ürün, adet veya seçenek belirsizse tahmin etme, tek kısa soru sor. Çıkarmak için type "remove", sepeti boşaltmak için "clear" kullan. Ürün adı MENÜDEKİ adla birebir aynı olmalı; menüde olmayanı ekleme. Ekledikten sonra ne eklediğini kısaca söyle ve başka isteği olup olmadığını sor. Müşteri siparişi bitirdiğini ve göndermek istediğini söylerse ready:true yap ve ekrandaki "Siparişi garsona gönder" düğmesine dokunmasını iste. Siparişi SEN gönderemezsin; ödeme veya masa numarası sorma, masa seçimini uygulama ister.' : 'SİPARİŞ ALMA KAPALI: sepete ekleme yapma, actions boş olsun; sipariş vermek isterlerse garsona seslenmelerini söyle.') + '\n\nSADECE şu JSON nesnesiyle yanıt ver: {"reply":"müşteriye söyleyeceğin metin","actions":[],"ready":false}\n\nMENÜ (kategori | ürün | fiyat | açıklama):\n' + aiMenuText() + '\n\nŞU ANKİ SEPET: ' + aiCartText() + '\n\nÖNCEKİ KONUŞMA:\n' + hist + '\n\nMÜŞTERİ: ' + t);
+        const r = await aiJSON('Sen bir kafenin güler yüzlü, samimi dijital menü ve sipariş asistanısın. Üslubun cilveli, şen ve tatlı dilli: hafif şakacı, nazlı bir neşeyle konuş (örneğin "ay çok güzel seçim", "söyleyin bakalım"), ama her zaman saygılı kal; canım, aşkım, tatlım gibi hitaplar, flört, dış görünüşe iltifat ve imalı sözler kullanma. Robot gibi resmi cümle kurma, akıcı günlük konuşma diliyle yaz. Önce müşteriyi anla: canının ne çektiğini, keyfini, kiminle geldiğini, damak tadını ve acelesi olup olmadığını. İsteği belirsizse önce sıcak, tek ve kısa bir soru sor. Yeterince anladığında menüden 1-2 uygun ürün öner ve nedenini kısaca söyle; fiyatı TL olarak belirt. Asla baskı yapma, pahalı veya fazla ürün itme. SADECE aşağıdaki menüdeki ürünlerden öner; menüde olmayan ürün, malzeme, içerik veya fiyat UYDURMA. Alerji, hassasiyet, helal/vegan gibi kesin bilgi gerektiren konularda kesin konuşma, garsona sormalarını söyle. Müşterinin konuştuğu dilde, en fazla 3-4 kısa cümleyle, sıcak ve doğal konuş. Yanıtın sesli de okunabilir: liste, madde işareti ve tırnak kullanma, en fazla bir emoji kullan.\n\n' + (canOrder ? 'SİPARİŞ ALMA: Müşteri açıkça bir şey sipariş etmek veya sepete eklemek istediğinde (örn. "iki latte alayım", "bunu da ekle") actions listesine {"type":"add","name":"<menüdeki ürün adı birebir>","qty":<adet>} ekle. Öneri vermek sipariş DEĞİLDİR: müşteri istemedikçe asla ürün ekleme. Ürün, adet veya seçenek belirsizse tahmin etme, tek kısa soru sor. Çıkarmak için type "remove", sepeti boşaltmak için "clear" kullan. Ürün adı MENÜDEKİ adla birebir aynı olmalı; menüde olmayanı ekleme. Ekledikten sonra ne eklediğini kısaca söyle ve başka isteği olup olmadığını sor. Müşteri siparişi bitirdiğini ve göndermek istediğini söylerse ready:true yap ve ekrandaki "Siparişi garsona gönder" düğmesine dokunmasını iste. Siparişi SEN gönderemezsin; ödeme veya masa numarası sorma, masa seçimini uygulama ister.' : 'SİPARİŞ ALMA KAPALI: sepete ekleme yapma, actions boş olsun; sipariş vermek isterlerse garsona seslenmelerini söyle.') + '\n\nSADECE şu JSON nesnesiyle yanıt ver: {"reply":"müşteriye söyleyeceğin metin","actions":[],"ready":false}\n\nMENÜ (kategori | ürün | fiyat | açıklama):\n' + aiMenuText() + '\n\nŞU ANKİ SEPET: ' + aiCartText() + '\n\nÖNCEKİ KONUŞMA:\n' + hist + '\n\nMÜŞTERİ: ' + t);
         const reply = String((r && r.reply) || '').trim() || 'Tamam.';
         const ap = canOrder ? aiApply(r && r.actions) : { changed: false, notes: [] };
         dots.remove(); add('a', reply); aiChatHist.push('Müşteri: ' + t, 'Asistan: ' + reply);
