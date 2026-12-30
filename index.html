@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-46">
+<meta name="build" content="20270126-47">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -3019,6 +3019,20 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
             </div>
           </div>
           <div class="ct-kpis" id="ctKpis"></div>
+          <style>
+            #ctLists{margin:0 0 18px}
+            .ct-open{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:700 .95rem inherit;cursor:pointer;text-align:left}
+            .ct-list{padding-top:8px}
+            .ct-list .kp-sub{font-size:.8rem;color:var(--ink-faint);margin-top:2px}
+            .ct-item{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px}
+          </style>
+          <div id="ctLists">
+            <div class="ct-range"><label>Saatten (isteğe bağlı)<input type="time" id="ctH1"></label><label>Saate<input type="time" id="ctH2"></label></div>
+            <button type="button" class="ct-open" id="ctRecBtn" aria-expanded="false"></button>
+            <div class="ct-list" id="ctRecList" hidden></div>
+            <button type="button" class="ct-open" id="ctCanBtn" aria-expanded="false"></button>
+            <div class="ct-list" id="ctCanList" hidden></div>
+          </div>
           <div class="panel-card ct-bar">
             <div class="panel-head"><div class="pi">📊</div><div><h2 id="ctChartTitle">Ciro</h2><p id="ctChartSub"></p></div></div>
             <div class="ct-chart" id="ctChart"></div>
@@ -3026,14 +3040,6 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
           <div class="panel-card" style="margin-top:18px;">
             <div class="panel-head"><div class="pi">🧾</div><div><h2>Dönem tablosu</h2><p>Grafikteki verinin tablo hali</p></div></div>
             <div class="ct-tablewrap" id="ctTable"></div>
-          </div>
-          <div class="panel-card" style="margin-top:18px;">
-            <div class="panel-head"><div class="pi">🗓️</div><div><h2>Geçmiş Günler</h2><p>Günü kapat ile arşive alınan raporlar</p></div></div>
-            <div class="plist" id="repDays"></div>
-          </div>
-          <div class="panel-card" style="margin-top:18px;">
-            <div class="panel-head"><div class="pi">❌</div><div><h2>Tüm İptal Kayıtları</h2><p>Geçmiş günler dahil (son 100 kayıt)</p></div></div>
-            <div class="plist" id="repCancelAll"></div>
           </div>
         </div>
 
@@ -7038,7 +7044,6 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const wv = todayWaives().reduce((s, p) => s + p.amount, 0), kdv = todayKdv(), exp = todayExpense(), col = todayCols().reduce((s, p) => s + p.amount, 0);
     $id('gsOpen').textContent = money(dailyStats.openTotal || 0); $id('gsWaive').textContent = money(wv); $id('gsKdv').textContent = money(kdv);
     $id('gsExp').textContent = money(exp); $id('gsCol').textContent = money(col); $id('gsNet').textContent = money(dailyStats.sales - (dailyStats.openTotal || 0) - exp);
-    $id('repDays').innerHTML = dayReports.length ? dayReports.slice(0, 30).map(d => '<div class="prow"><span class="pic">📅</span><div class="pmain"><b>' + new Date(d.ts).toLocaleDateString('tr-TR') + ' ' + hhmm(d.ts) + '</b><span>Nakit ' + money(d.cash) + (d.types ? arr(d.types).map(t => ' · ' + esc(t.m) + ' ' + money(t.v)).join('') : d.card ? ' · Kart ve diğer (eski kayıt) ' + money(d.card) : '') + ' · Açık hesap ' + money(d.open) + ' · ' + d.orders + ' adisyon · ' + d.guests + ' misafir · Gider ' + money(d.expense) + ' · KDV ' + money(d.kdv) + (d.counted != null ? ' · Sayılan nakit ' + money(d.counted) + ' (fark ' + (d.diff > 0 ? '+' : '') + money(d.diff) + ')' : '') + '</span></div><span class="pval">' + money(d.sales) + '</span></div>').join('') : '<p style="color:var(--ink-faint);padding:8px;">Henüz kapatılmış gün yok.</p>';
   }
   function closeDay(){
     recomputeStats();
@@ -8925,7 +8930,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const yaz = (id, liste, bos) => { $id(id).innerHTML = liste.slice(0, 100).map(satir).join('') || '<p style="color:var(--ink-faint);padding:8px;">' + bos + '</p>'; };
     const bas = dayStart();
     yaz('repCancel', cancelLog.filter(c => c && (c.ts || 0) >= bas), 'Bugün iptal yok.');
-    yaz('repCancelAll', cancelLog, 'İptal kaydı yok.');
+    renderCtLists();
   }
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-screen="rapor-gunsonu"],[data-screen="ciro"]')){ try{ renderCancelLog(); renderGunSonu(); }catch(_){} } });
   function zayiForm(){
@@ -9889,7 +9894,41 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       B.slice().reverse().map(x => '<tr><td>' + esc(x.label) + '</td><td>' + c(x.sales) + '</td><td>' + c(x.cash) + '</td>' + mt.map(k => '<td>' + c(x.m[k]) + '</td>').join('') + '<td>' + c(x.open) + '</td><td>' + c(x.exp) + '</td><td>' + (x.sales || x.exp ? money(x.net) : '<span class="zero">—</span>') + '</td><td>' + (x.n || '<span class="zero">—</span>') + '</td></tr>').join('') +
       '</tbody><tfoot><tr><td>Toplam</td><td>' + money(T.sales) + '</td><td>' + money(T.cash) + '</td>' + mt.map(k => '<td>' + money(T.m[k] || 0) + '</td>').join('') + '<td>' + money(T.open) + '</td><td>' + money(T.exp) + '</td><td>' + money(T.net) + '</td><td>' + T.n + '</td></tr></tfoot></table>';
     ctLast = { B, T, a, b, g, mt };
+    renderCtLists();
   }
+  // Ciro Takibi: seçilen tarih (ve istenirse saat) aralığındaki fişler ve iptal kayıtları
+  let ctMax = { rec: 100, can: 100 }, ctRec = [], ctRange = '';
+  function ctIn(ts){
+    if(!ts) return false; const k = ctBizKey(ts); if(k < $id('ctFrom').value || k > $id('ctTo').value) return false;
+    const h1 = $id('ctH1').value, h2 = $id('ctH2').value; if(!h1 && !h2) return true;
+    const d = new Date(ts), t = ct2(d.getHours()) + ':' + ct2(d.getMinutes()), a = h1 || '00:00', b = h2 || '23:59';
+    return a <= b ? t >= a && t <= b : t >= a || t <= b;   // 22:00–02:00 gibi gece yarısını geçen aralık
+  }
+  function renderCtLists(){
+    if(!$id('ctLists') || !$id('ctFrom').value) return;
+    const range = [$id('ctFrom').value, $id('ctTo').value, $id('ctH1').value, $id('ctH2').value].join();
+    if(range !== ctRange){ ctRange = range; ctMax = { rec: 100, can: 100 }; }
+    const newest = (a, b) => (b.e.ts || 0) - (a.e.ts || 0);
+    ctRec = saleLog.filter(e => e && !e.reopened && ctIn(e.ts)).map(e => ({ t: 'sale', e })).sort(newest);
+    const can = cancelLog.filter(c => c && ctIn(c.ts)).sort((a, b) => b.ts - a.ts);
+    const sum = l => money(l.reduce((s, x) => s + (+x || 0), 0));
+    const head = (id, list, title, n, total) => { const open = !$id(list).hidden; $id(id).setAttribute('aria-expanded', open); $id(id).innerHTML = '<span>' + title + ' (' + n + ')' + (n ? ' · ' + total : '') + '</span><span>' + (open ? '▲' : '▼') + '</span>'; };
+    head('ctRecBtn', 'ctRecList', '🧾 Fişler', ctRec.length, sum(ctRec.map(x => x.e.total)));
+    head('ctCanBtn', 'ctCanList', '❌ İptal kayıtları', can.length, sum(can.map(c => c.total)));
+    const more = (k, n) => n > ctMax[k] ? '<button type="button" class="btn-mini" data-more="' + k + '">Daha fazla göster (' + (n - ctMax[k]) + ')</button>' : '';
+    const none = t => '<p style="color:var(--ink-faint);padding:8px">' + t + '</p>';
+    if(!$id('ctRecList').hidden) $id('ctRecList').innerHTML = ctRec.slice(0, ctMax.rec).map((x, i) => '<div class="ct-item"><div><b>' + esc((x.e.adNo ? '#' + x.e.adNo + ' · ' : '') + kpLabel(x)) + ' · ' + money(kpAmount(x)) + '</b><div class="kp-sub">' + kpWhen(x.e.ts) + ' · ' + esc(kpPayText(x)) + '</div></div><button type="button" class="btn-mini" data-rec="' + i + '">👁 Fişi gör</button></div>').join('') + more('rec', ctRec.length) || none('Bu aralıkta fiş yok.');
+    if(!$id('ctCanList').hidden) $id('ctCanList').innerHTML = can.slice(0, ctMax.can).map(c => '<div class="ct-item"><div><b>' + esc(c.reason || 'İptal') + ' · ' + (c.total != null ? money(+c.total) : '') + '</b><div class="kp-sub">' + kpWhen(c.ts) + ' · ' + esc(c.by || '') + ' · ' + esc(arr(c.items).join(', ')) + '</div></div></div>').join('') + more('can', can.length) || none('Bu aralıkta iptal yok.');
+  }
+  $id('ctLists').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.rec){ kpView(ctRec[+b.dataset.rec]); return; }
+    if(b.dataset.more) ctMax[b.dataset.more] += 200;
+    else if(b.id === 'ctRecBtn') $id('ctRecList').hidden = !$id('ctRecList').hidden;
+    else if(b.id === 'ctCanBtn') $id('ctCanList').hidden = !$id('ctCanList').hidden;
+    renderCtLists();
+  });
+  ['ctH1', 'ctH2'].forEach(i => $id(i).addEventListener('change', renderCtLists));
   $id('ctPills').addEventListener('click', e => { const bt = e.target.closest('[data-p]'); if(!bt) return; ctPreset = bt.dataset.p; const r = ctPresetRange(ctPreset); $id('ctFrom').value = r[0]; $id('ctTo').value = r[1]; renderCiro(); });
   ['ctFrom', 'ctTo'].forEach(i => $id(i).addEventListener('change', () => { ctPreset = ''; renderCiro(); }));
   $id('ctChart').addEventListener('pointermove', e => {
