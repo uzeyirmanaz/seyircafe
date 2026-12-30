@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-48">
+<meta name="build" content="20270126-49">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -226,6 +226,28 @@
   .ct-pill.on{ background:var(--red); border-color:var(--red); color:#fff; }
   .ct-range{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; }
   .ct-range label{ display:flex; flex-direction:column; gap:3px; font-size:.74rem; font-weight:700; color:var(--ink-dim); }
+  .ct-range input[type=time]{ border:1px solid var(--line); background:var(--panel-2); color:var(--ink); border-radius:8px; padding:8px 10px; font-family:inherit; font-size:.9rem; min-width:0; }
+  .ct-time label{ flex:1; max-width:180px; min-width:0; }
+  .ct-clear{ border:0; background:transparent; color:var(--ink-dim); font:600 .8rem inherit; text-decoration:underline; padding:9px 0; cursor:pointer; }
+  #ctLists > .plist{ margin:0 0 4px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  #ctLists > .ct-time{ margin:0 0 14px; }
+  #ctLists > .plist > .ct-acc:first-child{ border-top:0; }
+  .ct-acc{ display:flex; align-items:center; gap:12px; width:100%; padding:13px 14px; border:0; border-top:1px solid var(--line); background:transparent; color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; }
+  .ct-acc:hover{ background:var(--panel-2); }
+  .ct-ic{ width:38px; height:38px; flex:none; display:flex !important; align-items:center; justify-content:center; border-radius:10px; font-size:20px !important; }
+  .ct-ic-rec{ color:#1f8a5f; background:rgba(31,138,95,.12); } .ct-ic-can{ color:#d64545; background:rgba(214,69,69,.12); } .ct-ic-cash{ color:#2f6fd0; background:rgba(47,111,208,.12); }
+  .ct-t{ flex:1; min-width:0; } .ct-t b{ display:block; font-size:.94rem; font-weight:600; } .ct-t small{ display:block; font-size:.78rem; color:var(--ink-faint); }
+  .ct-v{ font-weight:700; font-size:.94rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .ct-ch{ color:var(--ink-faint); transition:transform .2s; } .ct-acc[aria-expanded="true"] .ct-ch{ transform:rotate(180deg); }
+  .ct-body{ background:var(--panel-2); border-top:1px solid var(--line); max-height:420px; overflow-y:auto; }
+  .ct-row{ display:flex; align-items:center; gap:10px; padding:11px 14px; border-top:1px solid var(--line); }
+  .ct-row:first-child{ border-top:0; }
+  .ct-row .ct-t b{ font-size:.88rem; } .ct-row .ct-v{ font-size:.88rem; }
+  .ct-eye{ flex:none; width:38px; height:38px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink-dim); cursor:pointer; }
+  .ct-eye:hover{ color:var(--accent); border-color:var(--accent); } .ct-eye .mi{ font-size:19px; }
+  .ct-none{ margin:0; padding:16px 14px; color:var(--ink-faint); font-size:.85rem; }
+  .ct-more{ display:block; width:100%; padding:12px; border:0; border-top:1px solid var(--line); background:transparent; color:var(--accent); font:600 .85rem inherit; cursor:pointer; }
+  .ct-v.up{ color:#1f8a5f; } .ct-v.dn{ color:#d64545; }
   .ct-range input[type=date]{ border:1px solid var(--line); background:var(--panel-2); color:var(--ink); border-radius:8px; padding:8px 10px; font-family:inherit; font-size:.9rem; }
   .ct-seg{ display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; margin-left:auto; }
   .ct-seg button{ border:0; background:var(--panel-2); color:var(--ink-dim); padding:9px 14px; font-size:.82rem; font-weight:700; cursor:pointer; font-family:inherit; }
@@ -3019,22 +3041,6 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
             </div>
           </div>
           <div class="ct-kpis" id="ctKpis"></div>
-          <style>
-            #ctLists{margin:0 0 18px}
-            .ct-open{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:700 .95rem inherit;cursor:pointer;text-align:left}
-            .ct-list{padding-top:8px}
-            .ct-list .kp-sub{font-size:.8rem;color:var(--ink-faint);margin-top:2px}
-            .ct-item{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px}
-          </style>
-          <div id="ctLists">
-            <div class="ct-range"><label>Saatten (isteğe bağlı)<input type="time" id="ctH1"></label><label>Saate<input type="time" id="ctH2"></label></div>
-            <button type="button" class="ct-open" id="ctRecBtn" aria-expanded="false"></button>
-            <div class="ct-list" id="ctRecList" hidden></div>
-            <button type="button" class="ct-open" id="ctCanBtn" aria-expanded="false"></button>
-            <div class="ct-list" id="ctCanList" hidden></div>
-            <button type="button" class="ct-open" id="ctCashBtn" aria-expanded="false"></button>
-            <div class="ct-list" id="ctCashList" hidden></div>
-          </div>
           <div class="panel-card ct-bar">
             <div class="panel-head"><div class="pi">📊</div><div><h2 id="ctChartTitle">Ciro</h2><p id="ctChartSub"></p></div></div>
             <div class="ct-chart" id="ctChart"></div>
@@ -3042,6 +3048,18 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
           <div class="panel-card" style="margin-top:18px;">
             <div class="panel-head"><div class="pi">🧾</div><div><h2>Dönem tablosu</h2><p>Grafikteki verinin tablo hali</p></div></div>
             <div class="ct-tablewrap" id="ctTable"></div>
+          </div>
+          <div class="panel-card" id="ctLists" style="margin-top:18px;">
+            <div class="panel-head"><div class="pi"><i class="mi">folder_open</i></div><div><h2>Dönem kayıtları</h2><p id="ctRecSub"></p></div></div>
+            <div class="ct-range ct-time"><label>Başlangıç saati<input type="time" id="ctH1"></label><label>Bitiş saati<input type="time" id="ctH2"></label><button type="button" class="ct-clear" id="ctHClear" hidden>Saati temizle</button></div>
+            <div class="plist">
+              <button type="button" class="ct-acc" id="ctRecBtn" aria-expanded="false" aria-controls="ctRecList"><i class="mi ct-ic ct-ic-rec">receipt_long</i><span class="ct-t"><b>Fişler</b><small></small></span><span class="ct-v"></span><i class="mi ct-ch">expand_more</i></button>
+              <div class="ct-body" id="ctRecList" hidden></div>
+              <button type="button" class="ct-acc" id="ctCanBtn" aria-expanded="false" aria-controls="ctCanList"><i class="mi ct-ic ct-ic-can">block</i><span class="ct-t"><b>İptal kayıtları</b><small></small></span><span class="ct-v"></span><i class="mi ct-ch">expand_more</i></button>
+              <div class="ct-body" id="ctCanList" hidden></div>
+              <button type="button" class="ct-acc" id="ctCashBtn" aria-expanded="false" aria-controls="ctCashList"><i class="mi ct-ic ct-ic-cash">payments</i><span class="ct-t"><b>Kasa sayımları</b><small></small></span><span class="ct-v"></span><i class="mi ct-ch">expand_more</i></button>
+              <div class="ct-body" id="ctCashList" hidden></div>
+            </div>
           </div>
         </div>
 
@@ -9914,24 +9932,30 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     ctRec = saleLog.filter(e => e && !e.reopened && ctIn(e.ts)).map(e => ({ t: 'sale', e })).sort(newest);
     const can = ctCan = cancelLog.filter(c => c && ctIn(c.ts)).sort((a, b) => b.ts - a.ts);
     const sum = l => money(l.reduce((s, x) => s + (+x || 0), 0));
-    const head = (id, list, title, n, total) => { const open = !$id(list).hidden; $id(id).setAttribute('aria-expanded', open); $id(id).innerHTML = '<span>' + title + ' (' + n + ')' + (n ? ' · ' + total : '') + '</span><span>' + (open ? '▲' : '▼') + '</span>'; };
-    head('ctRecBtn', 'ctRecList', '🧾 Fişler', ctRec.length, sum(ctRec.map(x => x.e.total)));
-    head('ctCanBtn', 'ctCanList', '❌ İptal kayıtları', can.length, sum(can.map(c => c.total)));
+    const head = (id, list, sub, value, cls) => { const b = $id(id); b.setAttribute('aria-expanded', !$id(list).hidden); b.querySelector('small').textContent = sub; const v = b.querySelector('.ct-v'); v.textContent = value; v.className = 'ct-v ' + (cls || ''); };
+    const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + money(Math.abs(v)), tone = v => v > 0 ? 'up' : v < 0 ? 'dn' : '';
     // Günü Kapat sırasındaki kasa sayımları (saat süzgeci uygulanmaz: sayım günün sonunda yapılır)
     const cash = dayReports.filter(d => { if(!d || d.counted == null) return false; const k = ctBizKey(d.ts); return k >= $id('ctFrom').value && k <= $id('ctTo').value; }).sort((a, b) => b.ts - a.ts);
-    const signed = v => (v > 0 ? '+' : '') + money(v), diff = cash.reduce((s, d) => s + (+d.diff || 0), 0);
-    head('ctCashBtn', 'ctCashList', '💵 Kasa sayımları', cash.length, 'fark ' + signed(Math.round(diff * 100) / 100));
-    const more = (k, n) => n > ctMax[k] ? '<button type="button" class="btn-mini" data-more="' + k + '">Daha fazla göster (' + (n - ctMax[k]) + ')</button>' : '';
-    const none = t => '<p style="color:var(--ink-faint);padding:8px">' + t + '</p>';
-    if(!$id('ctRecList').hidden) $id('ctRecList').innerHTML = ctRec.slice(0, ctMax.rec).map((x, i) => '<div class="ct-item"><div><b>' + esc((x.e.adNo ? '#' + x.e.adNo + ' · ' : '') + kpLabel(x)) + ' · ' + money(kpAmount(x)) + '</b><div class="kp-sub">' + kpWhen(x.e.ts) + ' · ' + esc(kpPayText(x)) + '</div></div><button type="button" class="btn-mini" data-rec="' + i + '">👁 Fişi gör</button></div>').join('') + more('rec', ctRec.length) || none('Bu aralıkta fiş yok.');
-    if(!$id('ctCanList').hidden) $id('ctCanList').innerHTML = can.slice(0, ctMax.can).map((c, i) => '<div class="ct-item"><div><b>' + esc(c.reason || 'İptal') + ' · ' + (c.total != null ? money(+c.total) : '') + '</b><div class="kp-sub">' + kpWhen(c.ts) + ' · ' + esc(c.by || '') + ' · ' + esc(arr(c.items).join(', ')) + '</div></div><button type="button" class="btn-mini" style="flex:none" data-can="' + i + '">👁 Fişi gör</button></div>').join('') + more('can', can.length) || none('Bu aralıkta iptal yok.');
-    if(!$id('ctCashList').hidden) $id('ctCashList').innerHTML = cash.map(d => '<div class="ct-item"><div><b>Sayılan ' + money(d.counted) + ' · Fark ' + signed(+d.diff || 0) + '</b><div class="kp-sub">' + kpWhen(d.ts) + ' · Beklenen ' + money(d.expected) + ' · Ciro ' + money(d.sales) + (d.by ? ' · ' + esc(d.by) : '') + (d.note ? ' · ' + esc(d.note) : '') + '</div></div></div>').join('') || none('Bu aralıkta kasa sayımı yok.');
+    const diff = Math.round(cash.reduce((s, d) => s + (+d.diff || 0), 0) * 100) / 100;
+    const fd = k => ctDate(k).toLocaleDateString('tr-TR'), f = $id('ctFrom').value, t = $id('ctTo').value;
+    $id('ctRecSub').textContent = f === t ? fd(f) : fd(f) + ' – ' + fd(t);
+    $id('ctHClear').hidden = !($id('ctH1').value || $id('ctH2').value);
+    head('ctRecBtn', 'ctRecList', ctRec.length + ' fiş', sum(ctRec.map(x => x.e.total)));
+    head('ctCanBtn', 'ctCanList', can.length + ' iptal', sum(can.map(c => c.total)));
+    head('ctCashBtn', 'ctCashList', cash.length ? cash.length + ' sayım · toplam fark' : 'Sayım yok', cash.length ? signed(diff) : '—', tone(diff));
+    const more = (k, n) => n > ctMax[k] ? '<button type="button" class="ct-more" data-more="' + k + '">Daha fazla göster (' + (n - ctMax[k]) + ')</button>' : '';
+    const none = m => '<p class="ct-none">' + m + '</p>';
+    const row = (title, sub, value, btn, cls) => '<div class="ct-row"><div class="ct-t"><b>' + title + '</b><small>' + sub + '</small></div><span class="ct-v ' + (cls || '') + '">' + value + '</span>' + (btn ? '<button type="button" class="ct-eye" ' + btn + ' title="Fişi gör" aria-label="Fişi gör"><i class="mi">visibility</i></button>' : '') + '</div>';
+    if(!$id('ctRecList').hidden) $id('ctRecList').innerHTML = ctRec.slice(0, ctMax.rec).map((x, i) => row(esc(kpLabel(x) + (x.e.adNo ? ' · #' + x.e.adNo : '')), kpWhen(x.e.ts) + ' · ' + esc(kpPayText(x)), money(kpAmount(x)), 'data-rec="' + i + '"')).join('') + more('rec', ctRec.length) || none('Bu aralıkta fiş yok.');
+    if(!$id('ctCanList').hidden) $id('ctCanList').innerHTML = can.slice(0, ctMax.can).map((c, i) => row(esc([c.label, c.reason || 'İptal'].filter(Boolean).join(' · ')), kpWhen(c.ts) + ' · ' + esc(c.by || '') + ' · ' + esc(arr(c.items).join(', ')), c.total != null ? money(+c.total) : '', 'data-can="' + i + '"')).join('') + more('can', can.length) || none('Bu aralıkta iptal yok.');
+    if(!$id('ctCashList').hidden) $id('ctCashList').innerHTML = cash.map(d => row('Sayılan ' + money(d.counted), kpWhen(d.ts) + ' · Beklenen ' + money(d.expected) + ' · Ciro ' + money(d.sales) + (d.by ? ' · ' + esc(d.by) : '') + (d.note ? ' · ' + esc(d.note) : ''), signed(+d.diff || 0), '', tone(+d.diff || 0))).join('') || none('Bu aralıkta kasa sayımı yok.');
   }
   $id('ctLists').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return;
     if(b.dataset.rec){ kpView(ctRec[+b.dataset.rec]); return; }
     if(b.dataset.can){ kpView({ t: 'cancel', e: ctCan[+b.dataset.can] }); return; }
-    if(b.dataset.more) ctMax[b.dataset.more] += 200;
+    if(b.id === 'ctHClear'){ $id('ctH1').value = $id('ctH2').value = ''; }
+    else if(b.dataset.more) ctMax[b.dataset.more] += 200;
     else if(b.id === 'ctRecBtn') $id('ctRecList').hidden = !$id('ctRecList').hidden;
     else if(b.id === 'ctCanBtn') $id('ctCanList').hidden = !$id('ctCanList').hidden;
     else if(b.id === 'ctCashBtn') $id('ctCashList').hidden = !$id('ctCashList').hidden;
