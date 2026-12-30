@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-51">
+<meta name="build" content="20270126-52">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2267,6 +2267,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 #screen-ciro .ct-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #screen-ciro .ct-range label,#screen-ciro .ct-range input{min-width:0;width:100%;box-sizing:border-box}
 #screen-ciro .ct-kpi.main{grid-column:1/-1}
+.cv-credit{border:0;background:none;cursor:pointer}
+.cv-ct{display:flex;align-items:center;gap:14px;padding:14px;margin-top:10px;border:1px solid #e3e9e6;border-radius:14px;background:#fff;color:#1d2b25;text-decoration:none}
+.cv-ct svg{width:26px;height:26px;flex:none}
+.cv-ct b{display:block;font-size:15px}.cv-ct small{display:block;font-size:13px;opacity:.65;overflow-wrap:anywhere}
 .cv-credit{display:block;width:fit-content;max-width:calc(100% - 32px);margin:12px auto 6px;grid-column:1/-1;flex:0 0 auto;align-self:center;padding:6px 8px;color:inherit;opacity:.5;font:400 10.5px/1.4 'Roboto',system-ui,sans-serif;letter-spacing:.2px;text-align:center;text-decoration:none;position:relative;z-index:2}
 #customerView.cv.v-home .cv-credit-home{color:#fff}
 .cv-credit-wrap{display:none}
@@ -2304,6 +2308,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     <div class="cv-sheet" id="cvInfo"><div class="cv-sheet-bg" data-close="1"></div><div class="cv-sheet-box"><div class="cv-grab"></div><button type="button" class="cv-wf" id="cvWf" aria-label="Wi-Fi şifresini kopyala" style="display:none"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.8 12.6a9.3 9.3 0 0 1 12.4 0"/><path d="M9 16a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1.2"/></svg></button><span class="cv-wfmsg" id="cvWfMsg" role="status"></span><button type="button" class="cv-x" data-close="1" aria-label="Kapat">✕</button><div id="cvInfoBody"></div></div></div>
     <div class="cv-sheet" id="cvMenu"><div class="cv-sheet-bg" data-close="1"></div><div class="cv-sheet-box"><div class="cv-grab"></div><button type="button" class="cv-x" data-close="1" aria-label="Kapat">✕</button><div id="cvMenuBody"></div></div></div>
     <div class="cv-sheet" id="cvLangSheet"><div class="cv-sheet-bg" data-close="1"></div><div class="cv-sheet-box"><div class="cv-grab"></div><button type="button" class="cv-x" data-close="1" aria-label="Kapat">✕</button><h3 class="cv-h3">Dil / Language</h3><div class="c-langs" id="cLang" style="display:none"></div></div></div>
+    <div class="cv-sheet" id="cvContact"><div class="cv-sheet-bg" data-close="1"></div><div class="cv-sheet-box cv-ct-box"><div class="cv-grab"></div><button type="button" class="cv-x" data-close="1" aria-label="Kapat">✕</button><h3 class="cv-h3">MBE Adisyon+</h3>
+      <a class="cv-ct" data-close="1" target="_blank" rel="noopener noreferrer" href="https://wa.me/905050735793?text=Merhaba%2C%20MBE%20Adisyon%2B%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg><span><b>WhatsApp</b><small>0505 073 57 93</small></span></a>
+      <a class="cv-ct" data-close="1" href="mailto:uzeyirmanaz@gmail.com?subject=MBE%20Adisyon%2B&body=Merhaba%2C%20MBE%20Adisyon%2B%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><b>E-posta</b><small>uzeyirmanaz@gmail.com</small></span></a>
+    </div></div>
   </div>
   <div class="modal-bg" id="loginModal"><div class="modal-box">
     <h3 style="margin:0;">Personel Girişi</h3>
@@ -8579,9 +8587,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   // Sistemi yapanın iletişim satırı: ana ekranda kategorilerin altında, ürün listesinde listenin sonunda durur.
   function cvCredit(){
     const box = $id('cItems'), tabs = $id('cTabs'); if(!box || !tabs) return;
-    const make = cls => { const a = document.createElement('a'); a.className = 'cv-credit ' + cls; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.href = 'https://wa.me/905050735793?text=' + encodeURIComponent('Merhaba, MBE Adisyon+ hakkında bilgi almak istiyorum.');
-      a.textContent = 'MBE Adisyon+ · İletişim'; return a; };
+    const make = cls => { const a = document.createElement('button'); a.type = 'button'; a.className = 'cv-credit ' + cls; a.textContent = 'MBE Adisyon+ · İletişim';
+      a.addEventListener('click', () => cvSheet('cvContact', true)); return a; };
     const home = document.createElement('div'); home.className = 'cv-credit-wrap'; home.appendChild(make('cv-credit-home')); tabs.after(home);
     const end = make('cv-credit-list'), put = () => { if(box.lastElementChild !== end) box.appendChild(end); };
     new MutationObserver(put).observe(box, { childList: true }); put();
