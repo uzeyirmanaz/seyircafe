@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-54">
+<meta name="build" content="20270126-55">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2281,7 +2281,9 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 #customerView.cv #cItems .c-item,#customerView.cv #cItems .c-item.card{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;box-shadow:none!important}
 #customerView.cv #cItems .c-item .nm b,#customerView.cv #cItems .c-item .nm small,#customerView.cv #cItems .c-item .cfoot .pr,#customerView.cv #cItems .c-item .qv{color:#fff!important}
 #customerView.cv #cItems .c-item .qbtn,#customerView.cv .c-bar .qbtn{background:rgba(255,255,255,.22)!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff!important}
-#customerView.cv.v-cat .cv-dock{background:rgba(12,18,16,.55)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#customerView.cv .cv-dock,#customerView.cv.v-cat .cv-dock{background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.28)!important;border-bottom:0!important;border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+#customerView.cv .cv-search{margin-top:12px}
+@media (min-width:1024px){#customerView.cv .cv-dock{border-bottom:1px solid rgba(255,255,255,.28)!important;border-radius:26px}#customerView.cv .cv-search{margin-top:0}}
 #customerView.cv .c-bar{background:rgba(20,30,26,.97)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}
 #customerView.cv .c-bar b,#customerView.cv .c-bar span,#customerView.cv .c-bar small,#customerView.cv .c-bar .c-carthead button,#customerView.cv .c-status{color:#fff!important}
 #customerView.cv .c-status,#customerView.cv .c-bar input,#customerView.cv .c-bar textarea,#customerView.cv .c-bar .c-send{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}
