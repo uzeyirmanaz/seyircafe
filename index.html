@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-44">
+<meta name="build" content="20270126-45">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2495,6 +2495,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
                 </div>
               </section>
               <section class="sg"><header><h3>Bilgi ekranı</h3><p>Müşteri menüsündeki "Bilgi" bölümünde görünür. Boş bıraktığınız alan gösterilmez. Wi-Fi ve sosyal medya yukarıdaki bölümden gelir.</p></header>
+                <div class="field"><label>Hakkımızda</label><small class="hint">Kısa bir tanıtım yazısı. Boş bırakırsanız gösterilmez.</small><textarea id="setInfoAbout" class="val" rows="3" maxlength="300" style="width:100%"></textarea></div>
                 <div class="field"><label>Çalışma saatleri</label><small class="hint">Her satıra bir kayıt: Gün | Saat (örn. Pazartesi-Cuma | 08:00 - 24:00)</small><textarea id="setInfoHours" class="val" rows="3" style="width:100%"></textarea></div>
                 <div class="field"><label>Adres</label><input id="setInfoAddr" class="val" type="text" style="width:100%"></div>
                 <div class="field"><label>Telefon</label><input id="setInfoPhone" class="val" type="tel" style="width:100%"></div>
@@ -5291,7 +5292,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   }
   function publishPublic(){
     const tables = regions.flatMap(r => r.tables.map(n => ({ n, label: tableLabels[n] || ('Masa ' + n), r: r.name })));
-    const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ ...(typeof c.so === 'number' ? { so: c.so } : {}), name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '' })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
+    const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ ...(typeof c.so === 'number' ? { so: c.so } : {}), name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '' })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', infoAbout: aboutText(settings), groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
     if(!RT.local && RT.isAdmin && !RT.isAdmin()){ if(curUser && curUser.admin && Date.now() - (window.__pubWarn || 0) > 60000){ window.__pubWarn = Date.now(); showToast('Menü yayınlanamadı: çıkış yapıp isim "Yönetici" + şifre ile giriş yapın.'); } return; } // yalnızca yönetici hesabı yayınlar
     if(!RT.local && !syncReady) return; // sunucudaki kayıt okunmadan müşteri menüsü yayınlanmaz
     if(holdImgs) return; // güncel veri gelmeden eski yerel menüyü yayınlayıp müşteriye eski görseli gösterme
@@ -7082,7 +7083,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     settings.dayStart = /^\d{1,2}:\d{2}$/.test(t('setDayStart')) ? t('setDayStart') : '05:00';
     settings.firstOrderNo = t('setFirstOrderNo') || '101';
     settings.shiftSplit = /^\d{1,2}:\d{2}$/.test(t('setShift')) ? t('setShift') : '15:00';
-    settings.wifiName = t('setWifiName'); settings.wifiPass = t('setWifiPass'); { const g = id => { const e = $id(id); return e ? String(e.value || '').trim() : ''; }; if($id('setInfoHours')){ settings.infoHours = g('setInfoHours'); settings.infoAddr = g('setInfoAddr'); settings.infoPhone = g('setInfoPhone'); } }
+    settings.wifiName = t('setWifiName'); settings.wifiPass = t('setWifiPass'); { const g = id => { const e = $id(id); return e ? String(e.value || '').trim() : ''; }; if($id('setInfoHours')){ settings.infoHours = g('setInfoHours'); settings.infoAddr = g('setInfoAddr'); settings.infoPhone = g('setInfoPhone'); settings.infoAbout = g('setInfoAbout'); } }
     const wt = $id('wifiOnTgl'); if(wt) settings.wifiOn = wt.classList.contains('on'); try{ readBrand(); }catch(e){}
     const sr = $id('socRows'); if(sr){ const inps = sr.querySelectorAll('[data-soc-v]'); if(inps.length){ const st = {}; inps.forEach(inp => { const k = inp.dataset.socV, tg = sr.querySelector('[data-soc-t="' + k + '"]'); st[k] = { on: !!(tg && tg.classList.contains('on')), v: inp.value.trim().replace(/^@+/, '') }; }); settings.social = st; } }
   }
@@ -7090,7 +7091,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     $id('setRestName').textContent = settings.restName; $id('restName').value = settings.restName;
     $id('setDayStart').textContent = settings.dayStart; $id('setFirstOrderNo').textContent = settings.firstOrderNo;
     $id('setPin').value = ''; $id('setShift').textContent = settings.shiftSplit || '15:00';
-    $id('setWifiName').textContent = settings.wifiName || ''; $id('setWifiPass').textContent = settings.wifiPass || ''; { const sv = (id, v) => { const e = $id(id); if(e) e.value = v || ''; }; sv('setInfoHours', settings.infoHours); sv('setInfoAddr', settings.infoAddr); sv('setInfoPhone', settings.infoPhone); } try{ applySocialUI(); }catch(e){} try{ applyBrandUI(); }catch(e){}
+    $id('setWifiName').textContent = settings.wifiName || ''; $id('setWifiPass').textContent = settings.wifiPass || ''; { const sv = (id, v) => { const e = $id(id); if(e) e.value = v || ''; }; sv('setInfoHours', settings.infoHours); sv('setInfoAddr', settings.infoAddr); sv('setInfoPhone', settings.infoPhone); sv('setInfoAbout', aboutText(settings)); } try{ applySocialUI(); }catch(e){} try{ applyBrandUI(); }catch(e){}
     document.title = settings.restName || APP_CONFIG.brand.name; uiReady = true;
   }
   $id('restName').addEventListener('input', e => { $id('setRestName').textContent = e.target.value; });
@@ -8441,11 +8442,18 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     cv.classList.toggle('has-cart', cCount() > 0 || $id('cStatus').style.display !== 'none');
     cvVideoSync(view); cvBrandCard();
   }
+  // Hiç yazılmadıysa hazır metin; yönetici kutuyu boşaltırsa bölüm gizlenir.
+  function aboutText(o){
+    const name = (APP_CONFIG.brand && APP_CONFIG.brand.name) || '';
+    return o && typeof o.infoAbout === 'string' ? o.infoAbout : (name ? name + "'ye hoş geldiniz. " : 'Hoş geldiniz. ') + 'Keyifli bir mola için lezzetlerimizi güler yüzlü hizmetle sunuyoruz. Sizi yeniden ağırlamaktan mutluluk duyarız.';
+  }
   function cvInfoHtml(){
     const pd = getPub() || {}, src = getPub() ? pd : settings, name = (APP_CONFIG.brand && APP_CONFIG.brand.name) || '';
     const w = wifiInfo(), soc = pubSocial().filter(x => x && /^https?:\/\//i.test(x.u || ''));
     const COL = { instagram: 'linear-gradient(135deg,#f9a03c,#e1306c 55%,#833ab4)', facebook: '#1877f2', tripadvisor: '#00a680', maps: '#4285f4', whatsapp: '#25d366', youtube: '#ff0000', tiktok: '#111', x: '#111', twitter: '#111', web: '#4e7f70' };
     let h = '<div class="cvi-logo">' + logoSVG('full').replace(/lgR/g, 'lgRi') + '</div><h2 class="cvi-name">' + esc(name) + '</h2>';
+    const about = aboutText(src).trim();
+    if(about) h += '<div class="cvi-sec"><span>HAKKIMIZDA</span></div><div class="cvi-card" style="text-align:center;line-height:1.6;white-space:pre-line">' + esc(about) + '</div>';
     if(soc.length) h += '<div class="cvi-sec"><span>BİZİ TAKİP ET</span></div><div class="cvi-soc">' + soc.map(x => '<a href="' + escA(x.u) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escA(x.t) + '" style="background:' + (COL[x.k] || '#4e7f70') + '">' + (socDef(x.k).i || '') + '</a>').join('') + '</div>';
     const hours = String(src.infoHours || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => s.split('|').map(x => x.trim()));
     if(hours.length) h += '<div class="cvi-sec"><span>ÇALIŞMA SAATLERİ</span></div><div class="cvi-card cvi-hours">' + hours.map(r => '<div><span>' + esc(r[0] || '') + '</span><b>' + esc(r[1] || '') + '</b></div>').join('') + '</div>';
