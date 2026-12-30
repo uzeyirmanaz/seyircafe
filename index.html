@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-53">
+<meta name="build" content="20270126-54">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2300,6 +2300,31 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 .modal-bg.cv-glass h3,.modal-bg.cv-glass .mv-region,.modal-bg.cv-glass .tb-x{color:#fff!important}
 .modal-bg.cv-glass .mv-grid button{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important}
 .modal-bg.cv-glass .mv-grid button[class]:not([class=""]){background:rgba(255,255,255,.34)!important;border-color:#fff!important}
+.modal-bg.aix{background:rgba(0,0,0,.35);align-items:flex-end;justify-content:center;padding:0}
+.modal-bg.aix .modal-box{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:520px;height:min(640px,82vh);height:min(640px,82dvh);max-height:none;margin:0;padding:0;overflow:hidden;background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.28)!important;border-bottom:0!important;border-radius:26px 26px 0 0!important;box-shadow:0 -10px 40px rgba(0,0,0,.35);color:#fff!important;font-family:'Roboto',system-ui,sans-serif}
+.aix-head{display:flex;align-items:center;gap:12px;padding:16px 16px 14px;border-bottom:1px solid rgba(255,255,255,.18)}
+.aix-ava{width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+.aix-ava svg{width:23px;height:23px}
+.aix-title{flex:1;min-width:0;text-align:left}.aix-title b{display:block;font-size:17px;font-weight:700}.aix-title small{display:block;font-size:12px;opacity:.7;letter-spacing:.06em}
+.aix .aix-btn{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer}
+.aix-btn svg{width:20px;height:20px}
+.aix .aix-btn.on,.aix .aix-btn.ai-mic.on{background:#fff!important;color:#1d2b25!important}
+.aix .aix-btn:disabled{opacity:.45}
+.aix #aiLog{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px}
+.aix .ai-bub{flex:none;max-width:84%;margin:0 0 10px;padding:11px 14px;font-size:15px;line-height:1.45;text-align:left;border-radius:18px}
+.aix .ai-bub.a{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);color:#fff;border-bottom-left-radius:5px}
+.aix .ai-bub.u{align-self:flex-end;background:#fff;border:0;color:#1d2b25;border-bottom-right-radius:5px}
+.aix .ai-send{flex:none;align-self:stretch;width:auto!important;margin:4px 0 8px!important;padding:13px!important;border:0;border-radius:14px!important;background:#fff!important;color:#1d2b25!important;font-weight:700}
+.aix-bar{display:flex;align-items:center;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid rgba(255,255,255,.18)}
+.aix .aix-bar input{flex:1;min-width:0;height:44px;box-sizing:border-box;margin:0;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font-size:16px;font-family:inherit;outline:none}
+.aix .aix-bar input:focus{border-color:rgba(255,255,255,.7)}
+.aix .aix-bar input::placeholder{color:rgba(255,255,255,.65)}
+.aix .aix-bar .aix-send{width:44px;height:44px;background:#fff;color:#1d2b25}
+.aix .aix-wait{display:flex;gap:5px;padding:15px 16px}
+.aix-wait i{width:7px;height:7px;border-radius:50%;background:#fff;animation:aixDot 1s infinite ease-in-out}
+.aix-wait i:nth-child(2){animation-delay:.15s}.aix-wait i:nth-child(3){animation-delay:.3s}
+@keyframes aixDot{0%,70%,100%{opacity:.35;transform:none}35%{opacity:1;transform:translateY(-4px)}}
+@media (min-width:700px){.modal-bg.aix{align-items:center}.modal-bg.aix .modal-box{border-bottom:1px solid rgba(255,255,255,.28)!important;border-radius:26px!important}}
 .fbx{background:rgba(8,12,10,.55);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);color:#fff}
 .fbx .fbx-card,.fbx .fbx-ta textarea{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}
 .fbx .fbx-sub,.fbx .fbx-ta i,.fbx .fbx-done p{color:rgba(255,255,255,.82)}
@@ -9539,12 +9564,19 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const canOrder = !isMenuOnly(), canVoice = !!window.speechSynthesis;
     const greeting = 'Merhaba, hoş geldiniz! Bugün canınız ne çekiyor, nasıl bir şey arıyorsunuz? Birlikte bakalım.' + (canOrder ? ' İsterseniz siparişinizi de buradan alabilirim.' : '');
     const bg = document.createElement('div'); bg.className = 'modal-bg show'; bg.style.zIndex = 1300;
-    bg.innerHTML = '<div class="modal-box"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0 0 6px">💬 Menü Asistanı</h3>' + (canVoice ? '<button type="button" id="aiVoice" class="btn-save" style="margin:0 0 6px;width:auto;padding:4px 10px;background:var(--ink-faint);font-size:.8rem">🔊 Sesli sohbet</button>' : '') + '</div><div id="aiLog" style="max-height:44vh;overflow:auto"><div class="ai-bub a"></div></div><div style="display:flex;gap:6px;margin-top:8px"><input id="aiQ" type="text" placeholder="Yazın' + (AI_SR ? ' ya da 🎤 ile konuşun' : '') + '…" style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--ink)">' + (AI_SR ? '<button class="btn-save ai-mic" id="aiMic" type="button" aria-label="Konuş" style="margin:0;width:auto;padding:0 12px;background:var(--ink-faint)">🎤</button>' : '') + '<button class="btn-save" id="aiSend" style="margin:0;width:auto;padding:0 14px">Gönder</button></div><button class="btn-save" id="aiClose" style="margin:8px 0 0;background:var(--ink-faint)">Kapat</button></div>';
+    bg.classList.add('aix');
+    bg.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true" aria-label="Menü Asistanı"><div class="aix-head"><span class="aix-ava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" stroke-width="2.6"/></svg></span><div class="aix-title"><b>Menü Asistanı</b><small>' + esc((window.APP_CONFIG && APP_CONFIG.brand && APP_CONFIG.brand.name) || '') + '</small></div>' +
+      (canVoice ? '<button type="button" id="aiVoice" class="aix-btn" aria-pressed="false" aria-label="Sesli sohbet" title="Sesli sohbet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>' : '') +
+      '<button type="button" id="aiClose" class="aix-btn" aria-label="Kapat">✕</button></div><div id="aiLog" aria-live="polite"><div class="ai-bub a"></div></div>' +
+      '<div class="aix-bar"><input id="aiQ" type="text" autocomplete="off" enterkeyhint="send" placeholder="Mesajınızı yazın…">' +
+      (AI_SR ? '<button class="aix-btn ai-mic" id="aiMic" type="button" aria-label="Konuş"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>' : '') +
+      '<button type="button" class="aix-btn aix-send" id="aiSend" aria-label="Gönder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6-7-2z"/><path d="m11 14 9-10"/></svg></button></div></div>';
     document.body.appendChild(bg);
     const log = bg.querySelector('#aiLog'), q = bg.querySelector('#aiQ'), send = bg.querySelector('#aiSend'), mic = bg.querySelector('#aiMic'), vbtn = bg.querySelector('#aiVoice');
     const add = (c, t) => { const d = document.createElement('div'); d.className = 'ai-bub ' + c; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; };
     log.firstChild.textContent = greeting;
     let voice = false, rec = null, busy = false, idle = 0;
+    const vmark = () => { if(vbtn){ vbtn.classList.toggle('on', voice); vbtn.setAttribute('aria-pressed', voice); } };
     const stopRec = () => { try{ rec && rec.abort(); }catch(e){} rec = null; if(mic) mic.classList.remove('on'); };
     const stopAll = () => { voice = false; stopRec(); try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} };
     const close = () => { stopAll(); bg.remove(); };
@@ -9565,8 +9597,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         rec = new AI_SR(); rec.lang = AI_VLANG[cLang] || 'tr-TR'; rec.interimResults = false; rec.maxAlternatives = 1;
         let got = false;
         rec.onresult = e => { const t = e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ''; if(t){ got = true; q.value = t; go(); } };
-        rec.onerror = e => { if(e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')){ voice = false; if(vbtn){ vbtn.style.background = 'var(--ink-faint)'; vbtn.textContent = '🔊 Sesli sohbet'; } add('a', 'Mikrofon izni verilmedi. Tarayıcı ayarlarından mikrofona izin verebilirsiniz; yazarak devam edebilirsiniz.'); } };
-        rec.onend = () => { rec = null; if(mic) mic.classList.remove('on'); if(got) idle = 0; else idle++; if(voice && !got && !busy){ if(idle >= 3){ voice = false; if(vbtn){ vbtn.style.background = 'var(--ink-faint)'; vbtn.textContent = '🔊 Sesli sohbet'; } add('a', 'Sizi duyamadım, sesli sohbeti kapattım. Tekrar açabilir ya da yazabilirsiniz.'); } else setTimeout(listen, 400); } };
+        rec.onerror = e => { if(e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')){ voice = false; vmark(); add('a', 'Mikrofon izni verilmedi. Tarayıcı ayarlarından mikrofona izin verebilirsiniz; yazarak devam edebilirsiniz.'); } };
+        rec.onend = () => { rec = null; if(mic) mic.classList.remove('on'); if(got) idle = 0; else idle++; if(voice && !got && !busy){ if(idle >= 3){ voice = false; vmark(); add('a', 'Sizi duyamadım, sesli sohbeti kapattım. Tekrar açabilir ya da yazabilirsiniz.'); } else setTimeout(listen, 400); } };
         rec.start(); if(mic) mic.classList.add('on');
       }catch(e){ rec = null; }
     };
@@ -9581,25 +9613,26 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const t = q.value.trim(); if(!t || busy) return; q.value = '';
       if(aiChatN >= 30){ add('a', 'Soru sınırına ulaştınız. Lütfen garsonumuza danışın.'); return; }
       aiChatN++; busy = true; stopRec(); add('u', t); send.disabled = true;
+      const dots = document.createElement('div'); dots.className = 'ai-bub a aix-wait'; dots.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(dots); log.scrollTop = log.scrollHeight;
       let say = '';
       try{
         const hist = aiChatHist.slice(-10).join('\n');
         const r = await aiJSON('Sen bir kafenin güler yüzlü, samimi dijital menü ve sipariş asistanısın. Önce müşteriyi anla: canının ne çektiğini, keyfini, kiminle geldiğini, damak tadını ve acelesi olup olmadığını. İsteği belirsizse önce sıcak, tek ve kısa bir soru sor. Yeterince anladığında menüden 1-2 uygun ürün öner ve nedenini kısaca söyle; fiyatı TL olarak belirt. Asla baskı yapma, pahalı veya fazla ürün itme. SADECE aşağıdaki menüdeki ürünlerden öner; menüde olmayan ürün, malzeme, içerik veya fiyat UYDURMA. Alerji, hassasiyet, helal/vegan gibi kesin bilgi gerektiren konularda kesin konuşma, garsona sormalarını söyle. Müşterinin konuştuğu dilde, en fazla 3-4 kısa cümleyle, sıcak ve doğal konuş. Yanıtın sesli de okunabilir: liste, madde işareti ve tırnak kullanma, en fazla bir emoji kullan.\n\n' + (canOrder ? 'SİPARİŞ ALMA: Müşteri açıkça bir şey sipariş etmek veya sepete eklemek istediğinde (örn. "iki latte alayım", "bunu da ekle") actions listesine {"type":"add","name":"<menüdeki ürün adı birebir>","qty":<adet>} ekle. Öneri vermek sipariş DEĞİLDİR: müşteri istemedikçe asla ürün ekleme. Ürün, adet veya seçenek belirsizse tahmin etme, tek kısa soru sor. Çıkarmak için type "remove", sepeti boşaltmak için "clear" kullan. Ürün adı MENÜDEKİ adla birebir aynı olmalı; menüde olmayanı ekleme. Ekledikten sonra ne eklediğini kısaca söyle ve başka isteği olup olmadığını sor. Müşteri siparişi bitirdiğini ve göndermek istediğini söylerse ready:true yap ve ekrandaki "Siparişi garsona gönder" düğmesine dokunmasını iste. Siparişi SEN gönderemezsin; ödeme veya masa numarası sorma, masa seçimini uygulama ister.' : 'SİPARİŞ ALMA KAPALI: sepete ekleme yapma, actions boş olsun; sipariş vermek isterlerse garsona seslenmelerini söyle.') + '\n\nSADECE şu JSON nesnesiyle yanıt ver: {"reply":"müşteriye söyleyeceğin metin","actions":[],"ready":false}\n\nMENÜ (kategori | ürün | fiyat | açıklama):\n' + aiMenuText() + '\n\nŞU ANKİ SEPET: ' + aiCartText() + '\n\nÖNCEKİ KONUŞMA:\n' + hist + '\n\nMÜŞTERİ: ' + t);
         const reply = String((r && r.reply) || '').trim() || 'Tamam.';
         const ap = canOrder ? aiApply(r && r.actions) : { changed: false, notes: [] };
-        add('a', reply); aiChatHist.push('Müşteri: ' + t, 'Asistan: ' + reply);
+        dots.remove(); add('a', reply); aiChatHist.push('Müşteri: ' + t, 'Asistan: ' + reply);
         if(ap.notes.length) add('a', ap.notes.join('\n'));
         if(ap.changed) add('a', '🛒 Sepetiniz: ' + aiCartText() + ' · ' + fmtTL(cTotal()));
         if(canOrder && cCount() && r && r.ready === true) offerSend();
         say = reply + (ap.notes.length ? ' ' + ap.notes.join(' ').replace(/⚠️/g, '') : '');
-      }catch(e){ console.error('AI', e); add('a', (staffMode || /debug/.test(location.search)) ? 'Hata: ' + aiErr(e) : 'Şu an yanıt veremiyorum, lütfen garsonumuza danışın.'); }
+      }catch(e){ console.error('AI', e); dots.remove(); add('a', (staffMode || /debug/.test(location.search)) ? 'Hata: ' + aiErr(e) : 'Şu an yanıt veremiyorum, lütfen garsonumuza danışın.'); }
       busy = false; send.disabled = false; q.focus();
       if(say) speak(say, () => { if(voice) listen(); });
     }
     send.onclick = go; q.addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
     if(mic) mic.onclick = () => { if(rec) stopRec(); else { try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} listen(); } };
     if(vbtn) vbtn.onclick = () => {
-      voice = !voice; idle = 0; vbtn.style.background = voice ? 'var(--red)' : 'var(--ink-faint)'; vbtn.textContent = voice ? '🔊 Sesli sohbet açık' : '🔊 Sesli sohbet';
+      voice = !voice; idle = 0; vmark();
       if(voice){ if(!AI_SR) add('a', 'Bu tarayıcı sesli komutu desteklemiyor; yanıtları sesli okurum, siz yazarak devam edebilirsiniz.'); speak(greeting, () => { if(voice) listen(); }); }
       else { try{ speechSynthesis.cancel(); }catch(e){} stopRec(); }
     };
