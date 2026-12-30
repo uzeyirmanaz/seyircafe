@@ -2223,8 +2223,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 #screen-ciro .ct-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #screen-ciro .ct-range label,#screen-ciro .ct-range input{min-width:0;width:100%;box-sizing:border-box}
 #screen-ciro .ct-kpi.main{grid-column:1/-1}
-.cv-credit{display:block;width:fit-content;max-width:calc(100% - 32px);margin:14px auto 6px;grid-column:1/-1;flex:0 0 auto;align-self:center;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.92);color:#1f2b27;font:400 12px/1.5 'Roboto',system-ui,sans-serif;text-align:center;text-decoration:none;position:relative;z-index:2}
-.cv-credit b{font-weight:700}
+.cv-credit{display:block;width:fit-content;max-width:calc(100% - 32px);margin:12px auto 6px;grid-column:1/-1;flex:0 0 auto;align-self:center;padding:6px 8px;color:inherit;opacity:.5;font:400 10.5px/1.4 'Roboto',system-ui,sans-serif;letter-spacing:.2px;text-align:center;text-decoration:none;position:relative;z-index:2}
+#customerView.cv.v-home .cv-credit-home{color:#fff}
 .cv-credit-wrap{display:none}
 #customerView.cv.v-home .cv-credit-wrap{display:flow-root;padding-bottom:calc(175px + env(safe-area-inset-bottom));position:relative;z-index:2}
 #customerView.cv.v-home .cv-credit-home{margin:14px auto 0}
@@ -8532,7 +8532,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const box = $id('cItems'), tabs = $id('cTabs'); if(!box || !tabs) return;
     const make = cls => { const a = document.createElement('a'); a.className = 'cv-credit ' + cls; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.href = 'https://wa.me/905050735793?text=' + encodeURIComponent('Merhaba, MBE Adisyon+ hakkında bilgi almak istiyorum.');
-      a.innerHTML = '<b>MBE Adisyon+</b> · QR Menü, Sipariş ve Kasa · <u>İletişime geçin</u>'; return a; };
+      a.textContent = 'MBE Adisyon+ · İletişim'; return a; };
     const home = document.createElement('div'); home.className = 'cv-credit-wrap'; home.appendChild(make('cv-credit-home')); tabs.after(home);
     const end = make('cv-credit-list'), put = () => { if(box.lastElementChild !== end) box.appendChild(end); };
     new MutationObserver(put).observe(box, { childList: true }); put();
