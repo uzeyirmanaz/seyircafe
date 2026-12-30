@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-50">
+<meta name="build" content="20270126-51">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -248,6 +248,28 @@
   .ct-none{ margin:0; padding:16px 14px; color:var(--ink-faint); font-size:.85rem; }
   .ct-more{ display:block; width:100%; padding:12px; border:0; border-top:1px solid var(--line); background:transparent; color:var(--accent); font:600 .85rem inherit; cursor:pointer; }
   .ct-v.up{ color:#1f8a5f; } .ct-v.dn{ color:#d64545; }
+  #urunPills{ display:grid; grid-template-columns:repeat(4,auto); gap:6px; justify-content:start; }
+  #urunPills .ct-pill{ padding-left:11px; padding-right:11px; white-space:nowrap; }
+  #urunList > .plist{ margin:0 0 4px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .ur-range label{ flex:1; min-width:190px; }
+  .ur-range input{ width:100%; box-sizing:border-box; border:1px solid var(--line); background:var(--panel-2); color:var(--ink); border-radius:8px; padding:8px 10px; font-family:inherit; font-size:.9rem; }
+  .ur-cats{ display:flex; gap:8px; overflow-x:auto; padding:14px 0 4px; scrollbar-width:none; }
+  .ur-cats::-webkit-scrollbar{ display:none; }
+  .ur-cats .ct-pill{ flex:none; white-space:nowrap; }
+  .ct-kpi.ur-top b{ font-size:1.05rem; overflow-wrap:anywhere; }
+  .ur-sort{ margin-left:auto; display:inline-flex; gap:2px; padding:2px; border-radius:9px; background:var(--panel-2); border:1px solid var(--line); }
+  .ur-sort button{ border:0; background:transparent; color:var(--ink-dim); border-radius:7px; padding:6px 12px; font-family:inherit; font-size:.8rem; font-weight:600; cursor:pointer; }
+  .ur-sort button.on{ background:var(--panel); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  .ur-row{ display:flex; gap:12px; align-items:flex-start; padding:13px 14px; border-top:1px solid var(--line); }
+  .ur-row:first-child{ border-top:0; }
+  .ur-no{ flex:none; width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--panel-2); color:var(--ink-dim); font-size:.8rem; font-weight:700; }
+  .ur-no.first{ background:var(--accent); color:#fff; }
+  .ur-main{ flex:1; min-width:0; }
+  .ur-line{ display:flex; justify-content:space-between; gap:12px; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  .ur-line b{ font-weight:600; } .ur-line b:last-child{ white-space:nowrap; }
+  .ur-track{ height:5px; margin:7px 0 6px; border-radius:3px; background:var(--panel-2); overflow:hidden; }
+  .ur-track i{ display:block; height:100%; border-radius:3px; background:var(--accent); }
+  .ur-meta{ font-size:.76rem; color:var(--ink-faint); }
   .ct-range input[type=date]{ border:1px solid var(--line); background:var(--panel-2); color:var(--ink); border-radius:8px; padding:8px 10px; font-family:inherit; font-size:.9rem; }
   .ct-seg{ display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; margin-left:auto; }
   .ct-seg button{ border:0; background:var(--panel-2); color:var(--ink-dim); padding:9px 14px; font-size:.82rem; font-weight:700; cursor:pointer; font-family:inherit; }
@@ -3000,11 +3022,16 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 
         <div class="screen" id="screen-rapor-urun">
           <div class="panel-card">
-            <div class="panel-head"><div class="pi">📈</div><div><h2>Ürün Satış Raporu</h2><p>Kategori (tek veya çoklu) ve tarih-saat aralığı seçerek satışları inceleyin (tarih boşsa bugün)</p></div></div>
-            <div class="kp-bar" style="margin:6px 24px 10px"><label>Başlangıç (tarih ve saat)<input type="datetime-local" id="urunFrom"></label><label>Bitiş (tarih ve saat)<input type="datetime-local" id="urunTo"></label><button class="btn-mini" id="urunCsv">⬇ CSV</button><span class="link-btn" id="urunClear">Tarihi temizle (bugün)</span></div>
-            <div id="urunCats" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 24px 12px"></div>
-            <div id="repUrun"></div>
-</div>
+            <div class="panel-head"><div class="pi">📈</div><div><h2>Ürün Satış Raporu</h2><p id="urunSub"></p></div><button class="btn-mini" id="urunCsv">⬇ CSV</button></div>
+            <div class="ct-pills" id="urunPills"></div>
+            <div class="ct-range ur-range"><label>Başlangıç<input type="datetime-local" id="urunFrom"></label><label>Bitiş<input type="datetime-local" id="urunTo"></label></div>
+            <div class="ur-cats" id="urunCats"></div>
+          </div>
+          <div class="ct-kpis" id="urunKpis"></div>
+          <div class="panel-card" id="urunList">
+            <div class="panel-head"><div class="pi"><i class="mi">receipt_long</i></div><div><h2>Satılan ürünler</h2><p id="urunListSub"></p></div><div class="ur-sort" id="urunSort"><button type="button" data-us="t">Tutar</button><button type="button" data-us="q">Adet</button></div></div>
+            <div class="plist" id="repUrun"></div>
+          </div>
         </div>
 
         <!-- GÜN SONU RAPORU -->
@@ -7146,10 +7173,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   function renderReports(){
     const S = todaySales(), P = todayPays();
-    const m = {}; urunItems().forEach(i => { const o = m[i.name] || (m[i.name] = { q: 0, t: 0 }); o.q += i.qty; o.t += i.qty * i.unit; });
-    const e = Object.entries(m).sort((a, b) => b[1].t - a[1].t), mx = Math.max(1, ...e.map(x => x[1].t));
-    renderUrunCats(); const uq = e.reduce((s, x) => s + x[1].q, 0), ut = e.reduce((s, x) => s + x[1].t, 0);
-    $id('repUrun').innerHTML = (e.length ? '<div class="kp-sum" style="margin:0 24px 10px"><b>' + uq + '</b> adet · <b>' + money(ut) + '</b> · ' + e.length + ' çeşit' + (urunCatSel.size ? ' · ' + esc([...urunCatSel].join(', ')) : ' · tüm kategoriler') + '</div>' : '') + (e.length ? e.map(([k, v]) => '<div class="bar-row"><div class="bname">' + esc(k) + ' ×' + v.q + '</div><div class="btrack"><div class="bfill" style="width:' + (v.t / mx * 100) + '%"></div></div><div class="bval">' + money(v.t) + '</div></div>').join('') : '<p style="color:var(--ink-faint);padding:8px 24px;">Bu aralıkta satış yok.</p>');
+    renderUrun();
     const sum = a => a.reduce((x, p) => x + p.amount, 0), mor = P.filter(p => { const d = new Date(p.ts), mn = d.getHours() * 60 + d.getMinutes(); return mn >= shiftMin('dayStart') && mn < shiftMin('shiftSplit'); });
     $id('vSabahLbl').textContent = 'Gün başlangıcı – ' + (settings.shiftSplit || '15:00'); $id('vAksamLbl').textContent = (settings.shiftSplit || '15:00') + ' – gün sonu'; $id('vSabah').textContent = money(sum(mor)); $id('vAksam').textContent = money(sum(P) - sum(mor));
     const hrs = {}; P.forEach(p => { const h = new Date(p.ts).getHours(); hrs[h] = (hrs[h] || 0) + 1; });
@@ -8932,12 +8956,39 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function renderUrunCats(){
     const box = $id('urunCats'); if(!box) return;
     const names = categories.map(c => c.name).concat(['Menüde olmayan']);
-    box.innerHTML = '<span class="chip' + (!urunCatSel.size ? ' on' : '') + '" data-uc="">Tümü</span>' + names.map(n => '<span class="chip' + (urunCatSel.has(n) ? ' on' : '') + '" data-uc="' + esc(n) + '">' + esc(n) + '</span>').join('');
+    const chip = (v, label, on) => '<button type="button" class="ct-pill' + (on ? ' on' : '') + '" data-uc="' + esc(v) + '">' + esc(label) + '</button>';
+    const x = box.scrollLeft; box.innerHTML = chip('', 'Tüm kategoriler', !urunCatSel.size) + names.map(n => chip(n, n, urunCatSel.has(n))).join(''); box.scrollLeft = x;
+  }
+  let urunPreset = 'today', urunSort = 't';
+  // hazır aralıklar işletme gününe göre (Ayarlar'daki gün başlangıcı); "Bugün" kutuları boş bırakır
+  function urunSetPreset(p){
+    urunPreset = p;
+    const at = (days, min) => { const d = new Date(kpDayStart()); d.setDate(d.getDate() + days); d.setMinutes(d.getMinutes() + (min || 0)); return ctKey(d) + 'T' + ct2(d.getHours()) + ':' + ct2(d.getMinutes()); };
+    const r = { yest: [at(-1), at(0, -1)], d7: [at(-6), at(1, -1)], d30: [at(-29), at(1, -1)] }[p] || ['', ''];
+    $id('urunFrom').value = r[0]; $id('urunTo').value = r[1];
+  }
+  function renderUrun(){
+    if(!$id('repUrun')) return;
+    renderUrunCats();
+    const f = $id('urunFrom').value, to = $id('urunTo').value, fd = v => new Date(v).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    $id('urunSub').textContent = !f && !to ? 'Bugün' : (f ? fd(f) : 'En baştan') + ' – ' + (to ? fd(to) : 'şimdi');
+    $id('urunPills').innerHTML = [['today', 'Bugün'], ['yest', 'Dün'], ['d7', 'Son 7 gün'], ['d30', 'Son 1 ay']].map(p => '<button type="button" class="ct-pill' + (urunPreset === p[0] ? ' on' : '') + '" data-up="' + p[0] + '">' + p[1] + '</button>').join('');
+    document.querySelectorAll('#urunSort [data-us]').forEach(b => b.classList.toggle('on', b.dataset.us === urunSort));
+    const cm = {}; categories.forEach(c => (c.products || []).forEach(p => { cm[p.name] = c.name; }));
+    const m = {}; urunItems().forEach(i => { const o = m[i.name] || (m[i.name] = { q: 0, t: 0 }); o.q += i.qty; o.t += i.qty * i.unit; });
+    const e = Object.entries(m).sort((a, b) => b[1][urunSort] - a[1][urunSort] || b[1].t - a[1].t);
+    const uq = e.reduce((s, x) => s + x[1].q, 0), ut = e.reduce((s, x) => s + x[1].t, 0), mx = Math.max(1, ...e.map(x => x[1][urunSort]));
+    const top = e.slice().sort((a, b) => b[1].q - a[1].q)[0], n = v => v.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+    const K = (l, v, x, cls) => '<div class="ct-kpi ' + (cls || '') + '"><small>' + l + '</small><b>' + v + '</b>' + (x || '') + '</div>';
+    $id('urunKpis').innerHTML = K('Toplam satış tutarı', money(ut), '<em>ürün fiyatları toplamı</em>', 'main') + K('Satılan adet', n(uq)) + K('Ürün çeşidi', String(e.length)) + K('En çok satan', top ? esc(top[0]) : '—', top ? '<em>' + n(top[1].q) + ' adet</em>' : '', 'ur-top');
+    $id('urunListSub').textContent = urunCatSel.size ? [...urunCatSel].join(', ') : 'Tüm kategoriler';
+    $id('repUrun').innerHTML = e.length ? e.map(([k, v], i) => '<div class="ur-row"><span class="ur-no' + (i < 3 ? ' first' : '') + '">' + (i + 1) + '</span><div class="ur-main"><div class="ur-line"><b>' + esc(k) + '</b><b>' + money(v.t) + '</b></div><div class="ur-track"><i style="width:' + (v[urunSort] / mx * 100) + '%"></i></div><div class="ur-line ur-meta"><span>' + esc(cm[k] || 'Menüde olmayan') + ' · ' + n(v.q) + ' adet</span><span>%' + n(ut ? Math.round(v.t / ut * 1000) / 10 : 0) + '</span></div></div></div>').join('') : '<p class="ct-none">Bu aralıkta satış yok.</p>';
   }
   document.addEventListener('click', e => {
     const c = e.target && e.target.closest && e.target.closest('#urunCats [data-uc]');
     if(c){ const n = c.dataset.uc; if(!n) urunCatSel.clear(); else if(urunCatSel.has(n)) urunCatSel.delete(n); else urunCatSel.add(n); renderReports(); return; }
-    if(e.target && e.target.id === 'urunClear'){ $id('urunFrom').value = ''; $id('urunTo').value = ''; renderReports(); }
+    const p = e.target && e.target.closest && e.target.closest('#urunPills [data-up]'); if(p){ urunSetPreset(p.dataset.up); renderReports(); return; }
+    const o = e.target && e.target.closest && e.target.closest('#urunSort [data-us]'); if(o){ urunSort = o.dataset.us; renderUrun(); }
   });
   function fireRows(){ const r = !!($id('fireFrom').value || $id('fireTo').value); return (lists.zayi || []).filter(x => !r || (x.ts && inRange(x.ts, 'fireFrom', 'fireTo'))); }
   function renderFire(){
@@ -8980,7 +9031,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   });
   $id('fireCsv').addEventListener('click', () => downloadFile('fire.csv', csvOf([['Ürün', 'Miktar', 'Tarih / Neden', 'Maliyet (TL)']].concat(fireRows().map(r => [r.name, r.val || '', r.sub || '', (+r.cost || 0).toFixed(2)])))));
   $id('btnGsCsv').addEventListener('click', () => downloadFile('gun-sonu.csv', csvOf([['Kalem', 'Değer']].concat([...document.querySelectorAll('#screen-rapor-gunsonu .panel-card:first-child .prow')].map(r => [r.querySelector('b').textContent, r.querySelector('.pval').textContent])))));
-  ['urunFrom', 'urunTo'].forEach(i => $id(i).addEventListener('change', () => renderReports()));
+  ['urunFrom', 'urunTo'].forEach(i => $id(i).addEventListener('change', () => { urunPreset = $id('urunFrom').value || $id('urunTo').value ? '' : 'today'; renderReports(); }));
   ['fireFrom', 'fireTo'].forEach(i => $id(i).addEventListener('change', renderFire));
   $id('btnOwnerPw').addEventListener('click', async () => {
     if(!(curUser && curUser.owner) || RT.local || !RT.changePassword){ showToast('Bu işlem yalnızca Yönetici hesabı içindir.'); return; }
