@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-64">
+<meta name="build" content="20270126-65">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -3559,7 +3559,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 
   function renderSiparisMasa(){
     try{ cleanTempRegion(); }catch(e){}
-    { let ok = false; try{ ok = !!adminDev(); }catch(e){} const kt = document.getElementById('smTabKapanan'); if(kt) kt.style.display = ok ? '' : 'none'; document.body.classList.toggle('kp-ok', ok); if(!ok && kt && kt.classList.contains('active')) smShowTab('b'); }
+    { let ok = false; try{ ok = !!adminDev(); }catch(e){} const kt = document.getElementById('smTabKapanan'); if(kt) ok = kpCanSee(); kt.style.display = ok ? '' : 'none'; document.body.classList.toggle('kp-ok', ok); if(!ok && kt && kt.classList.contains('active')) smShowTab('b'); }
     renderSmRegionTabs();
     renderSmTableGrid();
     renderSmKanban();
@@ -7747,8 +7747,17 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     return privQueued;
   }
   function privObj(){ const o = {}; PRIV_KEYS.forEach(k => { o[k] = k === 'closedAt' ? closedAt : privGet(k); }); return o; }
+  // Kasiyer yönetici kayıtlarını okuyamaz; bu cihazda bugün kapatılan/iptal edilen fişler burada ayrıca tutulur (Kapananlar)
+  function kasaRead(){ try{ return arr(JSON.parse(localStorage.getItem('posKasaFis'))); }catch(e){ return []; } }
+  function kasaKeep(k, e){
+    if(k !== 'saleLog' && k !== 'cancelLog') return;
+    try{ const t0 = kpDayStart(), q = kasaRead().filter(x => x && x.e && x.e.ts >= t0); q.push({ k, e }); localStorage.setItem('posKasaFis', JSON.stringify(q)); }catch(_){}
+  }
+  function kpLogs(k){ return adminDev() ? (k === 'saleLog' ? saleLog : cancelLog) : kasaRead().filter(x => x && x.k === k).map(x => x.e); }
+  function kpCanSee(){ try{ return !!(adminDev() || (curUser && can('pay'))); }catch(e){ return false; } }
   function logPriv(k, e){
     if(adminDev()){ if(k === 'cancelLog') cancelLog.unshift(e); else privGet(k).push(e); return; }
+    kasaKeep(k, e);
     try{
       const id = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9), q = outboxRead();
       q[id] = { k, v: JSON.parse(JSON.stringify(e)), ts: Date.now() }; outboxWrite(q); outboxSend(id);
@@ -8878,8 +8887,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function kpAmount(x){ return x.t === 'sale' && x.e.reopened && x.e.orig ? (+x.e.orig.total || 0) : (+x.e.total || 0); }
   function kpList(){
     const t0 = kpDayStart(), a = [];
-    saleLog.forEach(e => { if(e) a.push({ t: 'sale', e }); });
-    cancelLog.forEach(e => { if(e) a.push({ t: 'cancel', e }); });
+    kpLogs('saleLog').forEach(e => { if(e) a.push({ t: 'sale', e }); });
+    kpLogs('cancelLog').forEach(e => { if(e) a.push({ t: 'cancel', e }); });
     return a.filter(x => (kpF.type === 'all' || kpF.type === x.t) && (x.e.ts || 0) >= t0 && !(x.t === 'sale' ? x.e.reopened : x.e.reactivated))
       .sort((p, r) => ((r.e.ts || 0) - (p.e.ts || 0)) * (kpF.sort === 'old' ? -1 : 1));   // geri açılan fiş zaten masalarda
   }
@@ -8909,15 +8918,16 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   function renderSmKapanan(){
     const box = $id('kpList'); if(!box) return;
     document.querySelectorAll('#smKapananView [data-ks]').forEach(b => b.classList.toggle('on', b.dataset.ks === kpF.sort));
-    if(!kpIsAdmin()){ box.innerHTML = '<p style="color:var(--ink-faint);padding:12px">Satış ve iptal kayıtları yalnızca yönetici hesabında tutulur; bu bölüm yönetici cihazında görünür.</p>'; return; }
+    if(!kpCanSee()){ box.innerHTML = '<p style="color:var(--ink-faint);padding:12px">Fişleri görmek için ödeme alma yetkisi gerekir.</p>'; return; }
+    const full = kpIsAdmin();
     const html = kpList().map(x => {
       const e = x.e, ts = e.ts || 0;
       return '<div class="kp-row ' + x.t + '"><div class="kp-top"><b>' + esc((e.adNo ? '#' + e.adNo + ' · ' : '') + kpLabel(x)) + '</b><b>' + money(kpAmount(x)) + '</b></div>' +
         '<div class="kp-sub">' + new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(kpPayText(x)) + '</div>' +
         '<div class="kp-act"><button type="button" class="btn-mini" style="background:var(--ink-faint)" data-kp="view" data-t="' + x.t + '" data-ts="' + ts + '">👁 Fişi gör</button>' +
-        '<button type="button" class="btn-mini" data-kp="re" data-t="' + x.t + '" data-ts="' + ts + '">↩ Yeniden aç</button></div></div>';
+        (full ? '<button type="button" class="btn-mini" data-kp="re" data-t="' + x.t + '" data-ts="' + ts + '">↩ Yeniden aç</button>' : '') + '</div></div>';
     }).join('');
-    box.innerHTML = html || '<p style="color:var(--ink-faint);padding:12px">Bugün kayıt yok.</p>';
+    box.innerHTML = (full ? '' : '<p style="color:var(--ink-faint);font-size:.8rem;margin:0 0 8px">Bu cihazda bugün kapatılan ve iptal edilen fişler.</p>') + (html || '<p style="color:var(--ink-faint);padding:12px">Bugün kayıt yok.</p>');
   }
   function kpKeyOf(rec){
     if(rec.key) return rec.key; const lb = String(rec.label || '');
@@ -9029,7 +9039,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const ks = e.target.closest('[data-ks]');
     if(ks){ kpF.sort = ks.dataset.ks; try{ localStorage.setItem('posKpSort', kpF.sort); }catch(_){} renderSmKapanan(); return; }
     const pb = e.target.closest('[data-kp="view"]');
-    if(pb){ const t = pb.dataset.t, rec = (t === 'sale' ? saleLog : cancelLog).find(x => x && (x.ts || 0) === +pb.dataset.ts); if(rec) kpView({ t, e: rec }); return; }
+    if(pb){ const t = pb.dataset.t, rec = kpLogs(t === 'sale' ? 'saleLog' : 'cancelLog').find(x => x && (x.ts || 0) === +pb.dataset.ts); if(rec) kpView({ t, e: rec }); return; }
     const b = e.target.closest('[data-kp="re"]'); if(b) kpReopen(b.dataset.t, +b.dataset.ts);
   });
 
@@ -9810,7 +9820,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   const APP_GUIDE = `Sistem: ${APP_CONFIG.brand.name} adisyon / dijital menü uygulaması (tarayıcıdan çalışır). Ekranlar ve işlevler:
 - Menü yapısı: en üstte Ana Sayfa ve Masalar / Sipariş; altında Günlük işler (Mutfak Ekranı), Menü ve müşteri, Kasa ve raporlar, Yönetim bölümleri.
 - Ana Sayfa: bugünkü satış, misafir, açık sipariş, gider ve grafikler (yalnızca rapor yetkisi olanlar).
-- Masalar / Sipariş: bölgeler (Salon, Bahçe… masa kartları). Yalnızca yönetici cihazında sağ üstteki fiş simgesi Kapananlar listesini açar. Yönetici girişte doğrudan bu ekrana gelir. Masa renkleri: beyaz boş; kırmızı sipariş mutfakta veya müşteriden onay bekliyor; yeşil teslim edilmiş. Mutfak siparişi hazırladığında masa yeşil yanıp söner, mutfak "Teslim Edildi" deyince durur. Kartta mutfak aşaması yazar (Mutfak görmedi / Hazırlanıyor / Hazır); bunu garson yalnızca görür, değiştiremez. Garson hesabında yan menü, Bölgeler/Siparişler sekmeleri ve masa tutarları görünmez; tutar masanın içinde görünür.
+- Masalar / Sipariş: bölgeler (Salon, Bahçe… masa kartları). Sağ üstteki fiş simgesi Kapananlar listesini açar (yönetici tüm fişleri görür ve yeniden açabilir; ödeme yetkili kasiyer yalnız kendi cihazında bugün kapanan/iptal edilenleri görür). Yönetici girişte doğrudan bu ekrana gelir. Masa renkleri: beyaz boş; kırmızı sipariş mutfakta veya müşteriden onay bekliyor; yeşil teslim edilmiş. Mutfak siparişi hazırladığında masa yeşil yanıp söner, mutfak "Teslim Edildi" deyince durur. Kartta mutfak aşaması yazar (Mutfak görmedi / Hazırlanıyor / Hazır); bunu garson yalnızca görür, değiştiremez. Garson hesabında yan menü, Bölgeler/Siparişler sekmeleri ve masa tutarları görünmez; tutar masanın içinde görünür.
 - Kapananlar (yönetici): kapanan ve iptal edilen fişler, tarih-saat/personel/arama filtresi. "Yeniden aç" kapanmış fişi masaya geri koyar (alınan ödemeler adisyonda kalır), "Yeniden aktif et" iptal edileni geri getirir, "Ödeme yöntemi" yanlış girilen ödeme yöntemini düzeltir, "Fiş" fişi yazdırır. Fişin masası doluysa ya da silinmişse "Geçici" adlı bir bölge açılır; fiş doğru masaya taşınınca veya kapanınca geçici alan kendiliğinden kalkar. İptal kayıtları silinemez.
 - Adisyon ekranı: kişi sayısı, ürün notu, Ürün/Masa Taşı, Adisyonu İptal (neden + yönetici PIN), Ödeme Al (nakit, kart, açık hesap, hesap bölme, indirim, ikram), Hesap fişini yazdır, masaya müşteri adı. Hesap bölme: "Böl" bir kez basılır, kişi başı tutar sabit kalır ve her ödemeden sonra sıradaki kişinin payı otomatik gelir. Adisyon tutarı düşerse fazla ödeme iade edilerek kapatılır.
 - Mutfak Ekranı: mutfak kendi akışını yönetir (Okudum Anladım, Hazır, Teslim Edildi). Diğer görevler yalnızca izleyebilir.
