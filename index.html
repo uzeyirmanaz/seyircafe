@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-65">
+<meta name="build" content="20270126-66">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -235,7 +235,7 @@
   .ct-acc{ display:flex; align-items:center; gap:12px; width:100%; padding:13px 14px; border:0; border-top:1px solid var(--line); background:transparent; color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; }
   .ct-acc:hover{ background:var(--panel-2); }
   .ct-ic{ width:38px; height:38px; flex:none; display:flex !important; align-items:center; justify-content:center; border-radius:10px; font-size:20px !important; }
-  .ct-ic-rec{ color:#1f8a5f; background:rgba(31,138,95,.12); } .ct-ic-can{ color:#d64545; background:rgba(214,69,69,.12); } .ct-ic-cash{ color:#2f6fd0; background:rgba(47,111,208,.12); }
+  .ct-ic-rec{ color:#1f8a5f; background:rgba(31,138,95,.12); } .ct-ic-can{ color:#d64545; background:rgba(214,69,69,.12); } .ct-ic-cash{ color:#2f6fd0; background:rgba(47,111,208,.12); } .ct-ic-del{ color:#c77700; background:rgba(199,119,0,.13); }
   .ct-t{ flex:1; min-width:0; } .ct-t b{ display:block; font-size:.94rem; font-weight:600; } .ct-t small{ display:block; font-size:.78rem; color:var(--ink-faint); }
   .ct-v{ font-weight:700; font-size:.94rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .ct-ch{ color:var(--ink-faint); transition:transform .2s; } .ct-acc[aria-expanded="true"] .ct-ch{ transform:rotate(180deg); }
@@ -3182,7 +3182,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         <!-- DÖNEM KAYITLARI -->
         <div class="screen" id="screen-kayit">
           <div class="panel-card">
-            <div class="panel-head"><div class="pi"><i class="mi">date_range</i></div><div><h2>Tarih aralığı</h2><p>Fişler, iptaller ve kasa sayımları</p></div></div>
+            <div class="panel-head"><div class="pi"><i class="mi">date_range</i></div><div><h2>Tarih aralığı</h2><p>Fişler, iptaller, silinen ürünler ve kasa sayımları</p></div></div>
             <div class="ct-pills" id="kyPills"></div>
             <div class="ct-range"><label>Başlangıç<input type="date" id="kyFrom"></label><label>Bitiş<input type="date" id="kyTo"></label></div>
           </div>
@@ -3194,6 +3194,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
               <div class="ct-body" id="ctRecList" hidden></div>
               <button type="button" class="ct-acc" id="ctCanBtn" aria-expanded="false" aria-controls="ctCanList"><i class="mi ct-ic ct-ic-can">block</i><span class="ct-t"><b>İptal kayıtları</b><small></small></span><span class="ct-v"></span><i class="mi ct-ch">expand_more</i></button>
               <div class="ct-body" id="ctCanList" hidden></div>
+              <button type="button" class="ct-acc" id="ctDelBtn" aria-expanded="false" aria-controls="ctDelList"><i class="mi ct-ic ct-ic-del">remove_shopping_cart</i><span class="ct-t"><b>Silinen ürünler</b><small></small></span><span class="ct-v"></span><i class="mi ct-ch">expand_more</i></button>
+              <div class="ct-body" id="ctDelList" hidden></div>
               <button type="button" class="ct-acc" id="ctCashBtn" aria-expanded="false" aria-controls="ctCashList"><i class="mi ct-ic ct-ic-cash">payments</i><span class="ct-t"><b>Kasa sayımları</b><small></small></span><span class="ct-v"></span><i class="mi ct-ch">expand_more</i></button>
               <div class="ct-body" id="ctCashList" hidden></div>
             </div>
@@ -3655,11 +3657,13 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
           if(sib) sib.qty += dd; else cart.splice(cart.indexOf(item) + 1, 0, { name: item.name, sub: item.sub, unit: item.unit, qty: dd, note: item.note || '', sent: 0, by: uname(), at: Date.now() });
           afterOrderChange(); return;
         }
+        if(dd < 0) logRemoved(item, item.qty - Math.max(0, nq));
         item.qty = nq; if((item.sent || 0) > nq) item.sent = nq;
         afterOrderChange();
       }));
       line.querySelector('.del-btn').addEventListener('click', () => {
         if(!itemChange(item, 0)) return;
+        logRemoved(item, item.qty);
         cart.splice(cart.indexOf(item), 1);
         afterOrderChange();
       });
@@ -6881,6 +6885,12 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         if(n) showToast('Not mutfağa iletildi.');
       }
     });
+  }
+  // Adisyondan eksiltilen / silinen ürün iz bırakır (Dönem Kayıtları > Silinen ürünler)
+  function logRemoved(item, qty){
+    if(!(qty > 0)) return;
+    const label = orderLabel(currentCartKey), unit = +item.unit || 0;
+    try{ logPriv('auditLog', { ts: Date.now(), user: uname(), k: 'Silme', text: (label + ': ' + qty + ' × ' + item.name + ' silindi (' + money(qty * unit) + ')').slice(0, 240), label, name: item.name, qty, unit, sent: (item.sent || 0) > 0 ? 1 : 0 }); }catch(e){}
   }
   function itemChange(item, nq){
     if(!can('orders')){ showToast('Adisyonu düzenleme yetkiniz yok.'); return false; }
@@ -10175,7 +10185,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   }
   $id('kyPills').addEventListener('click', e => { const bt = e.target.closest('[data-p]'); if(!bt) return; kyPreset = bt.dataset.p; renderKayit(); });
   ['kyFrom', 'kyTo'].forEach(i => $id(i).addEventListener('change', () => { kyPreset = ''; renderKayit(); }));
-  let ctMax = { rec: 100, can: 100 }, ctRec = [], ctCan = [], ctRange = '';
+  let ctMax = { rec: 100, can: 100, del: 100 }, ctRec = [], ctCan = [], ctRange = '';
   function ctIn(ts){
     if(!ts) return false; const k = ctBizKey(ts); if(k < $id('kyFrom').value || k > $id('kyTo').value) return false;
     const h1 = $id('ctH1').value, h2 = $id('ctH2').value; if(!h1 && !h2) return true;
@@ -10185,11 +10195,17 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   function renderCtLists(){
     if(!$id('ctLists') || !$id('kyFrom').value) return;
     const range = [$id('kyFrom').value, $id('kyTo').value, $id('ctH1').value, $id('ctH2').value].join();
-    if(range !== ctRange){ ctRange = range; ctMax = { rec: 100, can: 100 }; }
+    if(range !== ctRange){ ctRange = range; ctMax = { rec: 100, can: 100, del: 100 }; }
     const newest = (a, b) => (b.e.ts || 0) - (a.e.ts || 0);
     ctRec = saleLog.filter(e => e && !e.reopened && ctIn(e.ts)).map(e => ({ t: 'sale', e })).sort(newest);
     const can = ctCan = cancelLog.filter(c => c && ctIn(c.ts)).sort((a, b) => b.ts - a.ts);
     const sum = l => money(l.reduce((s, x) => s + (+x || 0), 0));
+    // aynı kişinin aynı masadan aynı ürünü art arda (2 dk içinde) silmesi tek satırda toplanır
+    const dels = [];
+    auditLog.filter(x => x && x.k === 'Silme' && x.name && ctIn(x.ts)).sort((a, b) => b.ts - a.ts).forEach(x => {
+      const g = dels.find(d => d.label === x.label && d.name === x.name && d.unit === x.unit && d.user === x.user && d.first - x.ts <= 120000);
+      if(g){ g.qty = Math.round((g.qty + x.qty) * 100) / 100; g.first = x.ts; g.sent = g.sent || x.sent; } else dels.push(Object.assign({}, x, { first: x.ts }));
+    });
     const head = (id, list, sub, value, cls) => { const b = $id(id); b.setAttribute('aria-expanded', !$id(list).hidden); b.querySelector('small').textContent = sub; const v = b.querySelector('.ct-v'); v.textContent = value; v.className = 'ct-v ' + (cls || ''); };
     const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + money(Math.abs(v)), tone = v => v > 0 ? 'up' : v < 0 ? 'dn' : '';
     // Günü Kapat sırasındaki kasa sayımları (saat süzgeci uygulanmaz: sayım günün sonunda yapılır)
@@ -10200,12 +10216,14 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     $id('ctHClear').hidden = !($id('ctH1').value || $id('ctH2').value);
     head('ctRecBtn', 'ctRecList', ctRec.length + ' fiş', sum(ctRec.map(x => x.e.total)));
     head('ctCanBtn', 'ctCanList', can.length + ' iptal', sum(can.map(c => c.total)));
+    head('ctDelBtn', 'ctDelList', dels.reduce((n, d) => n + d.qty, 0).toLocaleString('tr-TR') + ' ürün', sum(dels.map(d => d.qty * d.unit)));
     head('ctCashBtn', 'ctCashList', cash.length ? cash.length + ' sayım · toplam fark' : 'Sayım yok', cash.length ? signed(diff) : '—', tone(diff));
     const more = (k, n) => n > ctMax[k] ? '<button type="button" class="ct-more" data-more="' + k + '">Daha fazla göster (' + (n - ctMax[k]) + ')</button>' : '';
     const none = m => '<p class="ct-none">' + m + '</p>';
     const row = (title, sub, value, btn, cls) => '<div class="ct-row"><div class="ct-t"><b>' + title + '</b><small>' + sub + '</small></div><span class="ct-v ' + (cls || '') + '">' + value + '</span>' + (btn ? '<button type="button" class="ct-eye" ' + btn + ' title="Fişi gör" aria-label="Fişi gör"><i class="mi">visibility</i></button>' : '') + '</div>';
     if(!$id('ctRecList').hidden) $id('ctRecList').innerHTML = ctRec.slice(0, ctMax.rec).map((x, i) => row(esc(kpLabel(x) + (x.e.adNo ? ' · #' + x.e.adNo : '')), kpWhen(x.e.ts) + ' · ' + esc(kpPayText(x)), money(kpAmount(x)), 'data-rec="' + i + '"')).join('') + more('rec', ctRec.length) || none('Bu aralıkta fiş yok.');
     if(!$id('ctCanList').hidden) $id('ctCanList').innerHTML = can.slice(0, ctMax.can).map((c, i) => row(esc([c.label, c.reason || 'İptal'].filter(Boolean).join(' · ')), kpWhen(c.ts) + ' · ' + esc(c.by || ''), c.total != null ? money(+c.total) : '', 'data-can="' + i + '"')).join('') + more('can', can.length) || none('Bu aralıkta iptal yok.');
+    if(!$id('ctDelList').hidden) $id('ctDelList').innerHTML = dels.slice(0, ctMax.del).map(d => row(esc(d.label + ' · ' + d.qty + ' × ' + d.name), kpWhen(d.ts) + ' · ' + esc(d.user || '') + (d.sent ? ' · mutfağa gitmişti' : ''), money(d.qty * d.unit))).join('') + more('del', dels.length) || none('Bu aralıkta silinen ürün yok.');
     if(!$id('ctCashList').hidden) $id('ctCashList').innerHTML = cash.map(d => row('Sayılan ' + money(d.counted), kpWhen(d.ts) + ' · Beklenen ' + money(d.expected) + ' · Ciro ' + money(d.sales) + (d.by ? ' · ' + esc(d.by) : '') + (d.note ? ' · ' + esc(d.note) : ''), signed(+d.diff || 0), '', tone(+d.diff || 0))).join('') || none('Bu aralıkta kasa sayımı yok.');
   }
   $id('ctLists').addEventListener('click', e => {
@@ -10216,6 +10234,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     else if(b.dataset.more) ctMax[b.dataset.more] += 200;
     else if(b.id === 'ctRecBtn') $id('ctRecList').hidden = !$id('ctRecList').hidden;
     else if(b.id === 'ctCanBtn') $id('ctCanList').hidden = !$id('ctCanList').hidden;
+    else if(b.id === 'ctDelBtn') $id('ctDelList').hidden = !$id('ctDelList').hidden;
     else if(b.id === 'ctCashBtn') $id('ctCashList').hidden = !$id('ctCashList').hidden;
     renderCtLists();
   });
