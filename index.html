@@ -8656,7 +8656,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(view === 'cat'){
       const sb = g && cSub >= 0 ? g.subs.find(s => s.idx === cSub) : null, n = cList().length;
       hero.style.display = '';
-      hero.innerHTML = '<h1>' + esc(q ? 'Arama sonuçları' : T(g ? g.name : 'Menü')) + '</h1><p>' + esc(q ? '“' + q + '”' : (sb ? T(sb.label) : isMenuOnly() ? (orderingOff() ? '' : 'Sipariş vermek için masanızdaki QR kodu okutun.') : 'Dilediğiniz ürünü seçip sepete ekleyin.')) + '</p><small>' + n + ' ürün</small>' + cvViewBtn();
+      hero.innerHTML = '<h1>' + esc(q ? 'Arama sonuçları' : T(g ? g.name : 'Menü')) + '</h1><p>' + esc(q ? '“' + q + '”' : (sb ? T(sb.label) : isMenuOnly() ? '' : 'Dilediğiniz ürünü seçip sepete ekleyin.')) + '</p><small>' + n + ' ürün</small>' + cvViewBtn();
     } else hero.style.display = 'none';
     cv.classList.toggle('cv-list', cvList);
     const aiOn = $id('cAiBtn').style.display !== 'none';
