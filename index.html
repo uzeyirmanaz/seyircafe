@@ -5132,8 +5132,20 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     const raw = qrRaw().name; if(!raw || /^\d+$/.test(raw)) return raw;
     const t = customerData().tables.find(x => slugOf(x.label) === slugOf(raw)); return t ? String(t.n) : '';
   }
-  { const raw = qp.get('masa') || '';   // adres çubuğunda kısa hali kalsın
-    if(/^[a-z0-9]+-[a-z0-9]{4}$/.test(raw) && !qp.get('k') && !window.__cfgId){ try{ history.replaceState(history.state, '', raw); }catch(e){} } }
+  // QR okutulunca sipariş 1 saat açık kalır. Masaya özel kod adres çubuğundan silinir; kaydedilen / paylaşılan link sipariş açmaz.
+  const QR_TTL = 3600e3, QR_KEY = 'posQrScan';
+  let qrUntil = 0;
+  { const r = qrRaw(), cfg = window.__cfgId || '';
+    if(r.name && r.code){
+      qrUntil = Date.now() + QR_TTL;
+      try{ localStorage.setItem(QR_KEY, JSON.stringify({ masa: qp.get('masa'), k: qp.get('k') || '', cfg, until: qrUntil })); }catch(e){}
+      try{ const u = new URL(location.href); u.searchParams.delete('masa'); u.searchParams.delete('k'); history.replaceState(history.state, '', u.toString()); }catch(e){}
+    } else if(!qp.get('masa')){   // süre dolmadan yapılan yenilemede masa hatırlanır
+      try{ const q = JSON.parse(localStorage.getItem(QR_KEY));
+        if(q && q.cfg === cfg && q.until > Date.now()){ qp.set('masa', q.masa); if(q.k) qp.set('k', q.k); qrUntil = q.until; } }catch(e){}
+    }
+    if(qrUntil){ const t = setInterval(() => { if(Date.now() < qrUntil) return; clearInterval(t); if(!staffMode) renderCustomer(); }, 15000); }
+  }
   function customerData(){
     if(pubData && pubData.categories){
       const tb = arr(pubData.tables);
@@ -5151,7 +5163,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   }
   function orderingOff(){ return pubData ? pubData.menuOnly === true : ((typeof RT !== 'undefined' && RT.local) ? settings.menuOnly === true : false); }
   // Sipariş yalnız masadaki QR'dan girene açık: adreste masa ve masaya özel ek birlikte olmalı. QR'sız giren menüyü yalnız görür.
-  const qrEntered = () => { const r = qrRaw(); return !!(r.name && r.code); };
+  const qrEntered = () => { const r = qrRaw(); return !!(r.name && r.code) && Date.now() < qrUntil; };
   function isMenuOnly(){ return orderingOff() || (!staffMode && !RT.local && !qrEntered()); }
   function cCount(){ return Object.values(cCart).reduce((s, i) => s + i.qty, 0); }
   function cTotal(){ return Object.values(cCart).reduce((s, i) => s + i.qty * i.unit, 0); }
@@ -5325,7 +5337,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     return null;
   }
   $id('cSend').addEventListener('click', async () => {
-    if(isMenuOnly()) return;
+    if(isMenuOnly()){ renderCustomer(); return; }
     { const g = qrGate(); if(g){ showToast(g); return; } }
     if(!cCount()) return;
     if(!cOpen){ cOpen = true; renderCustomer(); return; }
