@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-58">
+<meta name="build" content="20270126-59">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1284,10 +1284,6 @@
 <style>
 .ai-st{font-size:.85rem;color:var(--ink-faint);padding:0 4px 6px}
 /* içindekiler / alerjen / besin */
-.ai-nfs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
-.ai-nf{display:flex;flex-direction:column;gap:2px;font-size:.74rem;color:var(--ink-faint);margin-top:4px}
-.ai-nf.wide{grid-column:1/-1}
-.ai-row .ai-nf input[type=text]{flex:none;width:100%;box-sizing:border-box}
 .nfbtn{display:block;border:0;background:none;padding:4px 0 0;font:inherit;font-size:.7rem;color:var(--ink-faint);text-decoration:underline;cursor:pointer;text-align:left}
 .nfbox{color:#fff;text-align:left}
 .modal-bg.cv-glass .nfbox .btn-save{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
@@ -3063,7 +3059,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
           <div class="panel-card"><div class="panel-head"><div class="pi">✨</div><div><h2>Yapay Zekâ Asistanı</h2><p>Gemini destekli yardımcılar. Çıktılar öneridir; uygulamadan önce kontrol edin.</p></div></div><div id="aiStatus" class="ai-st"></div><div class="ai-row"><button class="btn-mini" id="aiTestBtn">🔧 Bağlantıyı test et</button></div><div class="ai-out" id="aiTestOut" style="display:none"></div></div>
           <div class="panel-card"><div class="panel-head"><div class="pi">📊</div><div><h2>Satış özeti</h2><p>Satış verinizi yorumlar, dikkat çeken noktaları ve önerileri yazar.</p></div></div>
             <div class="ai-row"><select id="aiSumDays"><option value="1">Bugün</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select><button class="btn-mini" id="aiSumBtn">✨ Özet çıkar</button></div><div class="ai-out" id="aiSumOut" style="display:none"></div></div>
-          <div class="panel-card"><div class="panel-head"><div class="pi">✍️</div><div><h2>Menü açıklaması ve besin bilgisi</h2><p>Eksik açıklama, içindekiler, alerjen, kalori, protein, karbonhidrat ve yağ için taslak yazar (her seferinde en fazla 40 ürün). Taslaklar tahminidir; elle yazdığınız bilgilere dokunmaz.</p></div></div>
+          <div class="panel-card"><div class="panel-head"><div class="pi">✍️</div><div><h2>Menü açıklaması ve besin bilgisi</h2><p>Eksik açıklama, içindekiler, alerjen, kalori, protein, karbonhidrat ve yağ için taslak yazar (her seferinde en fazla 40 ürün). Taslaklar “Tahmini” işaretiyle doğrudan menüye eklenir; elle yazdığınız bilgilere dokunmaz.</p></div></div>
             <div class="ai-row"><button class="btn-mini" id="aiDescBtn">✨ Boş açıklamaları yaz</button></div><div id="aiDescOut"></div></div>
           <div class="panel-card"><div class="panel-head"><div class="pi">🌍</div><div><h2>Menü çevirisi</h2><p>Kategori, ürün adı ve açıklamaları çevirir; müşteri menüsünde dil düğmeleri görünür.</p></div></div>
             <div class="ai-row"><select id="aiTrLang"><option value="en">İngilizce</option><option value="de">Almanca</option><option value="ru">Rusça</option><option value="ar">Arapça</option><option value="fr">Fransızca</option></select><button class="btn-mini" id="aiTrBtn">✨ Menüyü çevir</button></div><div id="aiTrList"></div></div>
@@ -9522,26 +9518,21 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     });
     const w = $id('aiDescOut');
     if(!aiDescRes.length){ w.innerHTML = ''; showToast('Taslak alınamadı, tekrar deneyin.'); return; }
-    w.innerHTML = aiDescRes.map((r, i) => '<div class="ai-row"><input type="checkbox" data-d="' + i + '" checked><div style="flex:1;min-width:0"><b>' + esc(r.name) + '</b>' +
-      (r.desc ? '<label class="ai-nf wide">Açıklama<input type="text" data-t="' + i + '" value="' + esc(r.desc) + '"></label>' : '') +
-      '<div class="ai-nfs">' + nfFields().filter(f => f[0] in r.nf).map(f => '<label class="ai-nf' + (f[2] ? '' : ' wide') + '">' + f[1] + (f[2] ? ' (' + f[2].trim() + ')' : '') + ' · Tahmini<input type="text" data-n="' + i + '" data-k="' + f[0] + '" value="' + esc(r.nf[f[0]]) + '"></label>').join('') + '</div></div></div>').join('') +
-      '<div class="ai-row"><button class="btn-mini" id="aiDescApply">✔ Seçilenleri uygula</button></div>';
-    $id('aiDescApply').onclick = () => {
-      let n = 0;
-      w.querySelectorAll('input[data-d]').forEach(cb => {
-        if(!cb.checked) return;
-        const i = +cb.dataset.d, r = aiDescRes[i], p = findProd(r.name); if(!p) return;   // güncel kayıt
-        const t = w.querySelector('input[data-t="' + i + '"]');
-        if(t && t.value.trim() && !(p.desc || '').trim()) p.desc = t.value.trim();
-        const inputs = w.querySelectorAll('input[data-n="' + i + '"]');
-        if(inputs.length){
-          const nf = p.nf = p.nf || {}; nf.ai = 1;
-          inputs.forEach(el => { const k = el.dataset.k, v = el.value.trim(); if(!v || nfVal(p, k)) return; nf[k] = v; if(v === r.nf[k]){ nf.t = nf.t || {}; nf.t[k] = 1; } });
-        }
-        n++;
-      });
-      try{ renderCatList(); renderProductGrid(); }catch(e){} saveState(); publishPublic(); w.innerHTML = ''; showToast(n + ' ürüne taslak uygulandı.');
-    };
+    // Onay sorulmaz: taslaklar doğrudan menüye işlenir (tahmini işaretiyle), yönetici menüden gözden geçirir
+    const done = [];
+    aiDescRes.forEach(r => {
+      const p = findProd(r.name); if(!p) return;   // güncel kayıt
+      if(r.desc && !(p.desc || '').trim()) p.desc = r.desc;
+      if(Object.keys(r.nf).length){
+        const nf = p.nf = p.nf || {}; nf.ai = 1;
+        Object.keys(r.nf).forEach(k => { const v = r.nf[k]; if(!v || nfVal(p, k)) return; nf[k] = v; nf.t = nf.t || {}; nf.t[k] = 1; });
+      }
+      done.push(p.name);
+    });
+    try{ renderCatList(); renderProductGrid(); }catch(e){} saveState(); publishPublic();
+    const left = allProds().filter(x => !(x.p.desc || '').trim() || aiNeedsNf(x.p)).length;
+    w.innerHTML = '<div class="ai-row">✔ ' + done.length + ' ürün menüye eklendi' + (left ? ', ' + left + ' ürün kaldı (tekrar basın)' : '') + '.</div><div class="ai-row"><small>' + done.map(esc).join(', ') + '</small></div>';
+    showToast(done.length + ' ürün güncellendi.');
   }));
 
   // ---- 3) Menü çevirisi ----
