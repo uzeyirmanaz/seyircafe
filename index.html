@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-57">
+<meta name="build" content="20270126-58">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1283,6 +1283,19 @@
 <link rel="icon" id="favi" href="data:,">
 <style>
 .ai-st{font-size:.85rem;color:var(--ink-faint);padding:0 4px 6px}
+/* içindekiler / alerjen / besin */
+.ai-nfs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.ai-nf{display:flex;flex-direction:column;gap:2px;font-size:.74rem;color:var(--ink-faint);margin-top:4px}
+.ai-nf.wide{grid-column:1/-1}
+.ai-row .ai-nf input[type=text]{flex:none;width:100%;box-sizing:border-box}
+.nfbtn{display:block;border:0;background:none;padding:4px 0 0;font:inherit;font-size:.7rem;color:var(--ink-faint);text-decoration:underline;cursor:pointer;text-align:left}
+.nfbox{color:#fff;text-align:left}
+.modal-bg.cv-glass .nfbox .btn-save{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
+.nfbox h3{margin:0 0 8px}
+.nfrow{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:.9rem}
+.nfrow.num{flex-direction:row;justify-content:space-between;align-items:center}
+.nfrow em{font-style:normal;font-weight:600;font-size:.66rem;border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:1px 7px;margin-left:4px}
+.nfbox p{font-size:.76rem;opacity:.85}
 .ai-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 4px;border-bottom:1px solid var(--line);font-size:.88rem}
 .ai-row input[type=text],.ai-row select{flex:1;min-width:0;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--ink);font-family:inherit}
 .ai-out{white-space:pre-wrap;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 4px;font-size:.9rem;line-height:1.5}
@@ -3050,7 +3063,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
           <div class="panel-card"><div class="panel-head"><div class="pi">✨</div><div><h2>Yapay Zekâ Asistanı</h2><p>Gemini destekli yardımcılar. Çıktılar öneridir; uygulamadan önce kontrol edin.</p></div></div><div id="aiStatus" class="ai-st"></div><div class="ai-row"><button class="btn-mini" id="aiTestBtn">🔧 Bağlantıyı test et</button></div><div class="ai-out" id="aiTestOut" style="display:none"></div></div>
           <div class="panel-card"><div class="panel-head"><div class="pi">📊</div><div><h2>Satış özeti</h2><p>Satış verinizi yorumlar, dikkat çeken noktaları ve önerileri yazar.</p></div></div>
             <div class="ai-row"><select id="aiSumDays"><option value="1">Bugün</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select><button class="btn-mini" id="aiSumBtn">✨ Özet çıkar</button></div><div class="ai-out" id="aiSumOut" style="display:none"></div></div>
-          <div class="panel-card"><div class="panel-head"><div class="pi">✍️</div><div><h2>Menü açıklaması yazımı</h2><p>Açıklaması boş ürünler için taslak yazar (her seferinde en fazla 40 ürün). Alerjenler yalnızca isim bazlı tahmindir.</p></div></div>
+          <div class="panel-card"><div class="panel-head"><div class="pi">✍️</div><div><h2>Menü açıklaması ve besin bilgisi</h2><p>Eksik açıklama, içindekiler, alerjen, kalori, protein, karbonhidrat ve yağ için taslak yazar (her seferinde en fazla 40 ürün). Taslaklar tahminidir; elle yazdığınız bilgilere dokunmaz.</p></div></div>
             <div class="ai-row"><button class="btn-mini" id="aiDescBtn">✨ Boş açıklamaları yaz</button></div><div id="aiDescOut"></div></div>
           <div class="panel-card"><div class="panel-head"><div class="pi">🌍</div><div><h2>Menü çevirisi</h2><p>Kategori, ürün adı ve açıklamaları çevirir; müşteri menüsünde dil düğmeleri görünür.</p></div></div>
             <div class="ai-row"><select id="aiTrLang"><option value="en">İngilizce</option><option value="de">Almanca</option><option value="ru">Rusça</option><option value="ar">Arapça</option><option value="fr">Fransızca</option></select><button class="btn-mini" id="aiTrBtn">✨ Menüyü çevir</button></div><div id="aiTrList"></div></div>
@@ -5207,7 +5220,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         const q = (cCart[p.name] || {}).qty || 0;
         if(cSub < 0 && cSubOf[i] && cSubOf[i] !== cSubOf[i - 1] && subsOn) ents.push({ key: 'h' + cLang + cTab + '|' + cSubOf[i], html: '<div class="c-subttl">' + esc(T(cSubOf[i])) + '</div>' });
         const sk = custStk(p.name), ctl = mo ? '' : (sk && sk.out && sk.b) ? '<span class="c-soldout">Tükendi</span>' : q ? '<div class="qty-ctl"><button class="qbtn" data-p="' + i + '" data-d="-1">−</button><b class="qv">' + q + '</b><button class="qbtn" data-p="' + i + '" data-d="1">+</button></div>' : '<button class="qbtn" data-p="' + i + '" data-d="1">+</button>';
-        ents.push({ key: 'p' + cLang + p.name, ctl, html: '<div class="c-item card' + (sk && sk.out ? ' c-out' : '') + '">' + visHtml(p, '', 'v-card') + '<div class="nm"><b>' + esc(T(p.name)) + '</b>' + (p.desc ? '<small>' + esc(T(p.desc)) + '</small>' : '') + (sk ? (sk.out ? '<span class="c-stk out">Tükendi</span>' : '<span class="c-stk low">Son ' + sk.left + ' adet</span>') : '') + '</div><div class="cfoot"><span class="pr">' + fmtTL(p.price) + '</span></div></div>' });
+        ents.push({ key: 'p' + cLang + p.name, ctl, html: '<div class="c-item card' + (sk && sk.out ? ' c-out' : '') + '">' + visHtml(p, '', 'v-card') + '<div class="nm"><b>' + esc(T(p.name)) + '</b>' + (p.desc ? '<small>' + esc(T(p.desc)) + '</small>' : '') + (nfHas(p) ? '<button type="button" class="nfbtn" data-nf="' + i + '">ⓘ İçerik ve alerjen</button>' : '') + (sk ? (sk.out ? '<span class="c-stk out">Tükendi</span>' : '<span class="c-stk low">Son ' + sk.left + ' adet</span>') : '') + '</div><div class="cfoot"><span class="pr">' + fmtTL(p.price) + '</span></div></div>' });
       });
       keyed('items', $id('cItems'), ents, (n, e) => {
         if(e.ctl === undefined || n.dataset.c === e.ctl) return;
@@ -5229,6 +5242,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   $id('cTabs').addEventListener('click', e => { const t = e.target.closest('.c-tab'); if(t){ cTab = +t.dataset.i; cSub = -1; cvGo('cat'); renderCustomer(); window.scrollTo(0, 0); } });
   $id('cSubs').addEventListener('click', e => { const t = e.target.closest('.c-tab'); if(t){ cSub = +t.dataset.s; renderCustomer(); } });
   $id('cItems').addEventListener('click', e => {
+    const info = e.target.closest('.nfbtn'); if(info){ const x = cList()[+info.dataset.nf]; if(x) openNfInfo(x); return; }
     if(isMenuOnly()) return;
     const b = e.target.closest('.qbtn'); if(!b) return;
     const p = cList()[+b.dataset.p]; if(!p) return;
@@ -5417,7 +5431,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   }
   function publishPublic(){
     const tables = regions.flatMap(r => r.tables.map(n => ({ n, label: tableLabels[n] || ('Masa ' + n), r: r.name })));
-    const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ ...(typeof c.so === 'number' ? { so: c.so } : {}), name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '' })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', infoAbout: aboutText(settings), groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
+    const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ ...(typeof c.so === 'number' ? { so: c.so } : {}), name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '', ...(nfHas(p) ? { nf: p.nf } : {}) })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', infoAbout: aboutText(settings), groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
     if(!RT.local && RT.isAdmin && !RT.isAdmin()){ if(curUser && curUser.admin && Date.now() - (window.__pubWarn || 0) > 60000){ window.__pubWarn = Date.now(); showToast('Menü yayınlanamadı: çıkış yapıp isim "Yönetici" + şifre ile giriş yapın.'); } return; } // yalnızca yönetici hesabı yayınlar
     if(!RT.local && !syncReady) return; // sunucudaki kayıt okunmadan müşteri menüsü yayınlanmaz
     if(holdImgs) return; // güncel veri gelmeden eski yerel menüyü yayınlayıp müşteriye eski görseli gösterme
@@ -6209,11 +6223,26 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const o = extOrders[key]; return o ? ((o.type === 'paket' ? 'Paket' : 'Gel-Al') + ' · ' + o.name) : key;
   }
 
+  // ---- içindekiler / alerjen / besin değeri ----  (nf.t[alan]=1: yapay zekâ tahmini; elle yazılanın üstüne yazılmaz)
+  function nfFields(){ return [['ic','İçindekiler',''],['al','Alerjen',''],['kcal','Kalori',' kcal'],['pro','Protein',' g'],['karb','Karbonhidrat',' g'],['yag','Yağ',' g']]; }
+  function nfVal(p, k){ const v = p && p.nf ? p.nf[k] : ''; return v == null ? '' : String(v).trim(); }
+  function nfEst(p, k){ return !!(p && p.nf && p.nf.t && p.nf.t[k]); }
+  function nfHas(p){ return nfFields().some(f => nfVal(p, f[0])); }
+  function openNfInfo(p){
+    const rows = nfFields().filter(f => nfVal(p, f[0])), est = rows.some(f => nfEst(p, f[0]));
+    const bg = document.createElement('div'); bg.className = 'modal-bg show cv-glass'; bg.style.zIndex = 1250;
+    bg.innerHTML = '<div class="modal-box nfbox" role="dialog" aria-modal="true"><h3>' + esc(T(p.name)) + '</h3>' +
+      rows.map(f => { const v = nfVal(p, f[0]); return '<div class="nfrow' + (f[2] ? ' num' : '') + '"><b>' + f[1] + (nfEst(p, f[0]) ? ' <em>Tahmini</em>' : '') + '</b><span>' + esc(v) + (f[2] && /^[\d.,]+$/.test(v) ? f[2] : '') + '</span></div>'; }).join('') +
+      '<p>' + (rows.some(f => f[2]) ? 'Besin değerleri 1 porsiyon içindir. ' : '') + (est ? 'Tahmini bilgiler kesin değildir. ' : '') + 'Alerjiniz varsa lütfen garsona sorun.</p><button type="button" class="btn-save">Kapat</button></div>';
+    document.body.appendChild(bg);
+    bg.addEventListener('click', e => { if(e.target === bg || e.target.closest('button')) bg.remove(); });
+  }
+
   // ---- ürün formu ----
   function openProductForm(p, ci){
     const kdvNames = (lists.kdv || []).map(r => r.name), birimNames = (lists.birimler || []).map(r => r.name);
     if(!kdvNames.length) kdvNames.push('%10'); if(!birimNames.length) birimNames.push('Adet');
-    const was = p && p.name, openCi = ci;
+    const was = p && p.name, openCi = ci, nfInit = {}; nfFields().forEach(f => { nfInit[f[0]] = nfVal(p, f[0]); });
     openForm({
       title: p ? 'Ürünü Düzenle' : 'Yeni Ürün',
       fields: [
@@ -6224,6 +6253,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         { id: 'birim', label: 'Birim', type: 'select', options: birimNames, value: (p && p.birim) || birimNames[0] },
         { id: 'kg', label: 'Departman (sipariş hangi ekrana düşsün: Mutfak, Bar, Nargile…)', type: 'select', options: mutfakGruplari.map(g => g.name), value: (p && p.kg) || defGroup() },
         { id: 'desc', label: 'Açıklama (QR menüde görünür)', value: p ? (p.desc || '') : '' },
+        ...nfFields().map(f => ({ id: 'nf_' + f[0], label: f[1] + (f[2] ? ' (' + f[2].trim() + ', 1 porsiyon)' : '') + (nfEst(p, f[0]) ? ' · Tahmini' : ''), value: nfInit[f[0]] })),
         { id: 'imgf', label: 'Ürün fotoğrafı (yükle)', type: 'file', value: p && imgOk(p.img) ? p.img : '', icon: p ? p.icon : '', name: p ? p.name : '' }
       ],
       onOk(v){
@@ -6243,6 +6273,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         if(categories.some(c => c.products.some(x => x !== p && x.name.toLowerCase() === v.name.toLowerCase()))) return 'Aynı adlı bir ürün zaten var.';
         const ni = catNo, obj = p || {};
         Object.assign(obj, { name: v.name, portion: v.portion || 'Tam', price: Math.round(v.price * 100) / 100, kdv: (p && p.kdv) || defKdvName(), birim: v.birim, kg: v.kg, desc: (v.desc || '').trim(), img: v.imgf || '', icon: (p && p.icon) || '' });
+        nfFields().forEach(f => {   // yalnızca bu pencerede değiştirilen alan yazılır ve artık "tahmini" sayılmaz
+          const k = f[0], nv = String(v['nf_' + k] || '').trim(); if(nv === nfInit[k]) return;
+          const nf = obj.nf = obj.nf || {}; nf[k] = nv; if(nf.t) delete nf.t[k]; if(!nv) delete nf.ai;
+        });
         if(!p){ categories[ni].products.push(obj); showAllProds = false; }
         else if(ni !== ci){ const a = categories[ci].products; a.splice(a.indexOf(p), 1); categories[ni].products.push(obj); }
         activeCatIndex = ni; activeGrp = null; if(categories[ni]) openGrps.add(categories[ni].grp || categories[ni].name); renderCatList(); renderProductGrid(); saveState(); showToast(v.name + ' kaydedildi.'); try{ imgQueue('prod', obj, categories[ni]); }catch(e){}
@@ -9471,18 +9505,42 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
 
   // ---- 2) Menü açıklaması ----
   var aiDescRes = [];
+  // Açıklaması ya da besin bilgisi eksik ürünler; bir kez işlenen (nf.ai) ürünün boş kalan alanı için tekrar sorulmaz
+  const aiNeedsNf = p => !(p.nf && p.nf.ai) && nfFields().some(f => !nfVal(p, f[0]));
   $id('aiDescBtn').addEventListener('click', () => aiRun($id('aiDescBtn'), async () => {
-    const list = allProds().filter(x => !(x.p.desc || '').trim()).slice(0, 40);
-    if(!list.length){ showToast('Tüm ürünlerin açıklaması dolu.'); return; }
-    const out = arr(await aiJSON('Aşağıdaki kafe ürünleri için QR menüde görünecek, iştah açıcı, en fazla 90 karakterlik tek cümlelik Türkçe açıklama yaz. Ürün adında olmayan malzeme, içerik veya menşei UYDURMA; emin değilsen genel ve nötr kal. Ayrıca ürün adından makul biçimde çıkarılabilen olası alerjenleri ("süt","gluten","yumurta","fındık","susam","soya","deniz ürünü" gibi) "alerjen" dizisine yaz; emin değilsen boş bırak. Çıktı: [{"i":0,"aciklama":"...","alerjen":["..."]}] ("i" girdideki sıra numarasıdır).\nÜrünler: ' + JSON.stringify(list.map((x, i) => ({ i, ad: x.p.name, kategori: x.c.name })))));
-    aiDescRes = list.map((x, i) => { const r = out.find(o => o && +o.i === i) || {}; return { p: x.p, desc: String(r.aciklama || '').trim(), al: arr(r.alerjen).map(String) }; }).filter(r => r.desc);
+    const list = allProds().filter(x => !(x.p.desc || '').trim() || aiNeedsNf(x.p)).slice(0, 40);
+    if(!list.length){ showToast('Tüm ürünlerin açıklaması ve besin bilgisi dolu.'); return; }
+    const out = arr(await aiJSON('Aşağıdaki kafe ürünleri için Türkçe taslak hazırla.\n"aciklama": QR menüde görünecek, iştah açıcı, en fazla 90 karakterlik tek cümle. Ürün adında olmayan malzeme, içerik veya menşei UYDURMA; emin değilsen genel ve nötr kal.\n"icindekiler": bu ürünün tipik tarifindeki ana malzemeler, virgülle, en fazla 120 karakter.\n"alerjen": tipik tarife göre olası alerjenler dizisi ("süt","gluten","yumurta","fındık","fıstık","susam","soya","deniz ürünü" gibi).\n"kalori" (kcal), "protein", "karbonhidrat", "yag" (gram): 1 porsiyon için tahmini sayılar.\nBir alanı makul biçimde tahmin edemiyorsan boş bırak. Çıktı: [{"i":0,"aciklama":"...","icindekiler":"...","alerjen":["..."],"kalori":0,"protein":0,"karbonhidrat":0,"yag":0}] ("i" girdideki sıra numarasıdır).\nÜrünler: ' + JSON.stringify(list.map((x, i) => ({ i, ad: x.p.name, porsiyon: x.p.portion || 'Tam', kategori: x.c.name })))));
+    const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) && n >= 0 ? String(Math.round(n * 10) / 10) : ''; };
+    aiDescRes = [];
+    list.forEach((x, i) => {
+      const r = out.find(o => o && +o.i === i); if(!r) return;
+      const d = { ic: String(r.icindekiler || '').trim(), al: arr(r.alerjen).map(String).join(', '), kcal: num(r.kalori), pro: num(r.protein), karb: num(r.karbonhidrat), yag: num(r.yag) };
+      const nf = {}; if(aiNeedsNf(x.p)) nfFields().forEach(f => { if(!nfVal(x.p, f[0])) nf[f[0]] = d[f[0]]; });
+      const desc = (x.p.desc || '').trim() ? '' : String(r.aciklama || '').trim();
+      if(desc || Object.keys(nf).length) aiDescRes.push({ name: x.p.name, desc, nf });
+    });
     const w = $id('aiDescOut');
-    w.innerHTML = aiDescRes.map((r, i) => '<div class="ai-row"><input type="checkbox" data-d="' + i + '" checked><div style="flex:1;min-width:0"><b>' + esc(r.p.name) + '</b><br><input type="text" data-t="' + i + '" value="' + esc(r.desc) + '" style="width:100%">' + (r.al.length ? '<br><small>Olası alerjen: ' + esc(r.al.join(', ')) + '</small>' : '') + '</div></div>').join('') +
-      '<div class="ai-row"><label><input type="checkbox" id="aiDescAl"> Olası alerjen notunu da ekle (taslak, kesin değildir)</label></div><div class="ai-row"><button class="btn-mini" id="aiDescApply">✔ Seçilenleri uygula</button></div>';
+    if(!aiDescRes.length){ w.innerHTML = ''; showToast('Taslak alınamadı, tekrar deneyin.'); return; }
+    w.innerHTML = aiDescRes.map((r, i) => '<div class="ai-row"><input type="checkbox" data-d="' + i + '" checked><div style="flex:1;min-width:0"><b>' + esc(r.name) + '</b>' +
+      (r.desc ? '<label class="ai-nf wide">Açıklama<input type="text" data-t="' + i + '" value="' + esc(r.desc) + '"></label>' : '') +
+      '<div class="ai-nfs">' + nfFields().filter(f => f[0] in r.nf).map(f => '<label class="ai-nf' + (f[2] ? '' : ' wide') + '">' + f[1] + (f[2] ? ' (' + f[2].trim() + ')' : '') + ' · Tahmini<input type="text" data-n="' + i + '" data-k="' + f[0] + '" value="' + esc(r.nf[f[0]]) + '"></label>').join('') + '</div></div></div>').join('') +
+      '<div class="ai-row"><button class="btn-mini" id="aiDescApply">✔ Seçilenleri uygula</button></div>';
     $id('aiDescApply').onclick = () => {
-      const withAl = $id('aiDescAl').checked; let n = 0;
-      w.querySelectorAll('input[data-d]').forEach(cb => { if(!cb.checked) return; const i = +cb.dataset.d, r = aiDescRes[i], t = (w.querySelector('input[data-t="' + i + '"]').value || '').trim(); if(!t) return; r.p.desc = t + (withAl && r.al.length ? ' · Olası alerjenler: ' + r.al.join(', ') + ' (lütfen garsona sorun)' : ''); n++; });
-      try{ renderCatList(); renderProductGrid(); }catch(e){} saveState(); publishPublic(); w.innerHTML = ''; showToast(n + ' ürün açıklaması uygulandı.');
+      let n = 0;
+      w.querySelectorAll('input[data-d]').forEach(cb => {
+        if(!cb.checked) return;
+        const i = +cb.dataset.d, r = aiDescRes[i], p = findProd(r.name); if(!p) return;   // güncel kayıt
+        const t = w.querySelector('input[data-t="' + i + '"]');
+        if(t && t.value.trim() && !(p.desc || '').trim()) p.desc = t.value.trim();
+        const inputs = w.querySelectorAll('input[data-n="' + i + '"]');
+        if(inputs.length){
+          const nf = p.nf = p.nf || {}; nf.ai = 1;
+          inputs.forEach(el => { const k = el.dataset.k, v = el.value.trim(); if(!v || nfVal(p, k)) return; nf[k] = v; if(v === r.nf[k]){ nf.t = nf.t || {}; nf.t[k] = 1; } });
+        }
+        n++;
+      });
+      try{ renderCatList(); renderProductGrid(); }catch(e){} saveState(); publishPublic(); w.innerHTML = ''; showToast(n + ' ürüne taslak uygulandı.');
     };
   }));
 
