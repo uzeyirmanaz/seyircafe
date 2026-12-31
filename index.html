@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-61">
+<meta name="build" content="20270126-62">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1523,6 +1523,17 @@ body.net-down #netBanner{display:block;animation:netBlink 1s ease-in-out infinit
 @keyframes readyBlink{0%,100%{box-shadow:0 0 0 0 rgba(31,157,106,0);filter:none}50%{box-shadow:0 0 0 5px rgba(31,157,106,.55);filter:brightness(1.22) saturate(1.4)}}
 .stg{display:block;font-size:.66rem;font-weight:700;margin-top:2px;opacity:.92;white-space:normal;line-height:1.2}
 #topLogo{display:none}
+/* masalar: sekme kutusu ve simgeler yok; Kapananlar sağ üstte */
+#screen-siparis-masa .sm-toolbar{display:none!important}
+#btnKapanan{display:none!important}body.staff.kp-ok[data-scr="siparis-masa"] #btnKapanan{display:flex!important;align-items:center;justify-content:center}
+#btnKapanan.on{background:var(--ink)!important;color:var(--panel)!important}
+@media (max-width:600px){body.staff #rtMode{display:none!important}}   /* dar ekranda ☰ düğmesinin üstünü kapatmasın; isim ⋮ menüsünde */
+.sm-back{display:inline-flex;align-items:center;gap:2px;border:0;background:transparent;color:var(--ink);font:600 .9rem inherit;padding:6px 8px 6px 0;margin-bottom:6px;cursor:pointer}
+/* ⋮ menüsü: yuvarlak simgeler; açık yeşil, kapalı kırmızı */
+#userMenu .um-item .um-ic{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(120,120,128,.14)}
+#userMenu .um-item .um-ic .mi{font-size:19px}
+#userMenu .um-item.um-on .um-ic{background:#1f9d6a;color:#fff}#userMenu .um-item.um-off .um-ic{background:#d64545;color:#fff}
+#userMenu .um-item.um-on .um-sw{color:#1f9d6a}#userMenu .um-item.um-off .um-sw{color:#d64545}
 body.waiter-only #topLogo{display:flex;align-items:center;height:30px;margin-right:10px}body.waiter-only #topLogo svg{height:30px;width:auto}
 body.waiter-only .sidebar,body.waiter-only #btnMenu{display:none!important}
 body.waiter-only #screen-siparis-masa .sm-switch,body.waiter-only #smTabBolgeler,body.waiter-only #smTabSiparisler,body.waiter-only #smTabKapanan{display:none!important}
@@ -1805,7 +1816,7 @@ body.staff .region-tabs{gap:6px;border-bottom:1px solid var(--line);margin:14px 
 body.staff .region-tab{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;color:var(--ink);font-weight:600;font-size:14px;border-bottom:0;position:relative;border-radius:3px 3px 0 0}
 body.staff .region-tab.active{background:#f5f5f5;color:var(--ink)}
 body.staff[data-theme="dark"] .region-tab.active{background:var(--panel-2)}
-body.staff .region-tab.active::before{content:"";position:absolute;bottom:5px;left:14px;width:30px;height:2px;background:#e02b2b}
+body.staff .region-tab.active::before{content:"";position:absolute;bottom:3px;left:10px;right:10px;height:2px;border-radius:2px;background:#e02b2b}
 body.staff .region-tab small,body.staff .region-tab .cnt,body.staff .region-tab b{background:#e02b2b;color:#fff;font-size:11.5px;font-weight:700;border-radius:12px;padding:2px 10px}
 body.staff .sm-switch{background:#f0f2f4;border-radius:12px;padding:5px;gap:8px}
 body.staff[data-theme="dark"] .sm-switch{background:var(--panel-2)}
@@ -2402,6 +2413,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   <div class="top-actions">
     <div class="staff-bar">
       <span class="mode" id="rtMode"></span>
+      <button class="ta-btn" id="btnKapanan" title="Kapananlar" aria-label="Kapananlar"><i class="mi">receipt_long</i></button>
       <button class="ta-btn" id="btnCO" title="Siparişler" aria-label="Siparişler">🔔<span class="badge-n" id="coBadge">0</span></button>
       <button class="ta-btn" id="btnKitchen" title="Mutfak" aria-label="Mutfak">👨‍🍳<span class="badge-n" id="kBadge">0</span></button>
       <button class="ta-btn" id="btnAsk" title="Soru Sor (Yapay Zekâ)" aria-label="Soru Sor">❓</button>
@@ -2417,22 +2429,22 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 
   <div id="userMenu" role="menu" aria-hidden="true">
     <div class="um-head" id="umWho"></div>
-    <div class="um-item apk-only" data-um="pages"><span class="um-ic">☰</span>Tüm sayfalar</div>
-    <div class="um-item apk-only" data-um="cols"><span class="um-ic">▦</span>Masa dizilişi<span class="um-fs um-cols"><b data-cols="1">1</b><b data-cols="2">2</b><b data-cols="3">3</b><b data-cols="4">4</b></span></div>
-    <div class="um-item pc-only" data-um="install"><span class="um-ic">💻</span>Bilgisayara yükle</div>
-    <div class="um-item waiter-k" data-um="kitchen"><span class="um-ic">👨‍🍳</span>Mutfak ekranı</div>
-    <div class="um-item disp-only" data-um="display"><span class="um-ic">🖥</span>Müşteri ekranı (fiyat)</div>
-    <div class="um-item" data-um="voice" id="umVoice"><span class="um-ic">🎤</span>Mutfağa sesli mesaj</div>
-    <div class="um-item" data-um="ai"><span class="um-ic">✨</span>Yapay Zeka</div>
-    <div class="um-item" data-um="night"><span class="um-ic">🌙</span>Gece Modu<span class="um-sw" id="umNight"></span></div>
-    <div class="um-item" data-um="full"><span class="um-ic">⛶</span>Tam Ekran<span class="um-sw" id="umFull"></span></div>
+    <div class="um-item apk-only" data-um="pages"><span class="um-ic"><i class="mi">menu</i></span>Tüm sayfalar</div>
+    <div class="um-item apk-only" data-um="cols"><span class="um-ic"><i class="mi">grid_view</i></span>Masa dizilişi<span class="um-fs um-cols"><b data-cols="1">1</b><b data-cols="2">2</b><b data-cols="3">3</b><b data-cols="4">4</b></span></div>
+    <div class="um-item pc-only" data-um="install"><span class="um-ic"><i class="mi">computer</i></span>Bilgisayara yükle</div>
+    <div class="um-item waiter-k" data-um="kitchen"><span class="um-ic"><i class="mi">restaurant</i></span>Mutfak ekranı</div>
+    <div class="um-item disp-only" data-um="display"><span class="um-ic"><i class="mi">monitor</i></span>Müşteri ekranı (fiyat)</div>
+    <div class="um-item" data-um="voice" id="umVoice"><span class="um-ic"><i class="mi">mic</i></span>Mutfağa sesli mesaj</div>
+    <div class="um-item" data-um="ai"><span class="um-ic"><i class="mi">auto_awesome</i></span>Yapay Zeka</div>
+    <div class="um-item" data-um="night"><span class="um-ic"><i class="mi">brightness_2</i></span>Gece Modu<span class="um-sw" id="umNight"></span></div>
+    <div class="um-item" data-um="full"><span class="um-ic"><i class="mi">fullscreen</i></span>Tam Ekran<span class="um-sw" id="umFull"></span></div>
     <div class="um-sep"></div>
-    <div class="um-item" data-um="refresh"><span class="um-ic">↻</span>Yenile</div>
-    <div class="um-item" data-um="sound"><span class="um-ic">🔔</span>Bildirim sesi<span class="um-sw" id="umSound"></span></div>
-    <div class="um-item" data-um="awake"><span class="um-ic">💡</span>Ekran açık kalsın<span class="um-sw" id="umAwake"></span></div>
-    <div class="um-item" data-um="font"><span class="um-ic">🔠</span>Yazı boyutu<span class="um-fs"><b data-fs="-1">A−</b><b data-fs="1">A+</b></span></div>
+    <div class="um-item" data-um="refresh"><span class="um-ic"><i class="mi">refresh</i></span>Yenile</div>
+    <div class="um-item" data-um="sound"><span class="um-ic"><i class="mi">notifications</i></span>Bildirim sesi<span class="um-sw" id="umSound"></span></div>
+    <div class="um-item" data-um="awake"><span class="um-ic"><i class="mi">lightbulb_outline</i></span>Ekran açık kalsın<span class="um-sw" id="umAwake"></span></div>
+    <div class="um-item" data-um="font"><span class="um-ic"><i class="mi">format_size</i></span>Yazı boyutu<span class="um-fs"><b data-fs="-1">A−</b><b data-fs="1">A+</b></span></div>
     <div class="um-sep"></div>
-    <div class="um-item" data-um="logout" style="color:#d64545"><span class="um-ic">⎋</span>Çıkış</div>
+    <div class="um-item" data-um="logout" style="color:#d64545"><span class="um-ic"><i class="mi">power_settings_new</i></span>Çıkış</div>
   </div>
   <div id="syncVeil" role="status"><div><span>⏳ Masalar güncelleniyor…</span><button type="button" id="syncSkip">Eski bilgiyle devam et</button></div></div>
   <div id="netBanner"><span>⚠ İnternet bağlantısı yok</span></div>
@@ -3021,6 +3033,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
           </div>
 
           <div id="smKapananView" style="display:none;">
+            <button type="button" class="sm-back" id="smBack"><i class="mi">chevron_left</i>Masalar</button>
             <style>
               .kp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
               .kp-bar label{font-size:.75rem;color:var(--ink-faint);display:flex;flex-direction:column;gap:2px}
@@ -3311,6 +3324,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     document.querySelectorAll('.nav-item, .sub-item').forEach(n => n.classList.remove('active'));
     document.querySelectorAll('.sidebar .nav-item[data-screen="' + name + '"]').forEach(n => { n.classList.add('active'); const f = n.closest('.nav-fold'); if(f) f.classList.add('open'); const ac = n.closest('.nav-acc'); if(ac) accOpen(ac); });
     if(name === 'urunler'){ try{ renderCatList(); renderProductGrid(); }catch(e){} }
+    document.body.dataset.scr = name;
     if(typeof onScreen === 'function') onScreen(name);
     try{ if(document.body.classList.contains('staff')) sessionStorage.setItem('posScreen', name); }catch(e){}
   }
@@ -3532,7 +3546,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 
   function renderSiparisMasa(){
     try{ cleanTempRegion(); }catch(e){}
-    { let ok = false; try{ ok = !!adminDev(); }catch(e){} const kt = document.getElementById('smTabKapanan'); if(kt) kt.style.display = ok ? '' : 'none'; if(!ok && kt && kt.classList.contains('active')) smShowTab('b'); }
+    { let ok = false; try{ ok = !!adminDev(); }catch(e){} const kt = document.getElementById('smTabKapanan'); if(kt) kt.style.display = ok ? '' : 'none'; document.body.classList.toggle('kp-ok', ok); if(!ok && kt && kt.classList.contains('active')) smShowTab('b'); }
     renderSmRegionTabs();
     renderSmTableGrid();
     renderSmKanban();
@@ -3543,12 +3557,15 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       document.getElementById(tb).classList.toggle('active', k === c);
       document.getElementById(vw).style.display = k === c ? 'block' : 'none';
     });
+    document.getElementById('btnKapanan').classList.toggle('on', c === 'k');
     if(c === 's') renderSmKanban();
     if(c === 'k' && typeof renderSmKapanan === 'function') renderSmKapanan();
   }
   document.getElementById('smTabBolgeler').addEventListener('click', () => smShowTab('b'));
   document.getElementById('smTabSiparisler').addEventListener('click', () => smShowTab('s'));
   document.getElementById('smTabKapanan').addEventListener('click', () => smShowTab('k'));
+  document.getElementById('btnKapanan').addEventListener('click', e => smShowTab(e.currentTarget.classList.contains('on') ? 'b' : 'k'));
+  document.getElementById('smBack').addEventListener('click', () => smShowTab('b'));
   document.getElementById('smOrderSearch').addEventListener('input', (e) => {
     smSearch = e.target.value;
     renderSmKanban();
@@ -5568,6 +5585,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       try{ if(window.innerWidth > 860 && !document.fullscreenElement && document.documentElement.requestFullscreen && (!navigator.userActivation || navigator.userActivation.isActive)) document.documentElement.requestFullscreen().catch(() => {}); }catch(e){}
       return;
     }
+    if(!n && curUser && curUser.admin && screenAllowed('siparis-masa')){ showScreen('siparis-masa'); try{ renderSiparisMasa(); }catch(e){} return; }   // yönetici doğrudan masalarda açılır
     if(n && n !== 'order' && document.getElementById('screen-' + n) && screenAllowed(n)){ showScreen(n); if(n === 'siparis-masa'){ try{ renderSiparisMasa(); }catch(e){} } }
     else goHome();
   }
@@ -8291,7 +8309,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const menu = $id('userMenu'), btn = $id('btnUserMenu'); if(!menu || !btn) return;
     const fsN = () => { try{ return Math.max(-2, Math.min(8, parseInt(localStorage.getItem('posFs')) || 0)); }catch(e){ return 0; } };
     const applyFs = () => { document.documentElement.style.fontSize = (100 + fsN() * 6) + '%'; }; applyFs();
-    const sw = (id, on, a, b) => { const e = $id(id); if(e){ e.textContent = on ? (a || 'Açık') : (b || 'Kapalı'); e.classList.toggle('on', !!on); } };
+    const sw = (id, on, a, b) => { const e = $id(id); if(e){ e.textContent = on ? (a || 'Açık') : (b || 'Kapalı'); e.classList.toggle('on', !!on); const it = e.closest('.um-item'); it.classList.toggle('um-on', !!on); it.classList.toggle('um-off', !on); } };
     const render = () => {
       $id('umVoice').style.display = canAny(['orders', 'kitchenView']) ? '' : 'none'; $id('umWho').textContent = curUser ? curUser.ad + ' · ' + roleLabel(curUser) : '';
       sw('umNight', document.body.getAttribute('data-theme') === 'dark'); sw('umFull', !!document.fullscreenElement);
@@ -9309,7 +9327,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   let smScreen = 'siparis-masa';
   function smFullApply(name){
     if(name) smScreen = name;
-    const on = smFullPref && (smScreen === 'siparis-masa' || smScreen === 'order') && window.innerWidth > 860;   // adisyona girince de yan menü açılmasın
+    const on = false;   // düğmeleri kaldırıldı: üst menü her zaman görünür (tam ekran ⋮ menüsünden)
     document.body.classList.toggle('sm-full', on);
     document.body.style.setProperty('--tsz', SM_SIZES[smSize] + 'px');
     document.body.style.setProperty('--tsh', Math.max(112, Math.round(SM_SIZES[smSize] * 0.62)) + 'px');
@@ -9770,7 +9788,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   const APP_GUIDE = `Sistem: ${APP_CONFIG.brand.name} adisyon / dijital menü uygulaması (tarayıcıdan çalışır). Ekranlar ve işlevler:
 - Menü yapısı: en üstte Ana Sayfa ve Masalar / Sipariş; altında Günlük işler (Mutfak Ekranı), Menü ve müşteri, Kasa ve raporlar, Yönetim bölümleri.
 - Ana Sayfa: bugünkü satış, misafir, açık sipariş, gider ve grafikler (yalnızca rapor yetkisi olanlar).
-- Masalar / Sipariş: Bölgeler (Salon, Bahçe… masa kartları), Siparişler (kanban: mutfakta / müşteri onayı bekleyen) ve yalnızca yönetici cihazında Kapananlar sekmesi. Masa renkleri: beyaz boş; kırmızı sipariş mutfakta veya müşteriden onay bekliyor; yeşil teslim edilmiş. Mutfak siparişi hazırladığında masa yeşil yanıp söner, mutfak "Teslim Edildi" deyince durur. Kartta mutfak aşaması yazar (Mutfak görmedi / Hazırlanıyor / Hazır); bunu garson yalnızca görür, değiştiremez. Garson hesabında yan menü, Bölgeler/Siparişler sekmeleri ve masa tutarları görünmez; tutar masanın içinde görünür.
+- Masalar / Sipariş: bölgeler (Salon, Bahçe… masa kartları). Yalnızca yönetici cihazında sağ üstteki fiş simgesi Kapananlar listesini açar. Yönetici girişte doğrudan bu ekrana gelir. Masa renkleri: beyaz boş; kırmızı sipariş mutfakta veya müşteriden onay bekliyor; yeşil teslim edilmiş. Mutfak siparişi hazırladığında masa yeşil yanıp söner, mutfak "Teslim Edildi" deyince durur. Kartta mutfak aşaması yazar (Mutfak görmedi / Hazırlanıyor / Hazır); bunu garson yalnızca görür, değiştiremez. Garson hesabında yan menü, Bölgeler/Siparişler sekmeleri ve masa tutarları görünmez; tutar masanın içinde görünür.
 - Kapananlar (yönetici): kapanan ve iptal edilen fişler, tarih-saat/personel/arama filtresi. "Yeniden aç" kapanmış fişi masaya geri koyar (alınan ödemeler adisyonda kalır), "Yeniden aktif et" iptal edileni geri getirir, "Ödeme yöntemi" yanlış girilen ödeme yöntemini düzeltir, "Fiş" fişi yazdırır. Fişin masası doluysa ya da silinmişse "Geçici" adlı bir bölge açılır; fiş doğru masaya taşınınca veya kapanınca geçici alan kendiliğinden kalkar. İptal kayıtları silinemez.
 - Adisyon ekranı: kişi sayısı, ürün notu, Ürün/Masa Taşı, Adisyonu İptal (neden + yönetici PIN), Ödeme Al (nakit, kart, açık hesap, hesap bölme, indirim, ikram), Hesap fişini yazdır, masaya müşteri adı. Hesap bölme: "Böl" bir kez basılır, kişi başı tutar sabit kalır ve her ödemeden sonra sıradaki kişinin payı otomatik gelir. Adisyon tutarı düşerse fazla ödeme iade edilerek kapatılır.
 - Mutfak Ekranı: mutfak kendi akışını yönetir (Okudum Anladım, Hazır, Teslim Edildi). Diğer görevler yalnızca izleyebilir.
