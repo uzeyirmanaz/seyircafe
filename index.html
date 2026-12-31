@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-67">
+<meta name="build" content="20270126-68">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2634,6 +2634,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
               </section>
               <section class="sg"><header><h3>Gün ve vardiya düzeni</h3><p>Gün sonu raporu ve adisyon numaralandırması bu değerlere göre çalışır</p></header>
                 <div class="sg-grid"><div class="field"><label>Gün başlangıç saati</label><small class="hint">Gün sonu raporu bu saatte başlar</small><div class="val" id="setDayStart" contenteditable="true">05:00</div></div><div class="field"><label>Vardiya değişim saati</label><small class="hint">Sabah / akşam ayrımı</small><div class="val" id="setShift" contenteditable="true">15:00</div></div><div class="field"><label>İlk adisyon no</label><small class="hint">Numaralandırma buradan başlar</small><div class="val" id="setFirstOrderNo" contenteditable="true">101</div></div></div>
+              </section>
+              <section class="sg" id="hoursSec" style="display:none"><header><h3>Personel çalışma saatleri</h3><p>Açıkken personel yalnız bu saatlerde uygulamayı kullanabilir. Yönetici her zaman girebilir.</p></header>
+                <button type="button" class="btn-mini" id="hoursTgl" style="margin:4px 0 14px">Saat sınırı kapalı — aç</button>
+                <div class="sg-grid"><div class="field"><label>Başlangıç saati</label><input type="time" class="val" id="hoursFrom"></div><div class="field"><label>Bitiş saati</label><input type="time" class="val" id="hoursTo"></div></div>
               </section>
               <section class="sg"><header><h3>Müşteri menüsü</h3><p>Müşterilerin menüde göreceği bağlantılar</p></header>
                 <div class="field" id="wifiBlock"><label>Wi-Fi — müşteri menüsünde göster</label><div class="toggle-row" style="border:0;padding:6px 0"><div class="mini-toggle on" id="wifiOnTgl" role="switch" aria-checked="true" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name">Menüde Wi-Fi butonu görünsün</div></div><label style="margin-top:8px">Ağ adı</label><div class="val" id="setWifiName" contenteditable="true"></div><label style="margin-top:8px">Şifre (menüde görünür ve müşteri tek dokunuşla kopyalar)</label><div class="val" id="setWifiPass" contenteditable="true"></div><button class="btn-update" id="btnWifiSave" type="button" style="margin-top:10px">📶 Wi-Fi'yi güncelle</button></div>
@@ -5312,7 +5316,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   $id('cMasa').addEventListener('change', renderCustomer);
   $id('cSearch').addEventListener('input', renderCustomer);
   $id('cCartList').addEventListener('click', e => { const b = e.target.closest('.cq'); if(!b) return; const it = cCart[b.dataset.n]; if(!it) return; if(+b.dataset.d > 0){ const sk = custStk(it.name); if(sk && sk.b){ const av = sk.out ? 0 : sk.left; if(it.qty + 1 > av){ showToast(av <= 0 ? 'Bu ürün tükendi.' : 'Stokta yalnızca ' + av + ' adet kaldı.'); return; } } } it.qty += +b.dataset.d; if(it.qty <= 0) delete cCart[b.dataset.n]; renderCustomer(); });
-  const CO_TTL = 35 * 60000;
+  const CO_TTL = 30 * 60000;
   const coExpired = '⌛ Siparişiniz onaylanmadı ve süresi doldu. Lütfen garsonumuzu çağırın.';
   const coText = {
     bekliyor: '⏳ Siparişiniz garsona iletildi, onay bekleniyor…',
@@ -6591,7 +6595,49 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     }
     if(a === 'ready') safe(RT.set('kitchen/' + id + '/status', 'hazir')); else if(a === 'del') safe(RT.remove('kitchen/' + id));
   });
+  // ---- Personel çalışma saatleri: saat dışında personel ekranı kilitlenir; yönetici etkilenmez ----
+  function workClosed(){
+    if(!staffMode || !curUser || curUser.admin || curUser.kiosk || !settings.hoursOn) return false;
+    const mins = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const a = mins(settings.hoursFrom), b = mins(settings.hoursTo); if(a === null || b === null || a === b) return false;
+    const d = new Date(), n = d.getHours() * 60 + d.getMinutes();
+    return !(a < b ? n >= a && n < b : n >= a || n < b);   // 16:00–02:00 gibi gece yarısını geçen mesai
+  }
+  function workGate(){
+    let g = $id('workGate');
+    if(!workClosed()){ if(g) g.remove(); return; }
+    if(!g){
+      g = document.createElement('div'); g.id = 'workGate';
+      g.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#14213d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center';
+      g.innerHTML = '<i class="mi" style="font-size:56px">lock_clock</i><h2 style="margin:0;color:#fff">Çalışma saatleri dışındasınız</h2><p id="workGateTxt" style="margin:0;opacity:.85"></p><button type="button" class="btn-save" id="workGateOut" style="width:auto;margin-top:8px">Çıkış yap</button>';
+      document.body.appendChild(g);
+      $id('workGateOut').addEventListener('click', () => $id('btnLogout').click());
+      if(document.activeElement) document.activeElement.blur();
+    }
+    $id('workGateTxt').textContent = 'Erişim saatleri: ' + settings.hoursFrom + ' – ' + settings.hoursTo;
+  }
+  function hoursUi(){
+    const sec = $id('hoursSec'); if(!sec) return;
+    sec.style.display = curUser && curUser.admin ? '' : 'none';
+    const t = $id('hoursTgl'); t.textContent = settings.hoursOn ? '✔ Saat sınırı açık — kapat' : 'Saat sınırı kapalı — aç'; t.style.background = settings.hoursOn ? '#1f9d6a' : '';
+    ['hoursFrom', 'hoursTo'].forEach(i => { if(document.activeElement !== $id(i)) $id(i).value = settings[i] || ''; });
+  }
+  setInterval(() => { try{ workGate(); if($id('screen-settings').classList.contains('show')) hoursUi(); }catch(e){} }, 1000);
+  document.addEventListener('click', e => {
+    if(!(e.target.closest && e.target.closest('#hoursTgl')) || !(curUser && curUser.admin)) return;
+    if(!settings.hoursOn){
+      settings.hoursFrom = $id('hoursFrom').value; settings.hoursTo = $id('hoursTo').value;
+      if(!settings.hoursFrom || !settings.hoursTo || settings.hoursFrom === settings.hoursTo){ showToast('Önce başlangıç ve bitiş saatini girin.'); return; }
+    }
+    settings.hoursOn = !settings.hoursOn; saveState(); hoursUi(); showToast(settings.hoursOn ? 'Personel saat sınırı açıldı.' : 'Personel saat sınırı kapatıldı.');
+  });
+  document.addEventListener('change', e => {
+    const i = e.target && e.target.id; if((i !== 'hoursFrom' && i !== 'hoursTo') || !(curUser && curUser.admin)) return;
+    settings[i] = e.target.value; saveState(); hoursUi();
+  });
+
   function approveCO(id, o){
+    if(Date.now() - (o.ts || 0) >= CO_TTL){ showToast('Bu siparişin üzerinden 30 dakika geçti, silindi.', 4200); if(coData) delete coData[id]; Promise.resolve(RT.remove('customerOrders/' + id)).catch(() => {}); renderCO(); return; }
     if(!knownTable(o.table)){ showToast('Bu sipariş kayıtlı bir masaya ait değil, alınmadı.', 4200); RT.set('customerOrders/' + id + '/status', 'reddedildi'); return; }
     { const sec = qrSecrets[+o.table];   // masanın gerçek QR eki ile gelmeyen sipariş alınmaz
       if(!RT.local && sec && !(String(o.k || '').length >= 4 && sec.indexOf(String(o.k)) === 0)){ showToast('Bu sipariş masanın QR kodundan gelmemiş, alınmadı.', 4200); RT.set('customerOrders/' + id + '/status', 'reddedildi'); return; } }
