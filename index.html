@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-62">
+<meta name="build" content="20270126-63">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -3728,7 +3728,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   function mpChange(p, d){
     if(!can('orders')){ showToast('Sipariş ekleme yetkiniz yok.'); return; }
     const same = mpDraft.filter(i => i.name === p.name && i.unit === p.price), x = d > 0 ? same.find(i => !i.note) : same[same.length - 1];
-    if(d > 0 && STK.pset.block && stkTracked(p.name) && stkAvail(p.name) - same.reduce((s, i) => s + i.qty, 0) <= 0){ showToast(p.name + (stkAvail(p.name) <= 0 ? ' tükendi.' : ': stokta yeterli adet yok.')); return; }
+    if(d > 0 && STK.pset.block && !STK.pset.neg && stkTracked(p.name) && stkAvail(p.name) - same.reduce((s, i) => s + i.qty, 0) <= 0){ showToast(p.name + (stkAvail(p.name) <= 0 ? ' tükendi.' : ': stokta yeterli adet yok.')); return; }
     if(d > 0){ if(x) x.qty++; else mpDraft.push({ name: p.name, sub: (p.portion || 'tam').toLowerCase(), unit: p.price, qty: 1 }); }
     else if(x){ x.qty--; if(x.qty <= 0) mpDraft.splice(mpDraft.indexOf(x), 1); }
     renderMenuPicker();
@@ -10208,7 +10208,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   // STOK MODÜLÜ — malzeme, reçete, otomatik düşüm, kritik uyarı, fire, mal kabul, rapor
   // ======================================================================
   const STK = { items: [], rec: {}, log: [] };
-  STK.prod = {}; STK.plog = []; STK.pset = { cust: 'out', staff: true, block: true, low: 5 };
+  STK.prod = {}; STK.plog = []; STK.pset = { cust: 'out', staff: true, block: true, neg: false, low: 5 };
   let stkMode = 'live', skVis = false, skF = { q: '', cat: '', f: 'tracked' }, skSel = {}, skShMode = 'add', skShQ = '', skShCat = '';
   let stkTab = 'stok', stkR = { f: new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), t: new Date().toISOString().slice(0, 10) };
   const stkUnits = ['Adet', 'gr', 'kg', 'lt', 'ml', 'Porsiyon'], stkLbl = { in: 'Mal kabul', sale: 'Satış', fire: 'Fire', adj: 'Sayım' };
@@ -10400,7 +10400,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   const _apply = applyState; applyState = function(s, p){
     if(s && s.stock && typeof s.stock === 'object'){ STK.items = Array.isArray(s.stock.items) ? s.stock.items : []; STK.rec = s.stock.rec && typeof s.stock.rec === 'object' ? s.stock.rec : {}; STK.log = Array.isArray(s.stock.log) ? s.stock.log : [];
       STK.prod = {}; arr(s.stock.prod).forEach(x => { if(x && x.n) STK.prod[x.n] = { q: +x.q || 0, min: (x.m == null ? undefined : +x.m) }; });
-      STK.plog = Array.isArray(s.stock.plog) ? s.stock.plog.filter(Boolean) : []; STK.pset = Object.assign({ cust: 'out', staff: true, block: true, low: 5 }, (s.stock.pset && typeof s.stock.pset === 'object') ? s.stock.pset : {}); }
+      STK.plog = Array.isArray(s.stock.plog) ? s.stock.plog.filter(Boolean) : []; STK.pset = Object.assign({ cust: 'out', staff: true, block: true, neg: false, low: 5 }, (s.stock.pset && typeof s.stock.pset === 'object') ? s.stock.pset : {}); }
     const r = _apply.apply(this, arguments); stkBadge(); return r;
   };
   const _lp = logPriv; logPriv = function(k, e){ if(k === 'saleLog'){ try{ stkConsume(e); }catch(err){ console.error(err); } } return _lp.apply(this, arguments); };
@@ -10421,7 +10421,8 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   function stkStatus(n, av){ av = av == null ? stkAvail(n) : av; return av <= 0 ? ['bad', 'Tükendi'] : av <= stkLow(n) ? ['warn', 'Azalıyor'] : ['ok', 'Yeterli']; }
   function stkPMove(n, d, t, note){
     const x = STK.prod[n]; if(!x || !isFinite(d)) return;
-    const nq = Math.max(0, Math.round((x.q + d) * 1000) / 1000), real = nq - x.q; x.q = nq;
+    let nq = Math.round((x.q + d) * 1000) / 1000; if(d < 0 && !STK.pset.neg) nq = Math.max(nq, Math.min(0, x.q));   // eksiye yalnız ayar açıkken düşer
+    const real = nq - x.q; x.q = nq;
     if(real !== 0 || t === 'start' || t === 'stop') STK.plog.push({ ts: Date.now(), n, d: real, t, note: note || '', u: uname() });
   }
   function skAll(){
@@ -10430,10 +10431,10 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     return a;
   }
   const skSee = () => !!(curUser && (curUser.admin || can('stock') || STK.pset.staff !== false));
-  const skChip = n => { if(!stkTracked(n) || !skSee()) return ''; const av = stkAvail(n), s = stkStatus(n, av); return '<span class="sk-mini ' + s[0] + '">' + (av <= 0 ? 'Tükendi' : av + ' adet') + '</span>'; };
+  const skChip = n => { if(!stkTracked(n) || !skSee()) return ''; const av = stkAvail(n), s = stkStatus(n, av); return '<span class="sk-mini ' + s[0] + '">' + (av > 0 ? av + ' adet' : STK.pset.neg ? (Math.floor(STK.prod[n].q) - stkReserved(n)) + ' adet' : 'Tükendi') + '</span>'; };
   function stkPublic(){
     const P = STK.pset, o = [], l = [];
-    if(P.cust === 'hide') return { m: 'hide' };
+    if(P.cust === 'hide' || P.neg) return { m: 'hide' };   // eksiye satış açıkken müşteriye “Tükendi” gösterilmez
     Object.keys(STK.prod).forEach(n => { const av = stkAvail(n); if(av <= 0) o.push(n); else if(P.cust === 'low' && av <= stkLow(n)) l.push({ n, q: av }); });
     return { m: P.cust === 'low' ? 'low' : 'out', b: P.block ? 1 : 0, o, l };
   }
@@ -10485,6 +10486,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     return '<div class="sk-vp"><div class="sk-vph"><b>Stok görünürlüğü</b><small>' + (can2 ? 'Stoğun kime ve nasıl gösterileceğini seçin.' : 'Bu ayarları yalnızca yönetici değiştirebilir.') + '</small></div>' +
       '<div class="sk-row col"><div><b>Müşteri menüsünde</b><small>Müşteri sipariş verirken ürünün durumunu görür.</small></div><div class="sk-seg">' + seg('hide', 'Gösterme') + seg('out', '“Tükendi”') + seg('low', 'Tükendi + Son adetler') + '</div></div>' +
       tg('staff', 'Personel ekranlarında stok görünsün', 'Kapalıysa yalnızca stok yetkisi olanlar görür.') + tg('block', 'Tükenen ürün sipariş edilemesin', 'Hem müşteri hem personel tükenen ürünü ekleyemez.') +
+      '<div class="sk-row"><div><b>Stok eksiye düşebilsin</b><small>Stok bitse de satış sürer, adet eksiye iner. Müşteri menüsünde stok gösterilmez. Yalnız yönetici açar.</small></div><button class="sk-tg ' + (P.neg ? 'on' : '') + '" data-sa="tg:neg"' + (curUser && curUser.admin ? '' : ' disabled') + ' role="switch" aria-checked="' + !!P.neg + '" aria-label="Stok eksiye düşebilsin"><i></i></button></div>' +
       '<div class="sk-row"><div><b>Azalıyor uyarısı</b><small>Bu adedin altına inen ürün “Azalıyor” olur.</small></div><input type="number" min="1" max="999" class="sk-num" id="skLow" value="' + (+P.low || 5) + '"' + dis + '></div></div>';
   }
   function skLiveView(){
@@ -10510,7 +10512,10 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   }
   // ---- "Stok ekle" penceresi: ürünleri menüdeki gibi seç, adedi yaz ----
   function skSheetEl(){ let ov = document.getElementById('skSheet'); if(!ov){ ov = document.createElement('div'); ov.id = 'skSheet'; ov.className = 'sk-ov'; document.body.appendChild(ov); } return ov; }
-  function skOpenSheet(){ skSel = {}; skShMode = 'add'; skShQ = ''; skShCat = ''; const ov = skSheetEl(); ov.style.display = 'flex'; skSheetRender(); setTimeout(() => { const i = document.getElementById('skShSearch'); if(i) i.focus(); }, 60); }
+  // pencere görünen alana oturur (klavye açılınca da alttaki düğme görünür kalır)
+  function skFit(){ const ov = document.getElementById('skSheet'), v = window.visualViewport; if(!ov || !v || ov.style.display === 'none') return; ov.style.height = v.height + 'px'; ov.style.top = v.offsetTop + 'px'; ov.classList.toggle('short', v.height < 520); }
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize', skFit); window.visualViewport.addEventListener('scroll', skFit); }
+  function skOpenSheet(){ skSel = {}; skShMode = 'add'; skShQ = ''; skShCat = ''; const ov = skSheetEl(); ov.style.display = 'flex'; skSheetRender(); skFit(); if(window.matchMedia('(pointer:fine)').matches) setTimeout(() => { const i = document.getElementById('skShSearch'); if(i) i.focus(); }, 60); }   // telefonda klavye kendiliğinden açılmaz
   function skCloseSheet(){ const ov = document.getElementById('skSheet'); if(ov) ov.style.display = 'none'; }
   function skShGrid(){
     const q = skShQ.trim().toLocaleLowerCase('tr-TR'), L = skAll().filter(x => (!skShCat || x.cat === skShCat) && (!q || x.p.name.toLocaleLowerCase('tr-TR').includes(q)));
@@ -10555,7 +10560,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       { id: 'min', label: 'Azalınca uyar (adet)', type: 'number', step: '1', value: stkLow(n) }
     ], onOk(v){
       const q = skInt(v.qty), m = skInt(v.min);
-      if(!(q >= 0)) return 'Adet 0 veya daha büyük olmalı.'; if(!(m >= 0)) return 'Uyarı adedi geçersiz.';
+      if(!(q >= 0) && q !== Math.floor(x.q)) return 'Adet 0 veya daha büyük olmalı.'; if(!(m >= 0)) return 'Uyarı adedi geçersiz.';
       x.min = m; if(q !== Math.floor(x.q)) stkPMove(n, q - x.q, 'set'); skSave();
     } });
   }
@@ -10591,7 +10596,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     else if(a === 'on'){ STK.prod[n] = { q: 0 }; stkPMove(n, 0, 'start'); skSave(); skSetForm(n); }
     else if(a === 'off' && stkTracked(n)){ if(confirm(n + ' için stok takibi bırakılsın mı? Ürün normal şekilde satılmaya devam eder.')){ stkPMove(n, 0, 'stop'); delete STK.prod[n]; skSave(); } }
     else if(a.indexOf('cust:') === 0){ STK.pset.cust = a.slice(5); skSave(); }
-    else if(a.indexOf('tg:') === 0){ const k = a.slice(3); STK.pset[k] = !STK.pset[k]; skSave(); }
+    else if(a.indexOf('tg:') === 0){ const k = a.slice(3); if(k === 'neg' && !(curUser && curUser.admin)) return; STK.pset[k] = !STK.pset[k]; skSave(); }
   }, true);
   document.addEventListener('input', e => {
     if(e.target.id === 'skSearch'){ skF.q = e.target.value; const g = $id('skGrid'); if(g) g.innerHTML = skGridHtml(); return; }
@@ -10679,6 +10684,8 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
 .c-stk.out{background:rgba(214,69,69,.14);color:#d64545}.c-stk.low{background:rgba(224,161,0,.18);color:#b57d00}
 .c-item.c-out .vis{filter:grayscale(1);opacity:.55}.c-item.c-out .nm b{opacity:.6}.c-soldout{font-size:.78rem;font-weight:700;color:#d64545}
 @media(max-width:560px){.sk-kpis{gap:8px}.sk-kpi{padding:10px}.sk-kpi b{font-size:1.35rem}.sk-grid{grid-template-columns:repeat(2,1fr)}.sk-sheet{max-height:96vh;padding:14px}.sk-sh-grid{grid-template-columns:repeat(2,1fr)}.sk-tools .sk-seg{width:100%}}
+@media(max-width:700px),(max-height:520px){.sk-ov{padding:0;align-items:stretch}.sk-ov .sk-sheet{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.sk-sheet .sk-sh-head small{display:none}.sk-sheet .sk-sh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-sheet .sk-tile .sk-vis{height:64px}.sk-sh-foot{padding-top:8px}}
+.sk-ov.short .sk-seg2,.sk-ov.short .sk-chips,.sk-ov.short .sk-tile .sk-vis{display:none}
 `; document.head.appendChild(st);
   })();
 
