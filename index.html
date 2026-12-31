@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-60">
+<meta name="build" content="20270126-61">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2271,10 +2271,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   .cb-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eee;font-size:.95rem}.cb-row b{white-space:nowrap}
   .cb-tot{font-size:1.15rem;font-weight:800;border-bottom:0}
   .cb-ok{margin-top:10px;width:100%}
-#screen-ciro .ct-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#screen-ciro .ct-pill{padding:9px 2px;white-space:nowrap;margin:0}
-#screen-ciro .ct-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#screen-ciro .ct-range label,#screen-ciro .ct-range input{min-width:0;width:100%;box-sizing:border-box}
+#screen-ciro .ct-pills,#screen-kayit .ct-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#screen-ciro .ct-pill,#screen-kayit .ct-pill{padding:9px 2px;white-space:nowrap;margin:0}
+#screen-ciro .ct-range,#screen-kayit .ct-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#screen-ciro .ct-range label,#screen-ciro .ct-range input,#screen-kayit .ct-range label,#screen-kayit .ct-range input{min-width:0;width:100%;box-sizing:border-box}
 #screen-ciro .ct-kpi.main{grid-column:1/-1}
 /* Buzlu cam: ana ekran, alt çubuk ve açılan pencereler (ürün listesi ve sepet sade beyaz) */
 #customerView.cv .cv-dock,#customerView.cv.v-cat .cv-dock{background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.28)!important;border-bottom:0!important;border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
@@ -2469,6 +2469,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
           <div class="nav-item" data-screen="stok"><span class="ic">📦</span>Stok<span class="nb" id="sbStk">0</span></div>
           <div class="nav-item" data-screen="ciro"><span class="ic">📈</span>Ciro Takibi</div>
           <div class="nav-item" data-screen="rapor-gunsonu"><span class="ic">💲</span>Gün Sonu</div>
+          <div class="nav-item" data-screen="kayit"><span class="ic">🧾</span>Dönem Kayıtları</div>
           <div class="nav-item" data-screen="gider"><span class="ic">📉</span>Gider / Masraf</div>
           <div class="nav-item" data-screen="zayi"><span class="ic">🗑️</span>Zayi Kayıtları</div>
           <div class="nav-fold" data-fold="rapor">
@@ -3150,7 +3151,16 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
             <div class="panel-head"><div class="pi">🧾</div><div><h2>Dönem tablosu</h2><p>Grafikteki verinin tablo hali</p></div></div>
             <div class="ct-tablewrap" id="ctTable"></div>
           </div>
-          <div class="panel-card" id="ctLists" style="margin-top:18px;">
+        </div>
+
+        <!-- DÖNEM KAYITLARI -->
+        <div class="screen" id="screen-kayit">
+          <div class="panel-card">
+            <div class="panel-head"><div class="pi"><i class="mi">date_range</i></div><div><h2>Tarih aralığı</h2><p>Fişler, iptaller ve kasa sayımları</p></div></div>
+            <div class="ct-pills" id="kyPills"></div>
+            <div class="ct-range"><label>Başlangıç<input type="date" id="kyFrom"></label><label>Bitiş<input type="date" id="kyTo"></label></div>
+          </div>
+          <div class="panel-card" id="ctLists">
             <div class="panel-head"><div class="pi"><i class="mi">folder_open</i></div><div><h2>Dönem kayıtları</h2><p id="ctRecSub"></p></div></div>
             <div class="ct-range ct-time"><label>Başlangıç saati<input type="time" id="ctH1"></label><label>Bitiş saati<input type="time" id="ctH2"></label><button type="button" class="ct-clear" id="ctHClear" hidden>Saati temizle</button></div>
             <div class="plist">
@@ -3285,7 +3295,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     paketler: 'Paket / Gel-Al', 'siparis-masa': 'Sipariş / Masa', gider: 'Gider / Masraf İşlemleri', zayi: 'Zayi İşlemleri', istekler: 'İstekler Kutusu',
     'rapor-urun': 'Ürün Satış Raporu', 'rapor-gunsonu': 'Gün Sonu Raporu',
     'rapor-vardiya': 'Vardiya Satış Raporu', 'rapor-personel': 'Personel Raporu', 'rapor-istatistik': 'Restaurant İstatistikleri',
-    'rapor-fire': 'Fire Raporu', ciro: 'Ciro Takibi', mutfak: 'Mutfak Ekranı'
+    'rapor-fire': 'Fire Raporu', kayit: 'Dönem Kayıtları', ciro: 'Ciro Takibi', mutfak: 'Mutfak Ekranı'
   };
   function showScreen(name){
     if(name === 'paketler') name = 'siparis-masa';   // Paket / Gel-Al bölümü kaldırıldı
@@ -5485,7 +5495,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     home: 'reports', 'siparis-masa': ['orders', 'pay'], order: ['orders', 'pay'], mutfak: ['kitchen', 'kitchenView'], stok: 'stock',
     tables: 'tables', urunler: 'menu', birimler: 'menu', ozellikler: 'menu', kdv: 'menu', indirimler: 'menu', mutfakgruplari: 'menu', odenmezler: 'menu',
     digitalmenu: 'settings', ai: 'settings', settings: 'settings', musteriler: 'customers', gider: 'expenses', zayi: 'expenses', users: 'users', perms: 'users',
-    ciro: 'reports', 'rapor-urun': 'reports', 'rapor-gunsonu': 'reports', 'rapor-vardiya': 'reports', 'rapor-personel': 'reports', 'rapor-istatistik': 'reports', 'rapor-fire': 'reports'
+    ciro: 'reports', kayit: 'reports', 'rapor-urun': 'reports', 'rapor-gunsonu': 'reports', 'rapor-vardiya': 'reports', 'rapor-personel': 'reports', 'rapor-istatistik': 'reports', 'rapor-fire': 'reports'
   };
   function defaultPerms(){ const p = {}; PERM_DEFS.forEach(d => { p[d[0]] = d[3].slice(); }); return p; }
   perms = defaultPerms();
@@ -5595,6 +5605,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     if(n === 'musteriler') renderCustomers();
     if(n === 'rapor-gunsonu') renderGunSonu();
     if(n === 'ciro') renderCiro(true);
+    if(n === 'kayit') renderKayit();
     if(n === 'rapor-personel') renderPersonel();
     if(n === 'istekler') reqRender(true);
     if(n === 'rapor-vardiya' || n === 'rapor-urun' || n === 'rapor-istatistik' || n === 'rapor-fire') renderReports();
@@ -9100,7 +9111,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     yaz('repCancel', cancelLog.filter(c => c && (c.ts || 0) >= bas), 'Bugün iptal yok.');
     renderCtLists();
   }
-  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-screen="rapor-gunsonu"],[data-screen="ciro"]')){ try{ renderCancelLog(); renderGunSonu(); }catch(_){} } });
+  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-screen="rapor-gunsonu"],[data-screen="ciro"],[data-screen="kayit"]')){ try{ renderCancelLog(); renderGunSonu(); }catch(_){} } });
   function zayiForm(){
     const names = []; categories.forEach(c => c.products.forEach(p => names.push(p.name)));
     const units = (lists.birimler || []).map(r => r.name).concat(['Adet']).filter((x, i, a) => a.indexOf(x) === i);
@@ -9764,7 +9775,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
 - Adisyon ekranı: kişi sayısı, ürün notu, Ürün/Masa Taşı, Adisyonu İptal (neden + yönetici PIN), Ödeme Al (nakit, kart, açık hesap, hesap bölme, indirim, ikram), Hesap fişini yazdır, masaya müşteri adı. Hesap bölme: "Böl" bir kez basılır, kişi başı tutar sabit kalır ve her ödemeden sonra sıradaki kişinin payı otomatik gelir. Adisyon tutarı düşerse fazla ödeme iade edilerek kapatılır.
 - Mutfak Ekranı: mutfak kendi akışını yönetir (Okudum Anladım, Hazır, Teslim Edildi). Diğer görevler yalnızca izleyebilir.
 - Menü ve müşteri: Menü/Ürünler (ana kategori > alt kategori, ürün ekle/düzenle, toplu fiyat, toplu fotoğraf, "Sadece menü modu"), Dijital Menü / QR (masa seçip QR), Müşteriler (açık hesap, tahsilat, CSV, her müşteride "Geçmiş"), tanımlar (Birimler, Özellikler, KDV, İndirimler, Mutfak Grupları, Ödenmezler).
-- Kasa ve raporlar: Stok, Ciro Takibi, Gün Sonu (Günü Kapat önce kasadaki nakdi sayıp fark kaydeder), Gider/Masraf, Zayi İşlemleri (neden: Zayi / Fire Kaydı veya Diğer; Diğer'de açıklama zorunlu; maliyet TL olarak toplanır), Diğer Raporlar: Ürün Satışları (kategori seçimi ve tarih-saat aralığı), Vardiya Satışları, Personel Raporu, İstatistikler (esnek tarih aralığı, en çok satan 10 ürün), Fire Raporu.
+- Kasa ve raporlar: Stok, Ciro Takibi, Dönem Kayıtları (seçilen tarihteki fişler, iptal kayıtları, kasa sayımları), Gün Sonu (Günü Kapat önce kasadaki nakdi sayıp fark kaydeder), Gider/Masraf, Zayi İşlemleri (neden: Zayi / Fire Kaydı veya Diğer; Diğer'de açıklama zorunlu; maliyet TL olarak toplanır), Diğer Raporlar: Ürün Satışları (kategori seçimi ve tarih-saat aralığı), Vardiya Satışları, Personel Raporu, İstatistikler (esnek tarih aralığı, en çok satan 10 ürün), Fire Raporu.
 - Yönetim: Masa/Bölgeler (toplu masa eklerken ön ek, numara ve isim verilebilir), Kullanıcılar, Yetkiler (görev bazlı: Garson, Kasa, Müdür, Çağrı Merkezi, Mutfak), Yapay Zekâ araçları, İstekler Kutusu (yalnızca admin), Ayarlar, Menü Tanımları.
 - Ayarlar: Genel (işletme adı, gün başlangıcı, vardiya saati, ilk adisyon no, Wi-Fi, sosyal), Ödeme, Güvenlik (şifre ve kurtarma), Marka & Logo (yalnızca admin), İşlem günlüğü (yönetici: fiyat, yetki, ayar değişiklikleri; silinemez).
 - Sağ üst: 🔔 müşteri siparişleri onayı, 👨‍🍳 mutfak ekranı ve ⋮ menüsü (Yapay Zeka, Gece Modu, Tam Ekran, Yenile, Bildirim sesi, Ekran açık kalsın, Yazı boyutu, Çıkış). İnternet kopunca ekran kırmızı yanıp söner.
@@ -10101,19 +10112,29 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
       B.slice().reverse().map(x => '<tr><td>' + esc(x.label) + '</td><td>' + c(x.sales) + '</td><td>' + c(x.cash) + '</td>' + mt.map(k => '<td>' + c(x.m[k]) + '</td>').join('') + '<td>' + c(x.open) + '</td><td>' + c(x.exp) + '</td><td>' + (x.sales || x.exp ? money(x.net) : '<span class="zero">—</span>') + '</td><td>' + (x.n || '<span class="zero">—</span>') + '</td></tr>').join('') +
       '</tbody><tfoot><tr><td>Toplam</td><td>' + money(T.sales) + '</td><td>' + money(T.cash) + '</td>' + mt.map(k => '<td>' + money(T.m[k] || 0) + '</td>').join('') + '<td>' + money(T.open) + '</td><td>' + money(T.exp) + '</td><td>' + money(T.net) + '</td><td>' + T.n + '</td></tr></tfoot></table>';
     ctLast = { B, T, a, b, g, mt };
+  }
+  // Dönem Kayıtları ekranı: seçilen tarih (ve istenirse saat) aralığındaki fişler, iptaller, kasa sayımları
+  var kyPreset = 'today';
+  function renderKayit(){
+    if(!$id('screen-kayit')) return;
+    if(!$id('kyFrom').value || !$id('kyTo').value){ const r = ctPresetRange(kyPreset || 'today'); $id('kyFrom').value = r[0]; $id('kyTo').value = r[1]; }
+    else if(kyPreset){ const r = ctPresetRange(kyPreset); $id('kyFrom').value = r[0]; $id('kyTo').value = r[1]; }   // gün dönünce "Bugün" yeni güne geçer
+    let a = $id('kyFrom').value, b = $id('kyTo').value; if(a > b){ $id('kyFrom').value = b; $id('kyTo').value = a; }
+    $id('kyPills').innerHTML = CT_PRE.map(p => '<button type="button" class="ct-pill' + (kyPreset === p[0] ? ' on' : '') + '" data-p="' + p[0] + '">' + p[1] + '</button>').join('');
     renderCtLists();
   }
-  // Ciro Takibi: seçilen tarih (ve istenirse saat) aralığındaki fişler ve iptal kayıtları
+  $id('kyPills').addEventListener('click', e => { const bt = e.target.closest('[data-p]'); if(!bt) return; kyPreset = bt.dataset.p; renderKayit(); });
+  ['kyFrom', 'kyTo'].forEach(i => $id(i).addEventListener('change', () => { kyPreset = ''; renderKayit(); }));
   let ctMax = { rec: 100, can: 100 }, ctRec = [], ctCan = [], ctRange = '';
   function ctIn(ts){
-    if(!ts) return false; const k = ctBizKey(ts); if(k < $id('ctFrom').value || k > $id('ctTo').value) return false;
+    if(!ts) return false; const k = ctBizKey(ts); if(k < $id('kyFrom').value || k > $id('kyTo').value) return false;
     const h1 = $id('ctH1').value, h2 = $id('ctH2').value; if(!h1 && !h2) return true;
     const d = new Date(ts), t = ct2(d.getHours()) + ':' + ct2(d.getMinutes()), a = h1 || '00:00', b = h2 || '23:59';
     return a <= b ? t >= a && t <= b : t >= a || t <= b;   // 22:00–02:00 gibi gece yarısını geçen aralık
   }
   function renderCtLists(){
-    if(!$id('ctLists') || !$id('ctFrom').value) return;
-    const range = [$id('ctFrom').value, $id('ctTo').value, $id('ctH1').value, $id('ctH2').value].join();
+    if(!$id('ctLists') || !$id('kyFrom').value) return;
+    const range = [$id('kyFrom').value, $id('kyTo').value, $id('ctH1').value, $id('ctH2').value].join();
     if(range !== ctRange){ ctRange = range; ctMax = { rec: 100, can: 100 }; }
     const newest = (a, b) => (b.e.ts || 0) - (a.e.ts || 0);
     ctRec = saleLog.filter(e => e && !e.reopened && ctIn(e.ts)).map(e => ({ t: 'sale', e })).sort(newest);
@@ -10122,9 +10143,9 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     const head = (id, list, sub, value, cls) => { const b = $id(id); b.setAttribute('aria-expanded', !$id(list).hidden); b.querySelector('small').textContent = sub; const v = b.querySelector('.ct-v'); v.textContent = value; v.className = 'ct-v ' + (cls || ''); };
     const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + money(Math.abs(v)), tone = v => v > 0 ? 'up' : v < 0 ? 'dn' : '';
     // Günü Kapat sırasındaki kasa sayımları (saat süzgeci uygulanmaz: sayım günün sonunda yapılır)
-    const cash = dayReports.filter(d => { if(!d || d.counted == null) return false; const k = ctBizKey(d.ts); return k >= $id('ctFrom').value && k <= $id('ctTo').value; }).sort((a, b) => b.ts - a.ts);
+    const cash = dayReports.filter(d => { if(!d || d.counted == null) return false; const k = ctBizKey(d.ts); return k >= $id('kyFrom').value && k <= $id('kyTo').value; }).sort((a, b) => b.ts - a.ts);
     const diff = Math.round(cash.reduce((s, d) => s + (+d.diff || 0), 0) * 100) / 100;
-    const fd = k => ctDate(k).toLocaleDateString('tr-TR'), f = $id('ctFrom').value, t = $id('ctTo').value;
+    const fd = k => ctDate(k).toLocaleDateString('tr-TR'), f = $id('kyFrom').value, t = $id('kyTo').value;
     $id('ctRecSub').textContent = f === t ? fd(f) : fd(f) + ' – ' + fd(t);
     $id('ctHClear').hidden = !($id('ctH1').value || $id('ctH2').value);
     head('ctRecBtn', 'ctRecList', ctRec.length + ' fiş', sum(ctRec.map(x => x.e.total)));
@@ -11046,7 +11067,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
 <script id="themeXJs">
 /* ===== TEMA betiği: yalnızca simge/başlık gibi görsel öğeleri günceller; iş mantığına dokunmaz ===== */
 (function(){
-  const NAV = {home:'home','siparis-masa':'shopping_basket',mutfak:'restaurant',urunler:'restaurant_menu',digitalmenu:'vibration',musteriler:'assignment_ind',stok:'inventory_2',ciro:'show_chart','rapor-gunsonu':'point_of_sale',gider:'trending_down',zayi:'delete_outline','rapor-urun':'bar_chart','rapor-vardiya':'description','rapor-personel':'groups','rapor-istatistik':'pie_chart','rapor-fire':'local_fire_department',tables:'grid_view',users:'people',perms:'verified_user',ai:'auto_awesome',istekler:'inbox',settings:'settings',birimler:'straighten',ozellikler:'list',kdv:'percent',indirimler:'sell',mutfakgruplari:'soup_kitchen',odenmezler:'money_off'};
+  const NAV = {home:'home','siparis-masa':'shopping_basket',mutfak:'restaurant',urunler:'restaurant_menu',digitalmenu:'vibration',musteriler:'assignment_ind',stok:'inventory_2',ciro:'show_chart',kayit:'receipt_long','rapor-gunsonu':'point_of_sale',gider:'trending_down',zayi:'delete_outline','rapor-urun':'bar_chart','rapor-vardiya':'description','rapor-personel':'groups','rapor-istatistik':'pie_chart','rapor-fire':'local_fire_department',tables:'grid_view',users:'people',perms:'verified_user',ai:'auto_awesome',istekler:'inbox',settings:'settings',birimler:'straighten',ozellikler:'list',kdv:'percent',indirimler:'sell',mutfakgruplari:'soup_kitchen',odenmezler:'money_off'};
   const FOLD = { rapor: 'bar_chart', tanim: 'playlist_add_check' };
   const GRP = { 'Günlük işler': 'layers', 'Menü ve müşteri': 'assignment', 'Kasa ve raporlar': 'pie_chart', 'Yönetim': 'manage_accounts' };
   const SW = ['layers', 'groups', 'bar_chart', 'swap_vert'];
