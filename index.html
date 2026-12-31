@@ -2635,10 +2635,6 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
               <section class="sg"><header><h3>Gün ve vardiya düzeni</h3><p>Gün sonu raporu ve adisyon numaralandırması bu değerlere göre çalışır</p></header>
                 <div class="sg-grid"><div class="field"><label>Gün başlangıç saati</label><small class="hint">Gün sonu raporu bu saatte başlar</small><div class="val" id="setDayStart" contenteditable="true">05:00</div></div><div class="field"><label>Vardiya değişim saati</label><small class="hint">Sabah / akşam ayrımı</small><div class="val" id="setShift" contenteditable="true">15:00</div></div><div class="field"><label>İlk adisyon no</label><small class="hint">Numaralandırma buradan başlar</small><div class="val" id="setFirstOrderNo" contenteditable="true">101</div></div></div>
               </section>
-              <section class="sg" id="hoursSec" style="display:none"><header><h3>Personel çalışma saatleri</h3><p>Açıkken personel yalnız bu saatlerde uygulamayı kullanabilir. Yönetici her zaman girebilir.</p></header>
-                <button type="button" class="btn-mini" id="hoursTgl" style="margin:4px 0 14px">Saat sınırı kapalı — aç</button>
-                <div class="sg-grid"><div class="field"><label>Başlangıç saati</label><input type="time" class="val" id="hoursFrom"></div><div class="field"><label>Bitiş saati</label><input type="time" class="val" id="hoursTo"></div></div>
-              </section>
               <section class="sg"><header><h3>Müşteri menüsü</h3><p>Müşterilerin menüde göreceği bağlantılar</p></header>
                 <div class="field" id="wifiBlock"><label>Wi-Fi — müşteri menüsünde göster</label><div class="toggle-row" style="border:0;padding:6px 0"><div class="mini-toggle on" id="wifiOnTgl" role="switch" aria-checked="true" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name">Menüde Wi-Fi butonu görünsün</div></div><label style="margin-top:8px">Ağ adı</label><div class="val" id="setWifiName" contenteditable="true"></div><label style="margin-top:8px">Şifre (menüde görünür ve müşteri tek dokunuşla kopyalar)</label><div class="val" id="setWifiPass" contenteditable="true"></div><button class="btn-update" id="btnWifiSave" type="button" style="margin-top:10px">📶 Wi-Fi'yi güncelle</button></div>
                 <div class="field" id="socialBlock"><label>Sosyal medya — hesabınız varsa açın, kullanıcı adını yazın; menüde simge olarak görünür, dokununca hesabınıza gider</label><div id="socRows"><div class="toggle-row"><div class="mini-toggle off" data-soc-t="instagram" role="switch" aria-checked="false" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name" style="flex:0 0 130px">Instagram</div><input class="val" data-soc-v="instagram" placeholder="kullanıcı adı" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit"></div><div class="toggle-row"><div class="mini-toggle off" data-soc-t="tiktok" role="switch" aria-checked="false" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name" style="flex:0 0 130px">TikTok</div><input class="val" data-soc-v="tiktok" placeholder="kullanıcı adı" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit"></div><div class="toggle-row"><div class="mini-toggle off" data-soc-t="facebook" role="switch" aria-checked="false" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name" style="flex:0 0 130px">Facebook</div><input class="val" data-soc-v="facebook" placeholder="sayfa adı" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit"></div><div class="toggle-row"><div class="mini-toggle off" data-soc-t="x" role="switch" aria-checked="false" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name" style="flex:0 0 130px">X (Twitter)</div><input class="val" data-soc-v="x" placeholder="kullanıcı adı" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit"></div><div class="toggle-row"><div class="mini-toggle off" data-soc-t="youtube" role="switch" aria-checked="false" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name" style="flex:0 0 130px">YouTube</div><input class="val" data-soc-v="youtube" placeholder="kanal adı" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit"></div><div class="toggle-row"><div class="mini-toggle off" data-soc-t="whatsapp" role="switch" aria-checked="false" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name" style="flex:0 0 130px">WhatsApp</div><input class="val" data-soc-v="whatsapp" placeholder="telefon (905xxxxxxxxx)" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit"></div><div class="toggle-row"><div class="mini-toggle off" data-soc-t="maps" role="switch" aria-checked="false" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name" style="flex:0 0 130px">Konum (Harita)</div><input class="val" data-soc-v="maps" placeholder="Google Haritalar bağlantısı veya adres" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit"></div><div class="toggle-row"><div class="mini-toggle off" data-soc-t="web" role="switch" aria-checked="false" tabindex="0" style="cursor:pointer"><span class="k"></span></div><div class="name" style="flex:0 0 130px">Web sitesi</div><input class="val" data-soc-v="web" placeholder="www.siteniz.com" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit"></div></div><button class="btn-update" id="btnSocSave" type="button" style="margin-top:10px">🔗 Sosyal medyayı güncelle</button></div>
@@ -6595,13 +6591,20 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     }
     if(a === 'ready') safe(RT.set('kitchen/' + id + '/status', 'hazir')); else if(a === 'del') safe(RT.remove('kitchen/' + id));
   });
-  // ---- Personel çalışma saatleri: saat dışında personel ekranı kilitlenir; yönetici etkilenmez ----
+  // ---- Personel çalışma saatleri (kişiye göre): saat dışında o personelin ekranı kilitlenir; yönetici etkilenmez ----
+  // settings.userHours = [{ n: ad, on: 0 sürekli / 1 saat aralıklı, f: başlangıç, t: bitiş }]
+  const hoursOf = ad => arr(settings.userHours).find(h => h && normName(h.n) === normName(ad)) || null;
+  function setHours(ad, on, f, t){
+    const rest = arr(settings.userHours).filter(h => h && normName(h.n) !== normName(ad));
+    settings.userHours = rest.concat({ n: ad, on: on ? 1 : 0, f: f || '', t: t || '' });
+  }
   function workClosed(){
-    if(!staffMode || !curUser || curUser.admin || curUser.kiosk || !settings.hoursOn) return false;
+    if(!staffMode || !curUser || curUser.admin || curUser.kiosk) return false;
+    const h = hoursOf(curUser.ad); if(!h || !h.on) return false;
     const mins = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; };
-    const a = mins(settings.hoursFrom), b = mins(settings.hoursTo); if(a === null || b === null || a === b) return false;
+    const a = mins(h.f), b = mins(h.t); if(a === null || b === null || a === b) return false;
     const d = new Date(), n = d.getHours() * 60 + d.getMinutes();
-    return !(a < b ? n >= a && n < b : n >= a || n < b);   // 16:00–02:00 gibi gece yarısını geçen mesai
+    return !(a < b ? n >= a && n < b : n >= a || n < b);   // 16:00–02:00 gibi gece yarısını geçen vardiya
   }
   function workGate(){
     let g = $id('workGate');
@@ -6614,27 +6617,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       $id('workGateOut').addEventListener('click', () => $id('btnLogout').click());
       if(document.activeElement) document.activeElement.blur();
     }
-    $id('workGateTxt').textContent = 'Erişim saatleri: ' + settings.hoursFrom + ' – ' + settings.hoursTo;
+    const h = hoursOf(curUser.ad); $id('workGateTxt').textContent = 'Erişim saatleri: ' + h.f + ' – ' + h.t;
   }
-  function hoursUi(){
-    const sec = $id('hoursSec'); if(!sec) return;
-    sec.style.display = curUser && curUser.admin ? '' : 'none';
-    const t = $id('hoursTgl'); t.textContent = settings.hoursOn ? '✔ Saat sınırı açık — kapat' : 'Saat sınırı kapalı — aç'; t.style.background = settings.hoursOn ? '#1f9d6a' : '';
-    ['hoursFrom', 'hoursTo'].forEach(i => { if(document.activeElement !== $id(i)) $id(i).value = settings[i] || ''; });
-  }
-  setInterval(() => { try{ workGate(); if($id('screen-settings').classList.contains('show')) hoursUi(); }catch(e){} }, 1000);
-  document.addEventListener('click', e => {
-    if(!(e.target.closest && e.target.closest('#hoursTgl')) || !(curUser && curUser.admin)) return;
-    if(!settings.hoursOn){
-      settings.hoursFrom = $id('hoursFrom').value; settings.hoursTo = $id('hoursTo').value;
-      if(!settings.hoursFrom || !settings.hoursTo || settings.hoursFrom === settings.hoursTo){ showToast('Önce başlangıç ve bitiş saatini girin.'); return; }
-    }
-    settings.hoursOn = !settings.hoursOn; saveState(); hoursUi(); showToast(settings.hoursOn ? 'Personel saat sınırı açıldı.' : 'Personel saat sınırı kapatıldı.');
-  });
-  document.addEventListener('change', e => {
-    const i = e.target && e.target.id; if((i !== 'hoursFrom' && i !== 'hoursTo') || !(curUser && curUser.admin)) return;
-    settings[i] = e.target.value; saveState(); hoursUi();
-  });
+  setInterval(() => { try{ workGate(); }catch(e){} }, 1000);
 
   function approveCO(id, o){
     if(Date.now() - (o.ts || 0) >= CO_TTL){ showToast('Bu siparişin üzerinden 30 dakika geçti, silindi.', 4200); if(coData) delete coData[id]; Promise.resolve(RT.remove('customerOrders/' + id)).catch(() => {}); renderCO(); return; }
@@ -7161,7 +7146,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     $id('usrCount').textContent = staffUsers.length ? (staffUsers.length + ' kişi' + (off ? ' · ' + off + ' engelli' : '')) : '';
     list.innerHTML = staffUsers.map((u, i) => {
       const old = usrLive() && !u.uid, st = u.blocked ? ['off', 'Engelli'] : old ? ['old', 'Şifre belirleyin'] : ['on', 'Aktif'];
-      return '<button type="button" class="usr' + (u.blocked ? ' dim' : '') + '" data-i="' + i + '"><span class="usr-av">' + esc((u.ad || '?').trim().charAt(0).toLocaleUpperCase('tr-TR')) + '</span><span class="usr-main"><b>' + esc(u.ad) + '</b><small>' + esc(u.gorev) + (u.bolge && u.bolge !== '—' ? ' · ' + esc(u.bolge) : '') + '</small></span><span class="usr-st ' + st[0] + '">' + st[1] + '</span><span class="usr-go">›</span></button>';
+      return '<button type="button" class="usr' + (u.blocked ? ' dim' : '') + '" data-i="' + i + '"><span class="usr-av">' + esc((u.ad || '?').trim().charAt(0).toLocaleUpperCase('tr-TR')) + '</span><span class="usr-main"><b>' + esc(u.ad) + '</b><small>' + esc(u.gorev) + (u.bolge && u.bolge !== '—' ? ' · ' + esc(u.bolge) : '') + (hoursOf(u.ad) && hoursOf(u.ad).on ? ' · ' + esc(hoursOf(u.ad).f + '–' + hoursOf(u.ad).t) : '') + '</small></span><span class="usr-st ' + st[0] + '">' + st[1] + '</span><span class="usr-go">›</span></button>';
     }).join('') || '<p class="usr-empty">Henüz kullanıcı yok. "Yeni kullanıcı" ile ekleyin.</p>';
   }
   function userSheet(u){
@@ -7173,6 +7158,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       (isNew ? '<label class="usr-lb">Ad Soyad</label><input id="uAd" autocomplete="off">' : '') +
       '<label class="usr-lb">' + (isNew ? 'Şifre' : 'Yeni şifre') + '</label><input id="uPw" type="password" autocomplete="new-password" placeholder="' + (isNew ? 'En az ' + minL + ' karakter' : old ? 'Eski giriş: yeni şifre yazın' : 'Değişmeyecekse boş bırakın') + '">' +
       '<label class="usr-lb">Görev</label><div class="usr-chips" id="uRole">' + USR_ROLES.map(r => '<button type="button" data-r="' + esc(r) + '">' + esc(r) + '</button>').join('') + '</div><p class="usr-can" id="uCan"></p>' +
+      '<label class="usr-lb">Çalışma saati</label><div class="usr-chips" id="uMode"><button type="button" data-m="0">Sürekli</button><button type="button" data-m="1">Saat aralıklı</button></div>' +
+      '<div id="uHours" style="display:none;gap:8px"><label class="usr-lb" style="flex:1">Başlangıç<input type="time" id="uFrom"></label><label class="usr-lb" style="flex:1">Bitiş<input type="time" id="uTo"></label></div>' +
       '<label class="usr-lb">Bölge</label><select id="uBolge"><option>—</option>' + regions.map(r => '<option>' + esc(r.name) + '</option>').join('') + '</select>' +
       (isNew ? '' : '<div class="usr-row"><span><b>Girişe izin ver</b><small>Kapatırsanız açık oturumu da hemen kapanır</small></span><button type="button" class="pm-sw" id="uAct" role="switch"></button></div>') +
       '<div class="usr-err" id="uErr"></div><button type="button" class="usr-save" id="uOk">' + (isNew ? 'Ekle' : 'Kaydet') + '</button>' +
@@ -7180,14 +7167,18 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     document.body.appendChild(bg);
     const q = x => bg.querySelector(x), close = () => bg.remove(), fail = m => { q('#uErr').textContent = m; };
     if(!isNew && u.bolge) q('#uBolge').value = u.bolge;
+    const h0 = isNew ? null : hoursOf(u.ad); let timed = !!(h0 && h0.on);
+    q('#uFrom').value = (h0 && h0.f) || ''; q('#uTo').value = (h0 && h0.t) || '';
     const paint = () => {
       bg.querySelectorAll('#uRole button').forEach(b => b.classList.toggle('on', b.dataset.r === role));
       const i = ROLES.indexOf(role), names = PERM_DEFS.filter(d => !(live && PRIV_PERMS.indexOf(d[0]) >= 0) && perms[d[0]][i]).map(d => PERM_SHORT[d[0]]);
       q('#uCan').textContent = names.length ? 'Yapabilecekleri: ' + names.join(', ') : 'Bu göreve henüz yetki verilmemiş.';
+      bg.querySelectorAll('#uMode button').forEach(b => b.classList.toggle('on', (b.dataset.m === '1') === timed)); q('#uHours').style.display = timed ? 'flex' : 'none';
       if(!isNew){ q('#uAct').classList.toggle('on', active); q('#uAct').setAttribute('aria-checked', active); }
     };
     paint();
     q('.usr-x').onclick = close;
+    q('#uMode').onclick = e => { const b = e.target.closest('[data-m]'); if(b){ timed = b.dataset.m === '1'; paint(); } };
     q('#uRole').onclick = e => { const b = e.target.closest('[data-r]'); if(b){ role = b.dataset.r; paint(); } };
     if(!isNew) q('#uAct').onclick = () => { active = !active; paint(); };
     const needServer = () => live && !(RT.isAdmin && RT.isAdmin());
@@ -7202,6 +7193,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         if(staffUsers.some(x => normName(x.ad) === normName(ad))){ fail('Bu isimde bir kullanıcı var.'); return; }
       }
       if((isNew || old) && !pw){ fail('Şifre yazın.'); return; }
+      const from = q('#uFrom').value, to = q('#uTo').value;
+      if(timed && (!from || !to || from === to)){ fail('Başlangıç ve bitiş saatini girin.'); return; }
       if(pw){
         if(pw.length < minL){ fail('Şifre en az ' + minL + ' karakter olmalı.'); return; }
         if(pinOK(pw)){ fail('Şifre yönetici PIN\'i ile aynı olamaz.'); return; }
@@ -7215,6 +7208,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         else if(live){ await RT.update('staffRoles/' + u.uid, { gorev: role, bolge: bolge === '—' ? '' : bolge, blocked: !active }); }
         else if(pw){ nu.h = pwHash(pw); delete nu.sifre; }
         if(isNew) staffUsers.push(nu); else { delete u.h; delete u.sifre; Object.assign(u, nu); }
+        if(timed || hoursOf(ad)) setHours(ad, timed, from, to);
         renderUsers(); saveState(); close(); showToast(isNew ? ad + ' eklendi. İsim ve şifresiyle giriş yapabilir.' : 'Kaydedildi.');
       }catch(err){ fail(fbErr(err)); }
       finally{ btn.disabled = false; }
@@ -7224,6 +7218,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       if(!await uiConfirm('"' + u.ad + '" silinsin mi?\nAçık oturumu hemen kapanır ve bir daha giriş yapamaz.')) return;
       try{ if(live) await purgeStaff(u); }catch(err){ fail('Silinemedi: ' + fbErr(err)); return; }
       staffUsers = staffUsers.filter(x => x !== u && normName(x.ad) !== normName(u.ad));
+      if(hoursOf(u.ad)) setHours(u.ad, false);
       renderUsers(); saveState(); close(); showToast(u.ad + ' silindi.');
     };
   }
