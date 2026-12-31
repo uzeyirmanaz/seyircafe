@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-68">
+<meta name="build" content="20270126-69">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -778,7 +778,7 @@
   .order-line .link-btn.nt{ display:inline-block; margin-top:4px; font-size:.78rem; }
   @media (max-width: 860px){
     #btnMenu{ display:flex; }
-    .sidebar{ position:fixed !important; top:0; bottom:0; height:auto !important; left:0; z-index:700; transform:translateX(-105%); transition:transform .2s; max-width:84vw; }
+    .sidebar{ position:fixed !important; top:0; bottom:0; height:auto !important; left:0; z-index:700; transform:translateX(-105%); transition:transform .2s; max-width:84vw; align-self:stretch; }
     .sidebar.open{ transform:none; box-shadow:6px 0 30px rgba(0,0,0,.35); }
     .content{ padding:18px 14px 90px !important; } .topbar{ padding:12px 14px !important; }
     .eye-toggle .track, #eyeLabel{ display:none; }
@@ -1536,7 +1536,7 @@ body.staff #screen-siparis-masa #smRegionTabs .badge{font-size:12.5px!important}
 #userMenu .um-item.wide-only{display:none}body.pc-wide #userMenu .um-item.wide-only{display:flex}
 @media (min-width:861px){
 body.staff:not(.waiter-only):not(.kitchen-only) #btnMenu{display:flex!important;flex:0 0 auto}
-body.staff .sidebar{position:fixed!important;top:0;bottom:0;left:0;height:auto!important;z-index:700;transform:translateX(-105%);transition:transform .2s}
+body.staff .sidebar{position:fixed!important;top:0;bottom:0;left:0;height:auto!important;align-self:stretch;z-index:700;transform:translateX(-105%);transition:transform .2s}
 body.staff .sidebar.open{transform:none;box-shadow:6px 0 30px rgba(0,0,0,.35)}
 }
 #btnKapanan .kp-lbl{display:none}
@@ -3311,7 +3311,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   function foldSave(k, v){ try{ const st = foldState(); st[k] = v ? 1 : 0; localStorage.setItem(FOLD_KEY, JSON.stringify(st)); }catch(e){} }
   document.querySelectorAll('.nav-fold').forEach(f => {
     if(foldState()[f.dataset.fold]) f.classList.add('open');
-    f.querySelector(':scope > .nav-item').addEventListener('click', () => { f.classList.toggle('open'); foldSave(f.dataset.fold, f.classList.contains('open')); });
+    f.querySelector(':scope > .nav-item').addEventListener('click', () => { f.classList.toggle('open'); foldSave(f.dataset.fold, f.classList.contains('open')); if(f.classList.contains('open')) setTimeout(() => f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); });   // açılan liste görünür olsun
   });
 
   // screen switching
