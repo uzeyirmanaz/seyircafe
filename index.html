@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-73">
+<meta name="build" content="20270126-74">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1802,15 +1802,6 @@ body.staff .stat-card .value{font-size:2em;font-weight:400;color:var(--ink);marg
 body.staff .stat-card .foot{margin-top:10px;padding:8px 0 10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-faint);text-align:right;cursor:pointer}
 body.staff .chart-card{border:1px solid var(--line);border-radius:6px;padding:18px 22px 10px}
 body.staff .chart-title{font-size:13px;font-weight:600;color:var(--ink)}
-#homeClosed .hc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-#homeClosed .hc-head b{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
-#homeClosed .hc-head b .mi{color:#d32f2f;font-size:22px}
-#homeClosed .hc-head span{font-size:13px;color:var(--ink-faint)}
-#homeClosed table{width:100%;border-collapse:collapse;font-size:13.5px}
-#homeClosed th{text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim);padding:12px 10px;border-bottom:2px solid var(--line)}
-#homeClosed td{padding:12px 10px;border-bottom:1px solid var(--line);color:var(--ink)}
-#homeClosed td:first-child{font-weight:700}#homeClosed th:last-child,#homeClosed td:last-child{text-align:right}
-#homeClosed .hc-wrap{overflow-x:auto}
 
 /* --- masa kartları, bölge sekmeleri, anahtar --- */
 body.staff .sm-pill-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;background:#f3f3f3;border-radius:4px;padding:14px}
@@ -11298,20 +11289,6 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   const mi = n => '<i class="mi">' + n + '</i>';
   const $ = s => document.querySelector(s);
   function setIcon(el, name){ if(!el || el.dataset.t) return; [...el.childNodes].forEach(n => { if(n.nodeType === 3) n.remove(); }); el.insertAdjacentHTML('afterbegin', mi(name)); el.dataset.t = '1'; }
-  function homeClosed(){
-    const home = document.getElementById('screen-home'); if(!home) return;
-    let box = document.getElementById('homeClosed');
-    if(!box){ box = document.createElement('div'); box.id = 'homeClosed'; box.className = 'chart-card'; home.appendChild(box); }
-    let adm = false; try{ adm = !!adminDev(); }catch(e){}
-    if(!adm){ box.style.display = 'none'; return; }
-    box.style.display = '';
-    let rows = []; try{ const s0 = dayStart(); rows = saleLog.filter(x => x && !x.reopened && (x.ts || 0) >= s0).sort((a, b) => (b.ts || 0) - (a.ts || 0)); }catch(e){}
-    const m = n => { try{ return money(n); }catch(e){ return '₺' + n; } }, e = s => { try{ return esc(String(s)); }catch(_){ return String(s); } };
-    const tot = rows.reduce((s, x) => s + (+x.total || 0), 0);
-    box.innerHTML = '<div class="hc-head"><b>' + mi('receipt_long') + 'Kapanan Fişler</b><span>' + rows.length + ' fiş · Toplam: ' + m(tot) + '</span></div>' +
-      (rows.length ? '<div class="hc-wrap"><table><thead><tr><th>Fiş No</th><th>Masa</th><th>Garson</th><th>Ödeme tipi</th><th>Saat</th><th>Ürünler</th><th>Tutar</th></tr></thead><tbody>' +
-        rows.slice(0, 50).map(x => { const pays = [...new Set((x.pays || []).filter(p => p && +p.amount > 0).map(p => String(p.method).replace(/^Açık Hesap · .*/, 'Açık Hesap')))].join(' + ') || '—', its = (x.items || []).map(i => i.qty + '× ' + i.name).join(', '); return '<tr><td>F-' + e(x.adNo || '—') + '</td><td>' + e(x.label || '') + '</td><td>' + e(x.user || '—') + '</td><td>' + e(pays) + '</td><td>' + new Date(x.ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</td><td>' + e(its.length > 110 ? its.slice(0, 107) + '…' : its) + '</td><td>' + m(x.total) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p style="color:var(--ink-faint);padding:6px 2px 14px;margin:0">Bugün kapanan fiş yok.</p>');
-  }
   function apply(){
     const sb = document.querySelector('.sidebar'); if(!sb) return;
     sb.querySelectorAll('.nav-item[data-screen] > .ic').forEach(el => { const k = el.parentElement.dataset.screen; if(NAV[k] && !el.dataset.t){ el.innerHTML = mi(NAV[k]); el.dataset.t = '1'; } });
@@ -11326,10 +11303,8 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     setIcon($('#btnCO'), 'notifications'); setIcon($('#btnKitchen'), 'restaurant'); setIcon($('#btnUserMenu'), /SeyirGarson|SeyirPC/.test(navigator.userAgent) ? 'settings' : 'more_vert');
     document.querySelectorAll('.screen[id^="screen-"]').forEach(s => { const pi = s.querySelector('.panel-head .pi, .settings-head .icn'); const n = NAV[s.id.slice(7)]; if(pi && n && !pi.dataset.t){ pi.innerHTML = mi(n); pi.dataset.t = '1'; } });
     document.querySelectorAll('#screen-home .stat-card .swatch').forEach((s, i) => { if(!s.dataset.t){ s.innerHTML = mi(SW[i] || 'insights'); s.dataset.t = '1'; } });
-    try{ homeClosed(); }catch(e){}
   }
   let tm = 0; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(apply, 50); }).observe(document.body, { childList: true, subtree: true });
-  try{ const u = updateHomeStats; updateHomeStats = function(){ const r = u.apply(this, arguments); try{ homeClosed(); }catch(e){} return r; }; }catch(e){}
   apply();
 })();
 
