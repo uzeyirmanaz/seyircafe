@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-76">
+<meta name="build" content="20270126-77">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2281,7 +2281,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 .kp-row span{flex:1;min-width:0}.kp-row small{display:block;color:var(--ink-faint)}
 .kp-row input:not([type=checkbox]){width:84px;text-align:center;font-size:1.2rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--ink)}
 .kp-row label{font-size:.8rem;display:flex;gap:4px;align-items:center}
-  #cBillBtn{position:fixed;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:1100;border:0;border-radius:999px;padding:12px 18px;background:#1f9d6a;color:#fff;font:700 .95rem Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  /* sol kenarda dikey: sepet çubuğunun üstüne binmez */
+  #cBillBtn{position:fixed;left:0;top:45%;transform:translateY(-50%);z-index:65;writing-mode:vertical-rl;border:0;border-radius:0 10px 10px 0;padding:14px 2px;background:#1f9d6a;color:#fff;font:700 .74rem/1.35 Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap}
   #cBill{z-index:1250}
   .cb-box{width:min(420px,94vw);max-height:86vh;display:flex;flex-direction:column;background:#fff;color:#111}
   .cb-head{display:flex;align-items:center;gap:8px}.cb-head h3{flex:1;margin:0;color:#111}.cb-head button{border:0;background:none;font-size:1.3rem;color:#666}
@@ -5237,8 +5238,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   }
   const _lastHtml = {};
   function setHtml(id, html){ if(_lastHtml[id] === html && $id(id).innerHTML) return; _lastHtml[id] = html; $id(id).innerHTML = html; }
-  // müşteri: masadaki QR ile gelindiyse o masanın hesabı kendiliğinden açılır
-  let billNo = '', billData = null, billShown = false;
+  // müşteri: masadaki QR ile gelindiyse "Hesabım" düğmesi görünür; hesap yalnızca dokununca açılır
+  let billNo = '', billData = null;
   const BILL_HOLD = 12 * 3600e3;
   // Telefon gördüğü oturumu hatırlar: masa kapanıp yeniden açılırsa o telefonda (12 saat) yeni hesap gösterilmez.
   function billAllowed(v){
@@ -5262,12 +5263,12 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   function billRender(){
     let pill = $id('cBillBtn'), box = $id('cBill');
     const items = !staffMode && billData ? arr(billData.items).filter(Boolean) : [];
-    if(!items.length){ if(pill) pill.remove(); if(box) box.remove(); billShown = false; return; }
+    if(!items.length){ if(pill) pill.remove(); if(box) box.remove(); return; }
     let h = {}; try{ h = JSON.parse(billData.note || '{}'); }catch(e){}
     const total = h.t != null ? h.t : items.reduce((s, i) => s + i.qty * i.unit, 0);
     if(!pill){ pill = document.createElement('button'); pill.type = 'button'; pill.id = 'cBillBtn'; pill.onclick = () => billOpen(); document.body.appendChild(pill); }
     pill.textContent = '🧾 Hesabım · ' + fmtTL(h.p > 0 ? h.r : total);
-    if(box) billOpen(); else if(!billShown){ billShown = true; billOpen(); }
+    if(box) billOpen();
   }
   function billOpen(){
     const items = arr((billData || {}).items).filter(Boolean); if(!items.length) return;
