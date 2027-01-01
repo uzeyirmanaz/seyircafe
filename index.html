@@ -8687,37 +8687,47 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const c = Object.assign({}, qrCfg, patch); c.hours = Math.max(1, Math.min(24, +c.hours || 6)); c.strict = !!c.strict;
     try{ await RT.set('qrCfg', c); qrCfg = c; qrUi(); }catch(e){ showToast('Kaydedilemedi, yetkinizi ve bağlantınızı kontrol edin.'); }
   }
-  // ---- masa QR kartı (7,5 × 11 cm): kafenin kendi tasarımı; masa adı ve noktalı QR üstüne çizilir ----
-  const qrImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
-  function qrKart(bg, icon, name, url){
-    const cv = document.createElement('canvas'); cv.width = 849; cv.height = 1248;
-    const x = cv.getContext('2d'), RED = '#a31413';
-    const box = (l, t, w, h, r, color) => { x.fillStyle = color; x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.fill(); };
-    x.drawImage(bg, 0, 0, 849, 1248);
-    // masa adı
-    const label = String(name).toLocaleUpperCase('tr');
-    let size = 58, gap = 6, wide;
-    const measure = () => { x.font = size + 'px Georgia, "Noto Serif", "Times New Roman", serif'; wide = [...label].reduce((s, c) => s + x.measureText(c).width + gap, -gap); };
-    measure(); while(wide > 640 && size > 26){ size -= 2; gap = size / 10; measure(); }
-    const pw = Math.max(455, wide + 90); box((849 - pw) / 2, 41, pw, 101, 50, RED);
-    x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'left';
-    let cx = (849 - wide) / 2; [...label].forEach(c => { x.fillText(c, cx, 94); cx += x.measureText(c).width + gap; });
-    // QR: yuvarlak noktalar, kırmızı köşe gözleri, ortada simge (yüksek hata payı)
+  // ---- masa QR kartı (9 × 6 cm, yatay): solda masa numarası, sağda QR ----
+  function qrKart(name, url){
+    const cv = document.createElement('canvas'); cv.width = 1063; cv.height = 709;   // 300 dpi
+    const x = cv.getContext('2d'), INK = '#17120a', BG = '#d3ac60', F = ' Montserrat, Arial, sans-serif';
+    const path = (l, t, w, h, r) => { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); };
+    const box = (l, t, w, h, r, color) => { path(l, t, w, h, r); x.fillStyle = color; x.fill(); };
+    const line = (pts, w) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.strokeStyle = INK; x.lineWidth = w; x.stroke(); };
+    x.fillStyle = BG; x.fillRect(0, 0, 1063, 709);
+    x.strokeStyle = INK; x.lineWidth = 5; path(30, 30, 1003, 649, 36); x.stroke(); x.lineWidth = 2; path(44, 44, 975, 621, 26); x.stroke();
+    // "Masa 10" → 10 / MASA, "Bahçe 3" → 3 / BAHÇE; numarasız adda ad dikey yazılır
+    const label = String(name).trim(), m0 = label.match(/^(.*?)\s*(\d{1,3})$/), LX = 193;
+    x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    const fit = (text, size, weight, max) => { do{ x.font = weight + ' ' + size + 'px' + F; }while(x.measureText(text).width > max && --size > 16); };
+    const word = (m0 ? m0[1].trim() || 'MASA' : label).toLocaleUpperCase('tr'), letters = [...word];
+    if(m0){ fit(m0[2], 150, 700, 240); x.fillText(m0[2], LX, 198); line([[138, 250], [248, 250]], 5); }
+    if(m0 && letters.length <= 6){
+      const step = Math.min(92, 282 / Math.max(1, letters.length - 1));
+      x.font = '500 ' + Math.min(62, step * .72) + 'px' + F; x.textBaseline = 'middle';
+      letters.forEach((c, i) => x.fillText(c, LX, (m0 ? 456 : 354) + (i - (letters.length - 1) / 2) * step));
+    } else {
+      x.save(); x.translate(LX, m0 ? 455 : 354); x.rotate(-Math.PI / 2); x.textBaseline = 'middle';
+      fit(word, m0 ? 62 : 84, 700, m0 ? 380 : 540); x.fillText(word, 0, 0); x.restore();
+    }
+    line([[345, 89], [345, 638]], 3);
+    // QR: yuvarlak köşeli kareler, yuvarlak köşe gözleri, ortada çatal-bıçak (yüksek hata payı)
     const q = new QRGen.Code(-1, QRGen.Level.H); q.addData(unescape(encodeURIComponent(url))); q.make();
-    const n = q.getModuleCount(), S = 550, L = (849 - S) / 2, T = 486, m = S / n;
+    const n = q.getModuleCount(), S = 570, L = 397, T = 70, m = S / n, cx = L + S / 2, cy = T + S / 2;
     const eye = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
-    x.fillStyle = '#140d0c';
     for(let r = 0; r < n; r++) for(let c = 0; c < n; c++){
-      if(!q.isDark(r, c) || eye(r, c)) continue;
-      const px = L + (c + .5) * m, py = T + (r + .5) * m;
-      if(Math.hypot(px - 424.5, py - (T + S / 2)) < 84) continue;
-      x.beginPath(); x.arc(px, py, m * .43, 0, 7); x.fill();
+      if(!q.isDark(r, c) || eye(r, c) || Math.hypot(L + (c + .5) * m - cx, T + (r + .5) * m - cy) < 96) continue;
+      box(L + c * m + m * .06, T + r * m + m * .06, m * .88, m * .88, m * .3, INK);
     }
     [[0, 0], [0, n - 7], [n - 7, 0]].forEach(([r, c]) => {
       const l = L + c * m, t = T + r * m;
-      box(l, t, 7 * m, 7 * m, 2.1 * m, RED); box(l + m, t + m, 5 * m, 5 * m, 1.3 * m, '#fbf3e6'); box(l + 2 * m, t + 2 * m, 3 * m, 3 * m, .9 * m, RED);
+      box(l, t, 7 * m, 7 * m, 2.2 * m, INK); box(l + m, t + m, 5 * m, 5 * m, 1.35 * m, BG); box(l + 2 * m, t + 2 * m, 3 * m, 3 * m, .9 * m, INK);
     });
-    x.drawImage(icon, 424.5 - 77, T + S / 2 - 77, 154, 154);
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = INK; x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, 83, 0, 7); x.stroke();
+    [-36, -23, -10].forEach(d => line([[cx + d, cy - 50], [cx + d, cy - 18]], 6));
+    x.beginPath(); x.moveTo(cx - 36, cy - 18); x.bezierCurveTo(cx - 36, cy + 4, cx - 10, cy + 4, cx - 10, cy - 18); x.stroke();
+    line([[cx - 23, cy - 2], [cx - 23, cy + 50]], 6);
+    x.beginPath(); x.moveTo(cx + 34, cy + 50); x.lineTo(cx + 34, cy - 50); x.bezierCurveTo(cx + 16, cy - 42, cx + 10, cy - 14, cx + 11, cy + 10); x.lineTo(cx + 34, cy + 10); x.stroke();
     return cv;
   }
   async function qrPrintAll(){
@@ -8726,9 +8736,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(!await qrEnsureSecrets()){ showToast('Masa anahtarları kaydedilemedi, kartlar hazırlanmadı. İnternetinizi kontrol edip tekrar deneyin.'); return; }
     const tb = qrTables(); if(!tb.length) return;
     showToast('QR kartları hazırlanıyor…');
-    let bg, icon; try{ [bg, icon] = await Promise.all([qrImg('qr-kart.jpg'), qrImg('qr-ikon.png')]); }catch(e){ showToast('Kart tasarımı yüklenemedi, internet bağlantınızı kontrol edin.'); return; }
-    const body = tb.map(n => '<img src="' + qrKart(bg, icon, tableLabels[n] || 'Masa ' + n, qrUrl(n)).toDataURL('image/jpeg', .92) + '">').join('');
-    const html = '<!doctype html><html><head><meta charset="utf-8"><title>Masa QR kartlari</title><style>@page{size:75mm 110mm;margin:0}html,body{margin:0;padding:0}img{display:block;width:75mm;height:109.8mm;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>' + body + '</body></html>';
+    try{ await Promise.all([500, 700].map(w => document.fonts.load(w + ' 60px Montserrat', 'MASAÇĞİÖŞÜ0123456789'))); }catch(e){}   // yazı tipi gelmezse Arial
+    const body = tb.map(n => '<img src="' + qrKart(tableLabels[n] || 'Masa ' + n, qrUrl(n)).toDataURL('image/jpeg', .92) + '">').join('');
+    const html = '<!doctype html><html><head><meta charset="utf-8"><title>Masa QR kartlari</title><style>@page{size:90mm 60mm;margin:0}html,body{margin:0;padding:0}img{display:block;width:90mm;height:59.9mm;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>' + body + '</body></html>';
     const old = $id('qrPrintFrame'); if(old) old.remove();
     const f = document.createElement('iframe'); f.id = 'qrPrintFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
     const dc = f.contentWindow.document; dc.open(); dc.write(html); dc.close();
