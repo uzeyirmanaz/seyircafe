@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-70">
+<meta name="build" content="20270126-71">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -1285,7 +1285,8 @@
 <style>
 .ai-st{font-size:.85rem;color:var(--ink-faint);padding:0 4px 6px}
 /* içindekiler / alerjen / besin */
-.nfbtn{display:block;border:0;background:none;padding:4px 0 0;font:inherit;font-size:.7rem;color:var(--ink-faint);text-decoration:underline;cursor:pointer;text-align:left}
+.c-item.has-nf .vis{position:relative;cursor:pointer}
+.c-item.has-nf .vis::after{content:"i";position:absolute;right:5px;bottom:5px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:italic 700 13px/20px Georgia,serif;text-align:center;pointer-events:none;z-index:2}
 .nfbox{color:#fff;text-align:left}
 .modal-bg.cv-glass .nfbox .btn-save{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
 .nfbox h3{margin:0 0 8px}
@@ -5292,7 +5293,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         const q = (cCart[p.name] || {}).qty || 0;
         if(cSub < 0 && cSubOf[i] && cSubOf[i] !== cSubOf[i - 1] && subsOn) ents.push({ key: 'h' + cLang + cTab + '|' + cSubOf[i], html: '<div class="c-subttl">' + esc(T(cSubOf[i])) + '</div>' });
         const sk = custStk(p.name), ctl = mo ? '' : (sk && sk.out && sk.b) ? '<span class="c-soldout">Tükendi</span>' : q ? '<div class="qty-ctl"><button class="qbtn" data-p="' + i + '" data-d="-1">−</button><b class="qv">' + q + '</b><button class="qbtn" data-p="' + i + '" data-d="1">+</button></div>' : '<button class="qbtn" data-p="' + i + '" data-d="1">+</button>';
-        ents.push({ key: 'p' + cLang + p.name, ctl, html: '<div class="c-item card' + (sk && sk.out ? ' c-out' : '') + '">' + visHtml(p, '', 'v-card') + '<div class="nm"><b>' + esc(T(p.name)) + '</b>' + (p.desc ? '<small>' + esc(T(p.desc)) + '</small>' : '') + (nfHas(p) ? '<button type="button" class="nfbtn" data-nf="' + i + '">ⓘ İçerik ve alerjen</button>' : '') + (sk ? (sk.out ? '<span class="c-stk out">Tükendi</span>' : '<span class="c-stk low">Son ' + sk.left + ' adet</span>') : '') + '</div><div class="cfoot"><span class="pr">' + fmtTL(p.price) + '</span></div></div>' });
+        ents.push({ key: 'p' + cLang + p.name, ctl, html: '<div class="c-item card' + (sk && sk.out ? ' c-out' : '') + (nfHas(p) ? ' has-nf" data-nf="' + i : '') + '">' + visHtml(p, '', 'v-card') + '<div class="nm"><b>' + esc(T(p.name)) + '</b>' + (p.desc ? '<small>' + esc(T(p.desc)) + '</small>' : '')  + (sk ? (sk.out ? '<span class="c-stk out">Tükendi</span>' : '<span class="c-stk low">Son ' + sk.left + ' adet</span>') : '') + '</div><div class="cfoot"><span class="pr">' + fmtTL(p.price) + '</span></div></div>' });
       });
       keyed('items', $id('cItems'), ents, (n, e) => {
         if(e.ctl === undefined || n.dataset.c === e.ctl) return;
@@ -5314,7 +5315,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   $id('cTabs').addEventListener('click', e => { const t = e.target.closest('.c-tab'); if(t){ cTab = +t.dataset.i; cSub = -1; cvGo('cat'); renderCustomer(); window.scrollTo(0, 0); } });
   $id('cSubs').addEventListener('click', e => { const t = e.target.closest('.c-tab'); if(t){ cSub = +t.dataset.s; renderCustomer(); } });
   $id('cItems').addEventListener('click', e => {
-    const info = e.target.closest('.nfbtn'); if(info){ const x = cList()[+info.dataset.nf]; if(x) openNfInfo(x); return; }
+    const pic = e.target.closest('.c-item.has-nf .vis'); if(pic){ const x = cList()[+pic.closest('.c-item').dataset.nf]; if(x) openNfInfo(x); return; }
     if(isMenuOnly()) return;
     const b = e.target.closest('.qbtn'); if(!b) return;
     const p = cList()[+b.dataset.p]; if(!p) return;
