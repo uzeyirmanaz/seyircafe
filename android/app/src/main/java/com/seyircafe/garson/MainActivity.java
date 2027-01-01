@@ -88,7 +88,10 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void alarm(final boolean on) {
       runOnUiThread(() -> AlertService.alarm(getApplicationContext(), on));
     }
-    @JavascriptInterface public String version() { return "2.3"; }
+    @JavascriptInterface public String version() { return "2.4"; }
+    @JavascriptInterface public void speak(final String text) {
+      runOnUiThread(() -> AlertService.say(getApplicationContext(), text));
+    }
     @JavascriptInterface public void watch(String json) { Watcher.configure(getApplicationContext(), json); }
     @JavascriptInterface public void quiet(String ids) { Watcher.quiet(ids); }
     @JavascriptInterface public void poke() { }

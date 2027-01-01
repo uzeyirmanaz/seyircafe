@@ -25,6 +25,7 @@ final class Watcher {
   private static Set<String> ringing = new HashSet<>();
   private static String idToken;
   private static long tokenUntil;
+  private static String spoken;
   private static boolean first = true;
   private static final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -155,10 +156,21 @@ final class Watcher {
     boolean gone = data == null || data == JSONObject.NULL;
     if (depth == 0) { records = data instanceof JSONObject ? (JSONObject) data : new JSONObject(); return; }
     if (depth == 1) { if (gone) records.remove(p[0]); else records.put(p[0], data); return; }
-    if (depth != 2) return;   // urun icindeki degisiklikler zili etkilemez
-    JSONObject o = records.optJSONObject(p[0]);
-    if (o == null) { if (gone) return; o = new JSONObject(); records.put(p[0], o); }
-    if (gone) o.remove(p[1]); else o.put(p[1], data);
+    Object node = records.opt(p[0]);
+    if (!(node instanceof JSONObject)) { if (gone) return; node = new JSONObject(); records.put(p[0], node); }
+    for (int i = 1; i < depth - 1; i++) {
+      Object next = node instanceof JSONArray ? ((JSONArray) node).opt(Integer.parseInt(p[i])) : ((JSONObject) node).opt(p[i]);
+      if (!(next instanceof JSONObject) && !(next instanceof JSONArray)) {
+        if (gone) return;
+        next = new JSONObject();
+        if (node instanceof JSONArray) ((JSONArray) node).put(Integer.parseInt(p[i]), next); else ((JSONObject) node).put(p[i], next);
+      }
+      node = next;
+    }
+    String last = p[depth - 1];
+    if (node instanceof JSONArray) ((JSONArray) node).put(Integer.parseInt(last), gone ? JSONObject.NULL : data);
+    else if (gone) ((JSONObject) node).remove(last);
+    else ((JSONObject) node).put(last, data);
   }
 
   private static boolean shows(JSONObject k, JSONObject c) {
@@ -171,11 +183,57 @@ final class Watcher {
     return false;
   }
 
+  private static List<Object> values(Object o) {
+    List<Object> out = new ArrayList<>();
+    if (o instanceof JSONArray) { JSONArray a = (JSONArray) o; for (int i = 0; i < a.length(); i++) if (!a.isNull(i)) out.add(a.opt(i)); }
+    else if (o instanceof JSONObject) { JSONObject j = (JSONObject) o; for (Iterator<String> it = j.keys(); it.hasNext(); ) out.add(j.opt(it.next())); }
+    return out;
+  }
+
+  private static String num(double d) {
+    d = Math.round(d * 100) / 100.0;
+    return d == Math.floor(d) ? String.valueOf((long) d) : String.valueOf(d).replace('.', ',');
+  }
+
+  // sayfadaki kSayText ile ayni: ayni urun tek toplam olarak soylenir
+  private static String sayText(List<JSONObject> tickets) {
+    Collections.sort(tickets, (a, b) -> Long.compare(a.optLong("ts"), b.optLong("ts")));
+    Map<String, Double> qty = new LinkedHashMap<>();
+    Map<String, Map<String, Double>> notes = new HashMap<>();
+    List<String> tail = new ArrayList<>();
+    boolean voice = false;
+    for (JSONObject k : tickets) {
+      for (Object o : values(k.opt("items"))) {
+        if (!(o instanceof JSONObject)) continue;
+        JSONObject x = (JSONObject) o;
+        double q = x.optDouble("qty", 0) - Math.min(x.optDouble("dlv", 0), x.optDouble("qty", 0));
+        if (!(q > 0)) continue;
+        String name = x.optString("name"), note = x.optString("note");
+        qty.merge(name, q, Double::sum);
+        if (note.length() > 0) notes.computeIfAbsent(name, n -> new LinkedHashMap<>()).merge(note, q, Double::sum);
+      }
+      if (k.optString("note").length() > 0) tail.add(k.optString("label") + " notu: " + k.optString("note"));
+      if (!values(k.opt("voices")).isEmpty()) voice = true;
+    }
+    List<String> parts = new ArrayList<>();
+    for (Map.Entry<String, Double> e : qty.entrySet()) {
+      StringBuilder b = new StringBuilder(num(e.getValue())).append(' ').append(e.getKey().replaceAll("\\s*\\(([^)]*)\\)", ", $1"));
+      Map<String, Double> n = notes.get(e.getKey());
+      if (n != null) for (Map.Entry<String, Double> x : n.entrySet())
+        b.append(". Not: ").append(x.getValue() < e.getValue() ? num(x.getValue()) + " tanesi " : "").append(x.getKey());
+      parts.add(b.toString());
+    }
+    if (voice) tail.add("Sesli not var");
+    parts.addAll(tail);
+    return String.join(". ", parts) + ".";
+  }
+
   private static synchronized void evaluate() {
     if (app == null) return;
     JSONObject c = cfg;
     Set<String> now = new HashSet<>();
     String title = null, text = null;
+    List<JSONObject> unheard = new ArrayList<>();
     if (c != null) {
       for (Iterator<String> it = records.keys(); it.hasNext(); ) {
         String id = it.next();
@@ -189,6 +247,7 @@ final class Watcher {
         String key = id + (ready ? ":hazir" : "");
         if (userQuiet.contains(key) || (ready && webQuiet.contains(id))) continue;
         now.add(key);
+        if (unread) unheard.add(k);
         if (!seen.contains(key)) {
           seen.add(key);
           title = ready ? "✔ Sipariş hazır" : k.has("voices") && !k.has("items") ? "🎤 Sesli mesaj" : "Yeni mutfak siparişi";
@@ -199,12 +258,15 @@ final class Watcher {
     final boolean ring = !now.isEmpty() && c != null && !c.optBoolean("mute");
     final boolean changed = !now.equals(ringing);
     ringing = now;
+    final String speech = ring && c.optBoolean("ses") && !unheard.isEmpty() ? sayText(unheard) : null;
+    final boolean reword = !Objects.equals(speech, spoken);
+    spoken = speech;
     final String tt = title, tx = text;
     if (first && c != null && records.length() > 0) first = false;
     final Context a = app;
     ui.post(() -> {
       if (tt != null) { AlertService.notifyUser(a, tt, tx); wake(a); }
-      if (changed || !ring) AlertService.alarm(a, ring);
+      if (changed || reword || !ring) AlertService.alarm(a, ring, speech);
     });
   }
 

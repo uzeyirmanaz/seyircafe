@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-72">
+<meta name="build" content="20270126-73">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -6608,7 +6608,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('#kIcTgl, #kSesTgl'); if(!b) return;
     if(b.id === 'kIcTgl') settings.kIc = kIcOn() ? 0 : 1;
-    else { settings.kSes = kSesOn() ? 0 : 1; KVoice.retry(); if(settings.kSes && !kSay('Sesli okuma açık.')) showToast('Bu cihaz sesli okumayı desteklemiyor.', 4200); if(!settings.kSes && window.speechSynthesis) speechSynthesis.cancel(); }
+    else { settings.kSes = kSesOn() ? 0 : 1; KVoice.retry(); const N = window.SeyirNative; if(settings.kSes){ if(N){ if(N.speak) N.speak('Sesli okuma açık.'); else showToast('Bu telefonda sesli okuma için uygulamayı güncelleyin.', 4200); } else if(!kSay('Sesli okuma açık.')) showToast('Bu cihaz sesli okumayı desteklemiyor.', 4200); } else if(window.speechSynthesis) speechSynthesis.cancel(); }
     saveState(); kOptUi(); renderKitchen();
   });
   const kOpen = new Set();
@@ -6647,7 +6647,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       return '<div class="k-card ' + (k.status === 'hazir' ? 'hazir ' : '') + (un ? 'new' : '') + '"><b>' + esc(k.label) + '</b> ' + (k.grp ? '<span class="tag">' + esc(k.grp) + '</span>' : !k.items ? '<span class="tag">🎤 Sesli not</span>' : '') + ' <span class="tag who">👤 ' + esc(who) + '</span><span class="k-timer' + kTimeCls(k.ts) + '" data-ts="' + (+k.ts || 0) + '">⏱ ' + kElapsed(k.ts) + '</span>' +
         kLines(id, k, kc && !un) +
         arr(k.voices).map((v, i) => v ? '<button type="button" class="vn-play" data-a="play" data-id="' + _e(id) + '" data-v="' + i + '">▶ Sesli not · ' + vnTime(v.d) + (v.about ? ' · ' + esc(v.about) : '') + '</button>' : '').join('') +
-        (k.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(k.note) + '</div>' : '') + (kSesOn() && k.items ? '<button type="button" class="vn-play" data-a="say" data-id="' + _e(id) + '">🔊 Sesli oku</button>' : '') + acts + '</div>';
+        (k.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(k.note) + '</div>' : '') + acts + '</div>';
     }).join('') : '<p style="color:var(--ink-faint);">Bekleyen mutfak siparişi yok.</p>';
     kAlarmSync();
     try{ readyRender(); }catch(e){}
@@ -6668,7 +6668,6 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   });
   $id('kitchenList').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return;
-    if(b.dataset.a === 'say'){ const k = kitchenData[b.dataset.id]; if(k){ KVoice.stop(); if(window.speechSynthesis) speechSynthesis.cancel(); if(!kSay(k.label + '. ' + kSayText([k]), kAlarmSync)) showToast('Bu cihaz sesli okumayı desteklemiyor.', 4200); } return; }
     if(b.dataset.a === 'play'){ const k = kitchenData[b.dataset.id]; if(k) vnPlay(arr(k.voices)[+b.dataset.v]); return; }
     if(!can('kitchen')) return;
     const id = b.dataset.id, a = b.dataset.a, safe = p => { try{ Promise.resolve(p).catch(() => {}); }catch(_){} };
@@ -9608,7 +9607,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     }
     return { set, unlock };
   })();
-  document.addEventListener('pointerdown', () => KAlarm.unlock(), true);
+  document.addEventListener('pointerdown', () => { KAlarm.unlock(); KVoice.retry(); }, true);
   function kAlarmSync(){
     try{
       const scr = $id('screen-mutfak'), on = staffMode && can('kitchen') && ((scr && scr.classList.contains('show')) || (!!window.SeyirNative && document.body.classList.contains('kitchen-only')));
@@ -9627,7 +9626,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       if(token && !document.body.classList.contains('kiosk-mode')){
         const fb = APP_CONFIG.firebase || {}, scr = $id('screen-mutfak'), ko = document.body.classList.contains('kitchen-only');
         const kitchen = can('kitchen') && (curUser.gorev === 'Mutfak' || ko || !!(scr && scr.classList.contains('show')));
-        cfg = { db: fb.databaseURL, key: fb.apiKey, rt: token, site: location.origin + '/', kitchen, ready: !ko, groups: kActive(), defGroup: defGroup(), mute: localStorage.getItem('posMute') === '1' };
+        cfg = { db: fb.databaseURL, key: fb.apiKey, rt: token, site: location.origin + '/', kitchen, ready: !ko, groups: kActive(), defGroup: defGroup(), ses: kSesOn(), mute: localStorage.getItem('posMute') === '1' };
       }
       const s = cfg ? JSON.stringify(cfg) : '';
       if(s !== nativeSig){ nativeSig = s; N.watch(s); }
