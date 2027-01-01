@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-75">
+<meta name="build" content="20270126-76">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -3420,14 +3420,18 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     return x.n;
   }
 
+  // aynı ad iki masaya verilemez: QR kartı numaraya bağlıdır, ikiz ad silinen masanın geri gelmesini bozar
+  const tSameKey = s => tNameKey(s).replace(/ /g, '');
+  const tNameUsed = (l, except) => regions.some(r => !r.temp && r.tables.some(n => n !== except && tSameKey(tableLabels[n] || 'Masa ' + n) === tSameKey(l)));
+
   // adsız eklemede de önce silinmiş "Masa N" geri gelir; basılı QR kartı yine o masayı açar
   function nextDefaultTable(){
-    const inUse = l => regions.some(r => r.tables.some(n => tNameKey(tableLabels[n] || 'Masa ' + n) === tNameKey(l)));
     const no = g => +tNameKey(g.l).slice(5);
-    const x = goneTables().filter(g => /^masa \d+$/.test(tNameKey(g.l)) && !inUse(g.l)).sort((a, b) => no(a) - no(b))[0];
+    const x = goneTables().filter(g => /^masa \d+$/.test(tNameKey(g.l)) && !tNameUsed(g.l)).sort((a, b) => no(a) - no(b))[0];
     const old = x ? reviveTableNo(x.l) : 0;
     if(old) return { n: old, label: x.l };
-    const n = nextTableNo++; return { n, label: 'Masa ' + n };
+    let n = nextTableNo++; while(tNameUsed('Masa ' + n)) n = nextTableNo++;
+    return { n, label: 'Masa ' + n };
   }
 
   function renderTableGrid(){
@@ -3451,7 +3455,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
             if((carts[key] || []).length){ showToast('Masada açık adisyon var.'); return; }
             rememberTable(n); regions[activeRegion].tables = regions[activeRegion].tables.filter(x => x !== n); delete carts[key]; delete tableLabels[n];
           } else {
-            const old = (carts[key] || []).length || tableGuest[n] ? 0 : reviveTableNo(newName);
+            if(tNameUsed(newName, n)){ showToast('Bu adda bir masa zaten var.', 4200); return; }
+            const busy = (carts[key] || []).length || tableGuest[n];
+            if(busy && goneTables().some(g => g.n !== n && tSameKey(g.l) === tSameKey(newName))){ showToast('Bu ad silinmiş bir masanın. Önce bu masanın adisyonunu kapatın.', 4200); return; }
+            const old = busy ? 0 : reviveTableNo(newName);
             if(old){
               rememberTable(n); const list = regions[activeRegion].tables; list[list.indexOf(n)] = old; delete carts[key]; delete tableLabels[n];
               carts['table_' + old] = []; tableLabels[old] = newName.trim(); showToast('Eski masa geri geldi, QR kodu çalışır.');
@@ -3494,8 +3501,11 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       const count = names.length || Math.floor(v.count) || 0;
       if(!(count >= 1 && count <= 200)) return '1 ile 200 arasında masa sayısı girin.';
       const pre = String(v.prefix || '').trim(), st = Number.isFinite(v.start) ? Math.floor(v.start) : 1;
+      const wanted = names.length ? names.slice(0, count) : (pre ? Array.from({ length: count }, (_, k) => pre + ' ' + (st + k)) : []);
+      const twice = wanted.find((l, i) => tNameUsed(l) || wanted.findIndex(o => tSameKey(o) === tSameKey(l)) !== i);
+      if(twice) return '"' + twice + '" adında masa zaten var.';
       for(let k = 0; k < count; k++){
-        const label = names.length ? names[k] : (pre ? pre + ' ' + (st + k) : '');
+        const label = wanted[k] || '';
         const t = label ? { n: reviveTableNo(label) || nextTableNo++, label } : nextDefaultTable(), n = t.n;
         carts['table_' + n] = [];
         tableLabels[n] = t.label;
