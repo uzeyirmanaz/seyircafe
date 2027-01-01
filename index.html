@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-69">
+<meta name="build" content="20270126-70">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -4251,16 +4251,16 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       const leaf = g.subs.length === 1 && !g.subs[0].cat.sub;
       if(leaf){
         const s0 = g.subs[0], on = v.kind === 'cat' && v.idx[0] === s0.idx;
-        h += '<div class="tg-row tg-main' + (on ? ' active' : '') + '" data-act="cat" data-i="' + s0.idx + '" data-gi="' + gi + '"><span class="tg-spacer"></span>' + visHtml(gv, '', 'v-tg') + '<span class="tg-name"><b>' + esc(g.name) + '</b><small>Ana kategori · alt kategori yok</small></span><span class="cnt">' + nProd + '</span><span class="tg-k" data-act="kebab" data-t="grp" data-gi="' + gi + '" title="İşlemler">⋮</span></div>';
+        h += '<div class="tg-row tg-main' + (on ? ' active' : '') + '" data-act="cat" data-i="' + s0.idx + '" data-gi="' + gi + '"><span class="tg-spacer"></span>' + visHtml(gv, '', 'v-tg') + '<span class="tg-name"><b>' + esc(g.name) + '</b><small>Ana kategori · alt kategori yok' + (s0.cat.hide ? ' · 🚫 Gizli' : '') + '</small></span><span class="cnt">' + nProd + '</span><span class="tg-k" data-act="kebab" data-t="grp" data-gi="' + gi + '" title="İşlemler">⋮</span></div>';
         return;
       }
       const open = openGrps.has(g.name), on = v.kind === 'grp' && v.grp === g.name;
-      h += '<div class="tg-row tg-main' + (on ? ' active' : '') + '" data-act="grp" data-gi="' + gi + '"><span class="tg-chev' + (open ? ' open' : '') + '" data-act="tog" data-gi="' + gi + '" title="Aç / kapat">▸</span>' + visHtml(gv, '', 'v-tg') + '<span class="tg-name"><b>' + esc(g.name) + '</b><small>' + g.subs.length + ' alt kategori</small></span><span class="cnt">' + nProd + '</span><span class="tg-k" data-act="kebab" data-t="grp" data-gi="' + gi + '" title="İşlemler">⋮</span></div>';
+      h += '<div class="tg-row tg-main' + (on ? ' active' : '') + '" data-act="grp" data-gi="' + gi + '"><span class="tg-chev' + (open ? ' open' : '') + '" data-act="tog" data-gi="' + gi + '" title="Aç / kapat">▸</span>' + visHtml(gv, '', 'v-tg') + '<span class="tg-name"><b>' + esc(g.name) + '</b><small>' + g.subs.length + ' alt kategori' + (g.subs.every(s => s.cat.hide) ? ' · 🚫 Gizli' : '') + '</small></span><span class="cnt">' + nProd + '</span><span class="tg-k" data-act="kebab" data-t="grp" data-gi="' + gi + '" title="İşlemler">⋮</span></div>';
       if(open){
         h += '<div class="tg-subs">';
         g.subs.forEach(s => {
           const son = v.kind === 'cat' && v.idx[0] === s.idx;
-          h += '<div class="tg-row tg-sub' + (son ? ' active' : '') + '" data-act="cat" data-i="' + s.idx + '" data-gi="' + gi + '">' + visHtml({ img: s.cat.img, icon: s.cat.icon || g.icon, name: s.label }, g.icon, 'v-s') + '<span class="tg-name"><b>' + esc(s.label) + '</b></span><span class="cnt">' + s.cat.products.length + '</span><span class="tg-k" data-act="kebab" data-t="cat" data-i="' + s.idx + '" title="İşlemler">⋮</span></div>';
+          h += '<div class="tg-row tg-sub' + (son ? ' active' : '') + '" data-act="cat" data-i="' + s.idx + '" data-gi="' + gi + '">' + visHtml({ img: s.cat.img, icon: s.cat.icon || g.icon, name: s.label }, g.icon, 'v-s') + '<span class="tg-name"><b>' + esc(s.label) + '</b>' + (s.cat.hide ? '<small>🚫 Gizli</small>' : '') + '</span><span class="cnt">' + s.cat.products.length + '</span><span class="tg-k" data-act="kebab" data-t="cat" data-i="' + s.idx + '" title="İşlemler">⋮</span></div>';
         });
         h += '</div>';
       }
@@ -4285,6 +4285,14 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   window.addEventListener('resize', closePop);
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closePop(); });
 
+  function hideItems(list, what){
+    if(!isAdm() || !list.length) return [];
+    const off = list.every(c => c.hide);
+    return [{ ic: off ? '👁' : '🚫', t: off ? 'Müşteriye Göster' : 'Müşteriden Gizle', fn: () => {
+      list.forEach(c => { if(off) delete c.hide; else c.hide = 1; });
+      menuRender(); saveState(); publishPublic(); showToast(what + (off ? ' müşteri menüsünde görünüyor.' : ' müşterilerden gizlendi.'), 2600);
+    } }];
+  }
   function groupMenu(g){
     const leaf = g.subs.length === 1 && !g.subs[0].cat.sub;
     return [
@@ -4292,6 +4300,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       { ic: '↳', t: 'Alt Kategori Ekle', fn: () => addSub(g.name) },
       { ic: '✎', t: leaf ? 'Kategoriyi Düzenle (ad, görsel)' : 'Ana Kategoriyi Düzenle (ad, görsel)', fn: () => editGroup(g.name) },
       { ic: '⇩', t: 'Alt Kategoriye Çevir', fn: () => mainToSub(g.name) },
+      ...hideItems(g.subs.map(s => s.cat), g.name),
       { ic: '💲', t: 'Fiyatları Toplu Düzenle', fn: () => { if(leaf) selectCat(g.subs[0].idx); else selectGrp(g.name); setPriceMode(true); } },
       { sep: 1 },
       { ic: '↑', t: 'Yukarı Taşı', fn: () => moveGroup(g.name, -1) },
@@ -4306,6 +4315,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       { ic: '＋', t: 'Yeni Ürün Ekle', fn: () => openProductForm(null, i) },
       { ic: '✎', t: 'Alt Kategoriyi Düzenle (ad, görsel)', fn: () => editCat(i) },
       ...(categories[i] && categories[i].sub ? [{ ic: '⇧', t: 'Ana Kategoriye Çevir', fn: () => subToMain(i) }] : []),
+      ...hideItems(categories[i] ? [categories[i]] : [], categories[i] ? (categories[i].sub || categories[i].name) : ''),
       { ic: '💲', t: 'Fiyatları Toplu Düzenle', fn: () => { selectCat(i); setPriceMode(true); } },
       ...(many ? [{ sep: 1 }, { ic: '↑', t: 'Yukarı Taşı', fn: () => moveSub(i, -1) }, { ic: '↓', t: 'Aşağı Taşı', fn: () => moveSub(i, 1) }] : []),
       { sep: 1 },
@@ -4418,7 +4428,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
           gmSet(gname, { icon: groupMeta.some(m => m.name === gname && m.icon) ? undefined : c0.icon, img: groupMeta.some(m => m.name === gname && m.img) ? undefined : c0.img });
           Object.keys(groupMeta.find(m => m.name === gname) || {}).forEach(k => { const m = groupMeta.find(x => x.name === gname); if(m[k] === undefined) delete m[k]; });
           Object.assign(c0, { name: gname + ' / ' + v.name, sub: v.name, gv: 2, icon: v.icon, img: v.imgf || '' }); activeCatIndex = gix[0];
-        } else { categories.push({ name: gname + ' / ' + v.name, grp: gname, sub: v.name, gv: 2, icon: v.icon, img: v.imgf || '', products: [] }); activeCatIndex = categories.length - 1; }
+        } else { categories.push({ name: gname + ' / ' + v.name, grp: gname, sub: v.name, gv: 2, icon: v.icon, img: v.imgf || '', products: [], ...(categories.some(c => grpName(c) === gname) && categories.filter(c => grpName(c) === gname).every(c => c.hide) ? { hide: 1 } : {}) }); activeCatIndex = categories.length - 1; }
         showAllProds = false; activeGrp = null; openGrps.add(gname); try{ imgQueue('cat', categories[activeCatIndex]); }catch(e){}
         menuRender(); saveState(); showToast('Alt kategori eklendi: ' + v.name);
       }
@@ -5146,10 +5156,16 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     }
     if(qrUntil){ const t = setInterval(() => { if(Date.now() < qrUntil) return; clearInterval(t); if(!staffMode) renderCustomer(); }, 15000); }
   }
+  // yöneticinin gizlediği kategoriler (hide) müşteri menüsünde, aramada ve asistanda yer almaz
   function customerData(){
+    const d = customerDataAll(), vis = d.categories.filter(c => !c.hide);
+    if(vis.length === d.categories.length) return d;
+    vis._gm = d.categories._gm; return { categories: vis, tables: d.tables };
+  }
+  function customerDataAll(){
     if(pubData && pubData.categories){
       const tb = arr(pubData.tables);
-      if(pubData.categories){ const cc = arr(pubData.categories).map(c => ({ so: c.so, name: c.name, grp: c.grp, sub: c.sub, gv: c.gv || 0, icon: c.icon || '', img: oldImg(c.img) ? '' : (c.img || ''), products: arr(c.products).map(pr => oldImg(pr.img) ? Object.assign({}, pr, { img: '' }) : pr) })); cc._gm = arr(pubData.groupMeta).filter(Boolean); return { categories: cc, tables: tb }; }
+      if(pubData.categories){ const cc = arr(pubData.categories).map(c => ({ so: c.so, hide: c.hide ? 1 : 0, name: c.name, grp: c.grp, sub: c.sub, gv: c.gv || 0, icon: c.icon || '', img: oldImg(c.img) ? '' : (c.img || ''), products: arr(c.products).map(pr => oldImg(pr.img) ? Object.assign({}, pr, { img: '' }) : pr) })); cc._gm = arr(pubData.groupMeta).filter(Boolean); return { categories: cc, tables: tb }; }
       return { categories, tables: tb }; // eski sürümden kalan yayın menüsü yok sayılır
     }
     return { categories, tables: regions.flatMap(r => r.tables.map(n => ({ n, label: tableLabels[n] || ('Masa ' + n), r: r.name }))) };
@@ -5487,7 +5503,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   }
   function publishPublic(){
     const tables = regions.flatMap(r => r.tables.map(n => ({ n, label: tableLabels[n] || ('Masa ' + n), r: r.name })));
-    const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ ...(typeof c.so === 'number' ? { so: c.so } : {}), name: c.name, grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '', ...(nfHas(p) ? { nf: p.nf } : {}) })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', infoAbout: aboutText(settings), groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
+    const data = { categories: migrateMenuGroups(stripOldImgs(categories)).map(c => ({ ...(typeof c.so === 'number' ? { so: c.so } : {}), name: c.name, ...(c.hide ? { hide: 1 } : {}), grp: c.grp || c.name, sub: c.sub || '', gv: c.gv || 0, icon: c.icon || '', img: c.img || '', products: c.products.map(p => ({ name: p.name, icon: p.icon || '', price: p.price, desc: p.desc || '', img: p.img || '', ...(nfHas(p) ? { nf: p.nf } : {}) })) })), menuVer: MENU_VER, infoHours: settings.infoHours || '', infoAddr: settings.infoAddr || '', infoPhone: settings.infoPhone || '', infoAbout: aboutText(settings), groupMeta: groupMeta.map(m => ({ name: m.name, icon: m.icon || '', img: m.img || '', ord: typeof m.ord === 'number' ? m.ord : -1 })), tables, menuOnly: !!settings.menuOnly, custPw: settings.custPw ? custHashOf(settings.custPw) : '', wifiName: settings.wifiName || '', wifiPass: settings.wifiPass || '', wifiOn: settings.wifiOn !== false, brand: settings.brand || null, stock: (function(){ try{ return stkPublic(); }catch(e){ return null; } })(), social: (function(){ try{ return socialList(); }catch(e){ return []; } })(), trm: settings.trm || {} };
     if(!RT.local && RT.isAdmin && !RT.isAdmin()){ if(curUser && curUser.admin && Date.now() - (window.__pubWarn || 0) > 60000){ window.__pubWarn = Date.now(); showToast('Menü yayınlanamadı: çıkış yapıp isim "Yönetici" + şifre ile giriş yapın.'); } return; } // yalnızca yönetici hesabı yayınlar
     if(!RT.local && !syncReady) return; // sunucudaki kayıt okunmadan müşteri menüsü yayınlanmaz
     if(holdImgs) return; // güncel veri gelmeden eski yerel menüyü yayınlayıp müşteriye eski görseli gösterme
