@@ -2243,7 +2243,8 @@ html.syncing #smSiparislerView,html.syncing #smKapananView,html.syncing #kitchen
 .rd-row button{border:0;background:#1f9d6a;color:#fff;border-radius:12px;min-height:48px;padding:0 14px;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
 .rd-pill{border:2px solid #fff;background:#1f9d6a;color:#fff;border-radius:999px;min-height:48px;padding:0 18px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);animation:rdPulse 1.2s ease-in-out infinite}
 .k-item{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:1.05rem;margin-top:4px;padding:4px 0;border-bottom:1px dashed var(--line)}
-.k-item>div{flex:1;min-width:0}.k-item em{font-style:normal;font-size:.8rem;font-weight:700;color:#1f9d6a}.k-item .k-ic{font-size:.72rem;line-height:1.3;color:var(--ink-faint);margin-top:2px;font-weight:500}
+.k-item>div{flex:1;min-width:0}.k-item em{font-style:normal;font-size:.8rem;font-weight:700;color:#1f9d6a}.k-item .k-nm.has-ic{cursor:pointer}.k-nm.has-ic i{font-style:normal;color:var(--ink-faint);font-size:.8em}
+.k-ic{font-size:.72rem;line-height:1.3;color:var(--ink-faint);margin-top:2px;font-weight:500}
 .k-nt{font-size:.9rem;font-weight:700;color:var(--red)}
 .k-item.done{opacity:.55}.k-item.done .k-nm{text-decoration:line-through}.k-item.done .k-nt{display:none}
 .k-ib{display:flex;gap:6px;flex:none}.k-ib button{border:0;border-radius:10px;min-height:44px;padding:0 12px;background:#1f9d6a;color:#fff;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}.k-ib button.one{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
@@ -2962,7 +2963,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
             Eğer mutfakta pişirme ve hazırlama aşamaları varsa düzenle bölümünden bu kısımları da dahil edebilirsiniz.
           </div>
           <div class="info-box">
-            <b>Mutfak ekranı ayarları</b><br>İçindekiler yazısı: her ürünün altında içindekiler küçük yazıyla görünür. Sesli okuma: Mutfak Ekranı açıkken yeni sipariş ve notu sesli okunur.
+            <b>Mutfak ekranı ayarları</b><br>İçindekiler: mutfak ekranında ürün adına dokununca altında açılır. Zil yerine sesli okuma: bekleyen siparişlerin toplamı ve notları, "Okudum Anladım" denene kadar sesli tekrarlanır; kapalıyken zil çalar.
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="btn-mini" id="kIcTgl"></button><button type="button" class="btn-mini" id="kSesTgl"></button></div>
           </div>
           <div class="def-table">
@@ -6558,39 +6559,66 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     const p = find(name) || find(String(name).replace(/\s*\([^)]*\)\s*$/, ''));
     return (p && p.nf && String(p.nf.ic || '').trim()) || '';
   }
-  function kSayText(k){
-    const parts = [k.label + (k.grp ? ', ' + k.grp : '')];
-    groupLines(arr(k.items)).forEach(g => { if(kLeft(g) > 0){ const n = noteSum(g.list); parts.push(kLeft(g) + ' tane ' + g.name + (n ? '. Not: ' + n : '')); } });
-    if(k.note) parts.push('Sipariş notu: ' + k.note);
-    if(arr(k.voices).length) parts.push('Sesli not var');
-    return parts.join('. ') + '.';
+  const kNm = n => String(n).replace(/\s*\(([^)]*)\)/g, ', $1');
+  // aynı üründen kaç masadan gelirse gelsin tek toplam söylenir: "3 Çay", "2 Serpme Kahvaltı"
+  function kSayText(tickets){
+    const m = new Map(), tail = []; let voiceNote = false;
+    tickets.forEach(k => {
+      arr(k.items).forEach(x => { if(!x) return; const q = (+x.qty || 0) - kDone(x); if(q <= 0) return;
+        let g = m.get(x.name); if(!g){ g = { qty: 0, notes: new Map() }; m.set(x.name, g); }
+        g.qty = Math.round((g.qty + q) * 100) / 100; if(x.note) g.notes.set(x.note, (g.notes.get(x.note) || 0) + q); });
+      if(k.note) tail.push(k.label + ' notu: ' + k.note);
+      if(arr(k.voices).length) voiceNote = true;
+    });
+    const parts = [...m].map(([name, g]) => g.qty + ' ' + kNm(name) + [...g.notes].map(([n, q]) => '. Not: ' + (q < g.qty ? q + ' tanesi ' : '') + n).join(''));
+    if(voiceNote) tail.push('Sesli not var');
+    return parts.concat(tail).join('. ') + '.';
   }
-  function kSay(text){
-    if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = 0.95;
-    const v = speechSynthesis.getVoices().find(x => /^tr/i.test(x.lang || '')); if(v) u.voice = v;
+  function kSay(text, done, fail){
+    if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){ if(fail) fail(); return false; }
+    const vs = speechSynthesis.getVoices(), v = vs.find(x => /^tr/i.test(x.lang || ''));
+    if(vs.length && !v){ if(fail) fail(); return false; }   // cihazda Türkçe ses yok
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = 0.95; if(v) u.voice = v;
+    if(done) u.onend = done;
+    u.onstart = () => { u.started = true; };
+    u.onerror = e => { if(fail && e.error !== 'interrupted' && e.error !== 'canceled') fail(); };
+    if(fail) setTimeout(() => { if(!u.started && !speechSynthesis.speaking) fail(); }, 4000);
     speechSynthesis.speak(u); return true;
   }
-  const kSpoken = new Set();
-  function kSpeakNew(list){
-    const scr = $id('screen-mutfak');
-    if(!kSesOn() || !scr || !scr.classList.contains('show') || !can('kitchen')) return;
-    list.forEach(([id, k]) => { if(kSpoken.has(id) || !isUnread(k)) return; kSpoken.add(id); if(Date.now() - (+k.ts || 0) < 120000) kSay(kSayText(k)); });
-  }
+  // zil yerine sesli okuma: "Okudum Anladım" denene kadar tekrarlar; ses çıkmazsa zile döner
+  const KVoice = (() => {
+    let on = false, timer = 0, sig = '', broken = false, turn = 0;
+    const unread = () => Object.values(kitchenData || {}).filter(k => isUnread(k) && kShows(k)).sort((a, b) => a.ts - b.ts);
+    function cancel(){ turn++; clearTimeout(timer); try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+    function play(){
+      const t = ++turn, list = unread(); if(!on || !list.length) return;
+      kSay(kSayText(list), () => { if(t === turn) timer = setTimeout(play, 2500); }, () => { if(t !== turn) return; broken = true; stop(); kAlarmSync(); });
+    }
+    function stop(){ if(!on) return; on = false; sig = ''; cancel(); }
+    function set(n){
+      if(!n){ stop(); return; }
+      const s2 = kSayText(unread()); if(on && s2 === sig) return;
+      on = true; sig = s2; cancel(); timer = setTimeout(play, 150);
+    }
+    return { set, stop, ok: () => !broken, retry: () => { broken = false; } };
+  })();
   function kOptUi(){
-    [['kIcTgl', kIcOn(), 'İçindekiler yazısı'], ['kSesTgl', kSesOn(), 'Sesli okuma']].forEach(([i, on, t]) => { const b = $id(i); if(b){ b.textContent = (on ? '✔ ' : '') + t + (on ? ' açık — kapat' : ' kapalı — aç'); b.style.background = on ? '#1f9d6a' : ''; } });
+    [['kIcTgl', kIcOn(), 'İçindekiler yazısı'], ['kSesTgl', kSesOn(), 'Zil yerine sesli okuma']].forEach(([i, on, t]) => { const b = $id(i); if(b){ b.textContent = (on ? '✔ ' : '') + t + (on ? ' açık — kapat' : ' kapalı — aç'); b.style.background = on ? '#1f9d6a' : ''; } });
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('#kIcTgl, #kSesTgl'); if(!b) return;
     if(b.id === 'kIcTgl') settings.kIc = kIcOn() ? 0 : 1;
-    else { settings.kSes = kSesOn() ? 0 : 1; if(settings.kSes && !kSay('Sesli okuma açık.')) showToast('Bu cihaz sesli okumayı desteklemiyor.', 4200); if(!settings.kSes && window.speechSynthesis) speechSynthesis.cancel(); }
+    else { settings.kSes = kSesOn() ? 0 : 1; KVoice.retry(); if(settings.kSes && !kSay('Sesli okuma açık.')) showToast('Bu cihaz sesli okumayı desteklemiyor.', 4200); if(!settings.kSes && window.speechSynthesis) speechSynthesis.cancel(); }
     saveState(); kOptUi(); renderKitchen();
   });
+  const kOpen = new Set();
+  $id('kitchenList').addEventListener('click', e => { const t = e.target.closest('[data-ic]'); if(!t) return; const ik = t.dataset.ic; if(kOpen.has(ik)) kOpen.delete(ik); else kOpen.add(ik); renderKitchen(); });
   function kLines(id, k, canAct){
     const groups = groupLines(arr(k.items)), many = groups.length > 1;
     return groups.map(g => { const n = noteSum(g.list), left = kLeft(g), done = Math.round((g.qty - left) * 100) / 100;
       const btn = canAct && left > 0 && (many || left > 1) ? '<span class="k-ib">' + (left > 1 ? '<button type="button" class="one" data-a="dl" data-n="1" data-id="' + _e(id) + '" data-k="' + esc(g.key) + '">1 tane</button>' : '') + '<button type="button" data-a="dl" data-n="all" data-id="' + _e(id) + '" data-k="' + esc(g.key) + '">✓ Teslim</button></span>' : '';
-      return '<div class="k-item' + (left <= 0 ? ' done' : '') + '"><div><span class="k-nm">' + g.qty + '× ' + esc(g.name) + '</span>' + (left <= 0 ? ' <em>✔ teslim edildi</em>' : done > 0 ? ' <em>' + done + ' teslim · ' + left + ' kaldı</em>' : '') + (kIcOn() && kIcText(g.name) ? '<div class="k-ic">İçindekiler: ' + esc(kIcText(g.name)) + '</div>' : '') + (n ? '<div class="k-nt">📝 ' + esc(n) + '</div>' : '') + '</div>' + btn + '</div>'; }).join('');
+      const ic = kIcOn() ? kIcText(g.name) : '', ik = id + '|' + g.key, op = ic && kOpen.has(ik);
+      return '<div class="k-item' + (left <= 0 ? ' done' : '') + '"><div><span class="k-nm' + (ic ? ' has-ic" data-ic="' + esc(ik) : '') + '">' + g.qty + '× ' + esc(g.name) + (ic ? ' <i>' + (op ? '▴' : '▾') + '</i>' : '') + '</span>' + (left <= 0 ? ' <em>✔ teslim edildi</em>' : done > 0 ? ' <em>' + done + ' teslim · ' + left + ' kaldı</em>' : '') + (op ? '<div class="k-ic">İçindekiler: ' + esc(ic) + '</div>' : '') + (n ? '<div class="k-nt">📝 ' + esc(n) + '</div>' : '') + '</div>' + btn + '</div>'; }).join('');
   }
   function kDeliver(id, key, count){
     const k = kitchenData[id]; if(!k || !k.items) return;
@@ -6622,7 +6650,6 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
         (k.note ? '<div style="margin-top:6px;color:var(--ink-dim);font-size:.85rem;">📝 ' + esc(k.note) + '</div>' : '') + (kSesOn() && k.items ? '<button type="button" class="vn-play" data-a="say" data-id="' + _e(id) + '">🔊 Sesli oku</button>' : '') + acts + '</div>';
     }).join('') : '<p style="color:var(--ink-faint);">Bekleyen mutfak siparişi yok.</p>';
     kAlarmSync();
-    kSpeakNew(f);
     try{ readyRender(); }catch(e){}
   }
   // ---- mutfak ekranı yazı boyutu (yalnızca bu ekran, bu cihaz) ----
@@ -6641,7 +6668,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   });
   $id('kitchenList').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return;
-    if(b.dataset.a === 'say'){ const k = kitchenData[b.dataset.id]; if(k){ if(window.speechSynthesis) speechSynthesis.cancel(); if(!kSay(kSayText(k))) showToast('Bu cihaz sesli okumayı desteklemiyor.', 4200); } return; }
+    if(b.dataset.a === 'say'){ const k = kitchenData[b.dataset.id]; if(k){ KVoice.stop(); if(window.speechSynthesis) speechSynthesis.cancel(); if(!kSay(k.label + '. ' + kSayText([k]), kAlarmSync)) showToast('Bu cihaz sesli okumayı desteklemiyor.', 4200); } return; }
     if(b.dataset.a === 'play'){ const k = kitchenData[b.dataset.id]; if(k) vnPlay(arr(k.voices)[+b.dataset.v]); return; }
     if(!can('kitchen')) return;
     const id = b.dataset.id, a = b.dataset.a, safe = p => { try{ Promise.resolve(p).catch(() => {}); }catch(_){} };
@@ -9586,7 +9613,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     try{
       const scr = $id('screen-mutfak'), on = staffMode && can('kitchen') && ((scr && scr.classList.contains('show')) || (!!window.SeyirNative && document.body.classList.contains('kitchen-only')));
       const n = on ? Object.values(kitchenData || {}).filter(k => isUnread(k) && kShows(k)).length : 0;
-      if(window.SeyirNative){ if(window.SeyirNative.watch) nativeSync(); else window.SeyirNative.alarm(n > 0); } else KAlarm.set(n);
+      if(window.SeyirNative){ if(window.SeyirNative.watch) nativeSync(); else window.SeyirNative.alarm(n > 0); }
+      else if(kSesOn() && KVoice.ok()){ KAlarm.set(0); KVoice.set(n); }
+      else { KVoice.stop(); KAlarm.set(n); }
     }catch(e){ /* sayfa yüklenirken alarm henüz hazır değil */ }
   }
   let nativeSig = '';
