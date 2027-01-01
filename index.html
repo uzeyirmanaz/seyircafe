@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270126-78">
+<meta name="build" content="20270126-79">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -5366,6 +5366,9 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   $id('cSearch').addEventListener('input', renderCustomer);
   $id('cCartList').addEventListener('click', e => { const b = e.target.closest('.cq'); if(!b) return; const it = cCart[b.dataset.n]; if(!it) return; if(+b.dataset.d > 0){ const sk = custStk(it.name); if(sk && sk.b){ const av = sk.out ? 0 : sk.left; if(it.qty + 1 > av){ showToast(av <= 0 ? 'Bu ürün tükendi.' : 'Stokta yalnızca ' + av + ' adet kaldı.'); return; } } } it.qty += +b.dataset.d; if(it.qty <= 0) delete cCart[b.dataset.n]; renderCustomer(); });
   const CO_TTL = 30 * 60000;
+  // cihaz saati yanlış olsa da süre hesabı sunucu saatine göre yapılır (yoksa yeni sipariş "30 dakikalık" sanılıp silinir)
+  let srvOff = 0;
+  const sNow = () => Date.now() + srvOff;
   const coExpired = '⌛ Siparişiniz onaylanmadı ve süresi doldu. Lütfen garsonumuzu çağırın.';
   const coText = {
     bekliyor: '⏳ Siparişiniz garsona iletildi, onay bekleniyor…',
@@ -5398,7 +5401,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     let masa = customerData().tables.some(x => String(x.n) === qrMasa()) ? qrMasa() : '';
     if(!masa){ masa = await askTable($id('cMasa').value); if(!masa) return; $id('cMasa').value = masa; }
     const t = customerData().tables.find(x => String(x.n) === masa);
-    const order = { table: masa, k: qp.get('k') || qrRaw().code || undefined, label: t ? t.label : 'Masa ' + masa, ts: Date.now(), status: 'bekliyor', note: $id('cNote').value.trim().slice(0, 200),
+    const order = { table: masa, k: qp.get('k') || qrRaw().code || undefined, label: t ? t.label : 'Masa ' + masa, ts: sNow(), status: 'bekliyor', note: $id('cNote').value.trim().slice(0, 200),
       items: Object.values(cCart).map(i => ({ name: i.name, unit: i.unit, qty: i.qty, sub: 'tam' })) };
     const btn = $id('cSend'); btn.disabled = true;
     const id = RT.push('customerOrders', order);
@@ -5408,8 +5411,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     const expire = () => { if(myOrderId === id && last === 'bekliyor'){ last = ''; box.textContent = coExpired; } };
     RT.on('customerOrders/' + id, v => {
       if(myOrderId !== id) return;
-      if(!v){ if(Date.now() - order.ts > 60000) expire(); return; }
-      if(v.status === 'bekliyor' && Date.now() - order.ts >= CO_TTL){ expire(); return; }
+      if(!v){ if(sNow() - order.ts > 60000) expire(); return; }
+      if(v.status === 'bekliyor' && sNow() - order.ts >= CO_TTL){ expire(); return; }
       last = v.status; box.textContent = coText[v.status] || coText.bekliyor;
       if(v.status === 'onaylandi') setTimeout(() => { if(myOrderId === id){ box.style.display = 'none'; renderCustomer(); } }, 60000);   // onay mesajı ekranda kalıcı durmasın
     });
@@ -5449,7 +5452,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     if(!staffMode) return false;
     let n = 0;
     Object.entries(coData || {}).forEach(([id, o]) => {
-      if(!o || o.status !== 'bekliyor' || Date.now() - (o.ts || 0) < CO_TTL) return;
+      if(!o || o.status !== 'bekliyor' || sNow() - (o.ts || 0) < CO_TTL) return;
       delete coData[id]; n++; Promise.resolve(RT.remove('customerOrders/' + id)).catch(() => {});
     });
     return n > 0;
@@ -6739,7 +6742,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   setInterval(() => { try{ workGate(); }catch(e){} }, 1000);
 
   function approveCO(id, o){
-    if(Date.now() - (o.ts || 0) >= CO_TTL){ showToast('Bu siparişin üzerinden 30 dakika geçti, silindi.', 4200); if(coData) delete coData[id]; Promise.resolve(RT.remove('customerOrders/' + id)).catch(() => {}); renderCO(); return; }
+    if(sNow() - (o.ts || 0) >= CO_TTL){ showToast('Bu siparişin üzerinden 30 dakika geçti, silindi.', 4200); if(coData) delete coData[id]; Promise.resolve(RT.remove('customerOrders/' + id)).catch(() => {}); renderCO(); return; }
     if(!knownTable(o.table)){ showToast('Bu sipariş kayıtlı bir masaya ait değil, alınmadı.', 4200); RT.set('customerOrders/' + id + '/status', 'reddedildi'); return; }
     { const sec = qrSecrets[+o.table];   // masanın gerçek QR eki ile gelmeyen sipariş alınmaz
       if(!RT.local && sec && !(String(o.k || '').length >= 4 && sec.indexOf(String(o.k)) === 0)){ showToast('Bu sipariş masanın QR kodundan gelmemiş, alınmadı.', 4200); RT.set('customerOrders/' + id + '/status', 'reddedildi'); return; } }
@@ -8299,6 +8302,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     renderCustomer();
     await initRT();
     RT.on('public', v => onPub(v, true));
+    RT.on('.info/serverTimeOffset', v => { srvOff = +v || 0; });
     try{ cvBgListen(); }catch(e){ console.error(e); }
     RT.on('qrCfg', v => { qrCfg = Object.assign({ strict: false, hours: 6 }, v || {}); if(!staffMode) renderCustomer(); });
     { const m0 = qp.get('masa'); if(m0) RT.on('tableSessions/' + m0, v => { custSessExp = (v && v.exp) || 0; if(!staffMode) renderCustomer(); }); }
@@ -9273,7 +9277,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       const m = $id('cMasa').value; if(!m){ alert('Önce masanızı seçin.'); return; }
       if(qrCfg.strict && !qp.get('k')){ alert('Garson çağırmak için masanızdaki QR kodu okutun.'); return; }
       if(Date.now() - lastCall < 30000){ alert('Lütfen biraz bekleyin, çağrınız iletildi.'); return; }
-      lastCall = Date.now(); RT.push('calls', { table: m, k: qp.get('k') || undefined, label: $id('cMasa').selectedOptions[0].text, type: t, ts: Date.now() });
+      lastCall = Date.now(); RT.push('calls', { table: m, k: qp.get('k') || undefined, label: $id('cMasa').selectedOptions[0].text, type: t, ts: sNow() });
       alert(t === 'hesap' ? 'Hesap talebiniz iletildi.' : 'Garson çağrınız iletildi.');
     };
     $id('cCallW').onclick = () => call('garson'); $id('cCallB').onclick = () => call('hesap');
@@ -9284,7 +9288,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(!staffMode) return; clearInterval(callTimer);
     const rang = {}; let rangAt = 0;
     RT.on('calls', v => Object.entries(v || {}).forEach(([id, c]) => {
-      if(!c || seenCalls[id] || !(Math.abs(Date.now() - c.ts) < 120000)) return; seenCalls[id] = 1;
+      if(!c || seenCalls[id] || !(Math.abs(sNow() - c.ts) < 120000)) return; seenCalls[id] = 1;
       setTimeout(() => RT.remove('calls/' + id), 60000);
       if(!knownTable(c.table)) return;
       const what = c.type === 'hesap' ? '🧾 Hesap isteniyor' : '🙋 Garson çağrıldı', key = c.table + ':' + c.type, now = Date.now();
@@ -10681,7 +10685,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
   }
   let _skPubSig = '', _skPubFail = 0;
   function stkPushPublic(){
-    if(RT.local || !staffMode || !curUser || Date.now() - _skPubFail < 60000) return;
+    if(RT.local || !staffMode || !curUser || !adminDev() || Date.now() - _skPubFail < 60000) return;
     let d; try{ d = stkPublic(); }catch(e){ return; }
     const sig = JSON.stringify(d); if(sig === _skPubSig) return; _skPubSig = sig;
     try{ Promise.resolve(RT.set('public/stock', d)).catch(() => { _skPubFail = Date.now(); _skPubSig = ''; }); }catch(e){ _skPubFail = Date.now(); }
