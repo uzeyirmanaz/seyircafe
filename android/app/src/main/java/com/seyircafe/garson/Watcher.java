@@ -135,6 +135,7 @@ final class Watcher {
         if (line.startsWith("event:")) event = line.substring(6).trim();
         else if (line.startsWith("data:")) {
           if (event.equals("put") || event.equals("patch")) apply(path, event, new JSONObject(line.substring(5).trim()));
+          else if (event.equals("keep-alive")) evaluate();   // suresi dolan cagri / siparis icin zil kendiliginden susar
           else if (event.equals("auth_revoked")) { synchronized (Watcher.class) { idToken = null; } return; }
           else if (event.equals("cancel")) throw new IOException("izin yok");
         }
