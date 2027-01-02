@@ -3006,11 +3006,6 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
               </div>
             </div>
           </div>
-          <div class="mo-card">
-            <div class="pi" style="font-size:26px">👁️</div>
-            <div class="mo-txt"><b>Sadece menü modu</b><span id="moState">Müşteri QR menüde sipariş veremez.</span></div>
-            <button class="mo-sw" id="btnMenuOnly" role="switch" aria-checked="false" aria-label="Sadece menü modu"></button>
-          </div>
         </div>
 
         <!-- BIRIMLER -->
@@ -6124,15 +6119,14 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#cLogo, .dbc-logo, #cgLogo')) onLogoTap(); });
   function renderMenuOnlyBtn(){
     const on = !!settings.menuOnly;
-    const t = $id('custOrderTgl'); if(t){ t.classList.toggle('on', !on); t.classList.toggle('off', on); t.setAttribute('aria-checked', String(!on)); const d = $id('coState'); if(d) d.textContent = on ? 'Kapalı · QR menü yalnızca görüntüleme.' : 'Açık · müşteriler QR menüden sipariş verebilir.'; }
-    const b = $id('btnMenuOnly'); if(!b) return; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); const st = $id('moState'); if(st) st.textContent = on ? 'AKTİF — QR menü yalnızca görüntüleme: sepet, sipariş ve masa seçimi yok.' : 'Kapalı — müşteriler QR menüden sipariş verebilir.'; }
+    const t = $id('custOrderTgl'); if(t){ t.classList.toggle('on', !on); t.classList.toggle('off', on); t.setAttribute('aria-checked', String(!on)); const d = $id('coState'); if(d) d.textContent = on ? 'Kapalı · QR menü yalnızca görüntüleme.' : 'Açık · müşteriler QR menüden sipariş verebilir.'; } }
   function flipMenuOnly(){
     if(!can('menu') && !can('settings')){ showToast('Yetkiniz yok.'); return; }
     settings.menuOnly = !settings.menuOnly; renderMenuOnlyBtn(); publishPublic(); saveState();
     showToast(settings.menuOnly ? 'Sadece menü modu AKTİF: müşteri sipariş veremez.' : 'Müşteri siparişi açıldı.');
   }
-  // aynı ayar iki yerde: Menü / Ürünler ve Dijital Menü / QR
-  ['btnMenuOnly', 'custOrderTgl'].forEach(i => { const e = $id(i); if(e) e.addEventListener('click', flipMenuOnly); });
+  // anahtar yalnız Dijital Menü / QR ekranında
+  { const e = $id('custOrderTgl'); if(e) e.addEventListener('click', flipMenuOnly); }
 
   // ---- logo ----
   let _lg = 0;
