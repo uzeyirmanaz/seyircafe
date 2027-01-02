@@ -4097,6 +4097,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 
   // ---- every toggle switch (payment types, user flags) becomes clickable ----
   function wireToggle(t){
+    if(/^(qrStrictTgl|wifiOnTgl|brAccAuto|brRule|brSpread)$/.test(t.id)) return;   // kendi işleyicisi var: burada da çevrilirse anahtar geri döner veya hiç çalışmaz
     t.addEventListener('click', (e) => {
       e.stopPropagation();
       const on = t.classList.contains('on');
