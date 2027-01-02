@@ -11379,7 +11379,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     let on = false;
     setInterval(() => {
       const now = !!(staffMode && curUser);
-      if(now && !window.__out){   // çıkış sürerken hatırlanan kullanıcı geri yazılmasın try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} }   // uygulama kapanıp açılınca şifre sorulmaz; yalnızca Çıkış siler
+      if(now && !window.__out){ try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} }   // uygulama kapanıp açılınca şifre sorulmaz; yalnızca Çıkış siler
       if(now === on) return; on = now;
       try{ if(window.SeyirNative) window.SeyirNative.session(on); }catch(e){}
     }, 1000);
