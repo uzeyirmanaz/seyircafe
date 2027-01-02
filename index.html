@@ -6123,7 +6123,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   function flipMenuOnly(){
     if(!can('menu') && !can('settings')){ showToast('Yetkiniz yok.'); return; }
     settings.menuOnly = !settings.menuOnly; renderMenuOnlyBtn(); publishPublic(); saveState();
-    showToast(settings.menuOnly ? 'Sadece menü modu AKTİF: müşteri sipariş veremez.' : 'Müşteri siparişi açıldı.');
+    showToast(settings.menuOnly ? 'Müşteri siparişi kapatıldı.' : 'Müşteri siparişi açıldı.');
   }
   // anahtar yalnız Dijital Menü / QR ekranında
   { const e = $id('custOrderTgl'); if(e) e.addEventListener('click', flipMenuOnly); }
@@ -10390,7 +10390,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
 - Kapananlar (yönetici): kapanan ve iptal edilen fişler, tarih-saat/personel/arama filtresi. "Yeniden aç" kapanmış fişi masaya geri koyar (alınan ödemeler adisyonda kalır), "Yeniden aktif et" iptal edileni geri getirir, "Ödeme yöntemi" yanlış girilen ödeme yöntemini düzeltir, "Fiş" fişi yazdırır. Fişin masası doluysa ya da silinmişse "Geçici" adlı bir bölge açılır; fiş doğru masaya taşınınca veya kapanınca geçici alan kendiliğinden kalkar. İptal kayıtları silinemez.
 - Adisyon ekranı: kişi sayısı, ürün notu, Ürün/Masa Taşı, Adisyonu İptal (neden + yönetici PIN), Ödeme Al (nakit, kart, açık hesap, hesap bölme, indirim, ikram), Hesap fişini yazdır, masaya müşteri adı. Hesap bölme: "Böl" bir kez basılır, kişi başı tutar sabit kalır ve her ödemeden sonra sıradaki kişinin payı otomatik gelir. Adisyon tutarı düşerse fazla ödeme iade edilerek kapatılır.
 - Mutfak Ekranı: mutfak kendi akışını yönetir (Okudum Anladım, Hazır, Teslim Edildi). Diğer görevler yalnızca izleyebilir.
-- Menü ve müşteri: Menü/Ürünler (ana kategori > alt kategori, ürün ekle/düzenle, toplu fiyat, toplu fotoğraf, "Sadece menü modu"), Dijital Menü / QR (masa seçip QR), Müşteriler (açık hesap, tahsilat, CSV, her müşteride "Geçmiş"), tanımlar (Birimler, Özellikler, KDV, İndirimler, Mutfak Grupları, Ödenmezler).
+- Menü ve müşteri: Menü/Ürünler (ana kategori > alt kategori, ürün ekle/düzenle, toplu fiyat, toplu fotoğraf, Dijital Menü / QR ("Müşteri siparişi" aç/kapa, masa seçip QR), Müşteriler (açık hesap, tahsilat, CSV, her müşteride "Geçmiş"), tanımlar (Birimler, Özellikler, KDV, İndirimler, Mutfak Grupları, Ödenmezler).
 - Kasa ve raporlar: Stok, Ciro Takibi, Dönem Kayıtları (seçilen tarihteki fişler, iptal kayıtları, kasa sayımları), Gün Sonu (Günü Kapat önce kasadaki nakdi sayıp fark kaydeder), Gider/Masraf, Zayi İşlemleri (neden: Zayi / Fire Kaydı veya Diğer; Diğer'de açıklama zorunlu; maliyet TL olarak toplanır), Diğer Raporlar: Ürün Satışları (kategori seçimi ve tarih-saat aralığı), Vardiya Satışları, Personel Raporu, İstatistikler (esnek tarih aralığı, en çok satan 10 ürün), Fire Raporu.
 - Yönetim: Masa/Bölgeler (toplu masa eklerken ön ek, numara ve isim verilebilir), Kullanıcılar, Yetkiler (görev bazlı: Garson, Kasa, Müdür, Çağrı Merkezi, Mutfak), Yapay Zekâ araçları, İstekler Kutusu (yalnızca admin), Ayarlar, Menü Tanımları.
 - Ayarlar: Genel (işletme adı, gün başlangıcı, vardiya saati, ilk adisyon no, Wi-Fi, sosyal), Ödeme, Güvenlik (şifre ve kurtarma), Marka & Logo (yalnızca admin), İşlem günlüğü (yönetici: fiyat, yetki, ayar değişiklikleri; silinemez).
