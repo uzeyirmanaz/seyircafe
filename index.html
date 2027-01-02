@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270127-85">
+<meta name="build" content="20270127-86">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -8878,9 +8878,9 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     try{ await RT.set('qrCfg', c); qrCfg = c; qrUi(); }catch(e){ showToast('Kaydedilemedi, yetkinizi ve bağlantınızı kontrol edin.'); }
   }
   // ---- masa QR kartı (9 × 6,5 cm, yatay): solda masa numarası, sağda QR ----
-  function qrKart(name, url){
+  function qrKart(name, url, zemin){
     const cv = document.createElement('canvas'); cv.width = 1063; cv.height = 768;   // 300 dpi
-    const x = cv.getContext('2d'), INK = '#17120a', BG = '#d3ac60', F = ' Montserrat, Arial, sans-serif';
+    const x = cv.getContext('2d'), INK = '#17120a', BG = zemin || '#d3ac60', F = ' Montserrat, Arial, sans-serif';
     const path = (l, t, w, h, r) => { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); };
     const box = (l, t, w, h, r, color) => { path(l, t, w, h, r); x.fillStyle = color; x.fill(); };
     const line = (pts, w) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.strokeStyle = INK; x.lineWidth = w; x.stroke(); };
@@ -8937,7 +8937,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     }
     return cv;
   }
-  async function qrSheets(){
+  async function qrSheets(zemin){
     if(RT.local || !adminDev()){ showToast('Bu işlem için canlı bağlantı ve yönetici hesabı gerekir.'); return null; }
     if(!await qrEnsureSecrets()){ showToast('Masa anahtarları kaydedilemedi, kartlar hazırlanmadı. İnternetinizi kontrol edip tekrar deneyin.'); return null; }
     const tb = qrTables(); if(!tb.length) return null;
@@ -8945,7 +8945,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     try{ await Promise.all([500, 700].map(w => document.fonts.load(w + ' 60px Montserrat', 'MASAÇĞİÖŞÜ0123456789'))); }catch(e){}   // yazı tipi gelmezse Arial
     await new Promise(r => setTimeout(r, 60));
     const out = [];
-    for(let i = 0; i < tb.length; i += 9) out.push(qrSheet(tb.slice(i, i + 9).map(n => qrKart(tableLabels[n] || 'Masa ' + n, qrUrl(n)))));
+    for(let i = 0; i < tb.length; i += 9) out.push(qrSheet(tb.slice(i, i + 9).map(n => qrKart(tableLabels[n] || 'Masa ' + n, qrUrl(n), zemin))));
     return out;
   }
   const b64 = url => url.slice(url.indexOf(',') + 1);
@@ -8975,16 +8975,30 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return true;
   }
   let qrBusy = false;
+  // indirirken / yazdırırken zemin sorulur; lazer kesim için tam beyaz
+  function qrAskBg(){
+    return new Promise(res => {
+      const bg = document.createElement('div'); bg.className = 'modal-bg show'; bg.id = 'qrBgAsk'; bg.style.zIndex = 1300;
+      const btn = (v, ad, not, renk) => '<button type="button" data-bg="' + v + '" style="display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2);color:var(--ink);cursor:pointer;text-align:left;font:inherit"><i style="flex:none;width:46px;height:32px;border-radius:6px;border:2px solid #17120a;background:' + renk + '"></i><span><b style="display:block">' + ad + '</b><small style="color:var(--ink-faint)">' + not + '</small></span></button>';
+      bg.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:340px"><h3 style="margin:0">Kart zemini nasıl olsun?</h3>' +
+        btn('#d3ac60', 'Altın zemin', 'Renkli baskı', '#d3ac60') + btn('#ffffff', 'Beyaz zemin', 'Lazer kesim / kazıma', '#fff') +
+        '<button type="button" data-bg="" style="width:100%;margin-top:12px;padding:10px;border:0;background:none;color:var(--ink-faint);cursor:pointer;font:inherit">Vazgeç</button></div>';
+      document.body.appendChild(bg);
+      bg.onclick = e => { const b = e.target.closest('[data-bg]'); if(b || e.target === bg){ bg.remove(); res(b ? b.dataset.bg : ''); } };
+    });
+  }
   async function qrExport(kind){
     if(qrBusy) return; if(window.SeyirNative && !window.SeyirNative.saveFile){ showToast(OLD_APK, 6000); return; }
     qrBusy = true;
     try{
-      const sheets = await qrSheets(); if(!sheets) return;
+      const zemin = await qrAskBg(); if(!zemin) return;
+      const sheets = await qrSheets(zemin); if(!sheets) return;
+      const ek = zemin === '#ffffff' ? ' beyaz' : '';
       let ok = true;
-      if(kind === 'pdf') ok = qrSaveFile('Masa QR kartlari A4.pdf', 'application/pdf', btoa(qrPdf(sheets)));
+      if(kind === 'pdf') ok = qrSaveFile('Masa QR kartlari A4' + ek + '.pdf', 'application/pdf', btoa(qrPdf(sheets)));
       else for(let i = 0; i < sheets.length && ok; i++){
         const mime = kind === 'png' ? 'image/png' : 'image/jpeg';
-        ok = qrSaveFile('Masa QR kartlari A4 sayfa ' + (i + 1) + '.' + kind, mime, b64(sheets[i].toDataURL(mime, .95)));
+        ok = qrSaveFile('Masa QR kartlari A4' + ek + ' sayfa ' + (i + 1) + '.' + kind, mime, b64(sheets[i].toDataURL(mime, .95)));
         await new Promise(r => setTimeout(r, 400));   // tarayıcı art arda indirmeyi yutmasın
       }
       showToast(ok ? (window.SeyirNative ? 'İndirilenler klasörüne kaydedildi.' : 'İndirildi (' + (kind === 'pdf' ? '1 dosya' : sheets.length + ' dosya') + ').') : 'Dosya kaydedilemedi.', 4200);
@@ -8993,7 +9007,8 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   async function qrPrintAll(){
     if(window.SeyirNative && !window.SeyirNative.printPdf){ showToast(OLD_APK, 6000); return; }
-    const sheets = await qrSheets(); if(!sheets) return;
+    const zemin = await qrAskBg(); if(!zemin) return;
+    const sheets = await qrSheets(zemin); if(!sheets) return;
     if(window.SeyirNative){ window.SeyirNative.printPdf('Masa QR kartlari', btoa(qrPdf(sheets))); return; }
     const body = sheets.map(c => '<img src="' + c.toDataURL('image/jpeg', .95) + '">').join('');
     const html = '<!doctype html><html><head><meta charset="utf-8"><title>Masa QR kartlari</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0}img{display:block;width:297mm;height:209.8mm;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>' + body + '</body></html>';
