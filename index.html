@@ -5245,7 +5245,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         get: p => get(ref(db, p)).then(s => s.val()),
         tx: (p, fn) => runTransaction(ref(db, p), cur => { const r = fn(cur); return r === undefined ? undefined : clean(r); }, { applyLocally: false }).then(r => r.snapshot.val()).catch(e => { rtErr('yazma', p, e); throw e; }),
         // Sipariş / çağrı / mutfak dinlemesi reddedilirse Firebase onu kalıcı kapatır; personelde birkaç saniye sonra yeniden kurulur.
-        on: (p, cb) => { const go = n => onValue(ref(db, p), s => { n = 0; cb(s.val()); }, err => { rtErr('okuma', p, err); if(/^(customerOrders|calls|kitchen)$/.test(p) && n < 30) setTimeout(() => { if(staffMode) go(n + 1); }, Math.min(30000, 3000 * (n + 1))); }); return go(0); },
+        on: (p, cb) => { const go = n => onValue(ref(db, p), s => { n = 0; cb(s.val()); }, err => { rtErr('okuma', p, err); if(/^(customerOrders|calls|kitchen|state|adminState)$/.test(p) && n < 30) setTimeout(() => { if(staffMode) go(n + 1); }, Math.min(30000, 3000 * (n + 1))); }); return go(0); },
         reconnect: () => { goOffline(db); goOnline(db); }   // uyku / ağ değişimi sonrası beklemeden yeniden bağlan
       };
     }catch(e){ console.error('Sunucu başlatılamadı, yerel moda geçildi:', e); RT = LocalRT; }
@@ -8465,6 +8465,18 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       if(curUser && curUser.admin) pullStaffDir();   // personel listesi arkadan gelir, ekran beklemez
     });
   };
+  // Açılışta sunucu cevap vermezse boş ekranda beklemesin: 15 sn'de bağlantı tazelenir, 30 sn'de sayfa bir kez yeniden açılır.
+  let stuck = 0;
+  setInterval(() => {
+    const wait = curUser && !RT.local && (!staffMode || syncing()) && !$id('crEm') && navigator.onLine !== false && document.visibilityState === 'visible';
+    if(!wait){ if(staffMode && !syncing()){ try{ sessionStorage.removeItem('posRetry'); }catch(e){} } stuck = 0; return; }
+    stuck += 5;
+    if(stuck === 15 && RT.reconnect) RT.reconnect();
+    if(stuck === 30){
+      let again = false; try{ again = !!sessionStorage.getItem('posRetry'); sessionStorage.setItem('posRetry', '1'); }catch(e){ again = true; }
+      if(!again) location.reload(); else showToast('⚠ Sunucudan bilgi alınamıyor. İnterneti kontrol edin; sürerse Çıkış yapıp yeniden girin.', 8000);
+    }
+  }, 5000);
   // 1) İptal: neden + yönetici PIN'i + kayıt
   const CANCEL_REASONS = ['Müşteri Vazgeçti', 'Yanlış Sipariş', 'Döküldü / Mutfak Hatası', 'Diğer'];
   if(!cancelLog.length) cancelLog = (() => { try{ return JSON.parse(localStorage.getItem('posCancelLog')) || []; }catch(e){ return []; } })();
