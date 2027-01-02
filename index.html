@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270127-89">
+<meta name="build" content="20270127-90">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2473,6 +2473,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 .qrm{display:inline-flex;vertical-align:middle;margin:-6px -4px -6px -2px;padding:6px 5px;color:#d93025;cursor:pointer}
 .qrm.on{color:#1f9d55}
 .qrm svg{width:14px;height:14px;display:block;background:#fff;border-radius:3px;padding:1px}
+.sm-pill.t-free .qrm,.plain-table-cell.t-free .qrm{flex-basis:100%;justify-content:center;margin:2px 0 -8px;padding:6px 0}
+.sm-pill.t-free .qrm svg,.plain-table-cell.t-free .qrm svg{width:34px;height:34px;padding:2px;border-radius:6px}
 </style>
 </head>
 <body data-theme="light">
