@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270127-88">
+<meta name="build" content="20270127-89">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2468,6 +2468,11 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 .svc-card svg{width:30px;height:30px;flex:none;color:#f2a922}.svc-card.hesap svg{color:#3ddc84}
 .svc-card div{flex:1;min-width:0}.svc-card b{display:block;font-size:1rem}.svc-card span{font-size:.8rem;opacity:.75}
 .svc-card button{flex:none;border:0;border-radius:999px;padding:10px 14px;background:#fff;color:#17120a;font:700 .8rem inherit;cursor:pointer}
+/* masa kartında QR durumu: adın hemen yanında (uzun adda alt satıra geçer) */
+.sm-pill .tn,.plain-table-cell .tn{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;align-self:stretch;margin:0 -9px}
+.qrm{display:inline-flex;vertical-align:middle;margin:-6px -4px -6px -2px;padding:6px 5px;color:#d93025;cursor:pointer}
+.qrm.on{color:#1f9d55}
+.qrm svg{width:14px;height:14px;display:block;background:#fff;border-radius:3px;padding:1px}
 </style>
 </head>
 <body data-theme="light">
@@ -3499,7 +3504,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     ['adisyonNoByKey', 'guestsByKey', 'paidByKey', 'orderOpenedAt'].forEach(k => { const m = s[k]; if(m && typeof m === 'object') Object.keys(m).forEach(i => { if(typeof m[i] === 'string') m[i] = Number(m[i]) || 0; }); });
     vals(s.regions).forEach(r => { if(r && r.tables) r.tables = vals(r.tables).map(Number).filter(n => Number.isFinite(n)); });
   }
-  const cellName = n => tableGuest[n] ? _e(tableGuest[n]) + '<span class="bn">' + _e(tableLabels[n] || ('Masa ' + n)) + '</span>' : _e(tableLabels[n] || ('Masa ' + n));
+  const cellName = (n, m = '') => { const l = _e(tableLabels[n] || ('Masa ' + n)); return tableGuest[n] ? _e(tableGuest[n]) + '<span class="bn">' + l + m + '</span>' : m ? '<span class="tn">' + l + m + '</span>' : l; };
   let regions = [
     { name: 'Salon', tables: [1,2,3,4,5,6] },
     { name: 'Bahçe', tables: [7,8,9,10] },
@@ -3563,7 +3568,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       const cell = document.createElement('div');
       cell.className = 'plain-table-cell t-' + (syncing() ? 'free' : tableState(n));
       cell.innerHTML = '<span class="pencil" data-n="' + n + '">✎</span>' +
-        (syncing() ? _e(tableLabels[n] || ('Masa ' + n)) : cellName(n) + stgHtml(n) + tcExtra(n)) +
+        (syncing() ? _e(tableLabels[n] || ('Masa ' + n)) : cellName(n, qrMark(n)) + stgHtml(n) + tcExtra(n)) +
         (isBusy && !syncing() ? '<span class="amt">₺' + total.toLocaleString('tr-TR', {minimumFractionDigits:2}) + '</span>' : '');
       cell.addEventListener('click', () => openOrder(key, tname(n), 'tables'));
       cell.querySelector('.pencil').addEventListener('click', async (e) => {
@@ -3682,7 +3687,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       const label = tname(n);
       const cell = document.createElement('div');
       cell.className = 'sm-pill t-' + (syncing() ? 'free' : tableState(n));
-      cell.innerHTML = syncing() ? _e(tableLabels[n] || ('Masa ' + n)) : cellName(n) + stgHtml(n) + tcExtra(n) + (isBusy ? '<span class="amt">₺' + total.toLocaleString('tr-TR', {minimumFractionDigits:2}) + '</span>' : '');
+      cell.innerHTML = syncing() ? _e(tableLabels[n] || ('Masa ' + n)) : cellName(n, qrMark(n)) + stgHtml(n) + tcExtra(n) + (isBusy ? '<span class="amt">₺' + total.toLocaleString('tr-TR', {minimumFractionDigits:2}) + '</span>' : '');
       cell.addEventListener('click', () => openOrder(key, label, 'siparis-masa'));
       grid.appendChild(cell);
     });
@@ -8857,7 +8862,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   const qrRnd = () => { const a = new Uint8Array(10); if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else a.forEach((_, i) => { a[i] = Math.random() * 256; }); return [...a].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); };
   function qrListen(){
     if(qrListening || RT.local || !staffMode) return; qrListening = true;
-    RT.on('qrCfg', v => { qrCfg = Object.assign({ strict: false, hours: 6 }, v || {}); qrSessListen(); qrUi(); });
+    RT.on('qrCfg', v => { qrCfg = Object.assign({ strict: false, hours: 6 }, v || {}); qrSessListen(); qrUi(); try{ renderTableGrid(); renderSmTableGrid(); }catch(e){} });
     RT.on('tableSecrets', v => { qrSecrets = v || {}; const sc = $id('screen-digitalmenu'); if(sc && sc.classList.contains('show')) renderDigitalMenu(); });
   }
   // sunucu kuralı oturumları yalnız masa masa okutur (toplu okuma reddedilir); yalnızca güvenli modda gerekir
@@ -8900,8 +8905,10 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(!Object.keys(upd).length) return;
     Object.keys(upd).forEach(n => { if(upd[n] === null) delete qrSess[n]; else qrSess[n] = upd[n]; });
     try{ Promise.resolve(RT.update('tableSessions', upd)).catch(() => {}); }catch(e){}
+    qrMarks();
   }
   function qrUi(){
+    qrMarks();
     const tg = $id('qrStrictTgl'); if(tg){ tg.classList.toggle('on', !!qrCfg.strict); tg.classList.toggle('off', !qrCfg.strict); tg.setAttribute('aria-checked', String(!!qrCfg.strict)); }
     const h = $id('qrHours'); if(h && document.activeElement !== h) h.value = qrCfg.hours || 6;
     const b = $id('btnQrOpen'); if(!b) return;
@@ -8910,18 +8917,29 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(show){ const s = qrSess[n], on = !!(s && !s.off && (s.exp || 0) > Date.now()); b.textContent = on ? '📲 QR açık' : '📲 QR kapalı'; b.style.opacity = on ? 1 : .65; b.style.color = on ? '#7dffb0' : ''; }
   }
   setInterval(() => { try{ qrUi(); }catch(e){} }, 1500);
-  function qrToggleTable(){
-    const k = currentCartKey || '', n = String(k).indexOf('table_') === 0 ? k.slice(6) : ''; if(!n || RT.local) return;
+  // masa kartındaki küçük QR simgesi (yalnız güvenli modda): kırmızı = kapalı, yeşil = açık; dokununca değişir
+  const qrOpen = n => { const s = qrSess[n]; return !!(s && !s.off && (s.exp || 0) > Date.now()); };
+  function qrMark(n){
+    if(!qrCfg || !qrCfg.strict || RT.local || !staffMode) return '';   // açılışta ayar henüz yokken de çağrılır
+    return '<span class="qrm' + (qrOpen(n) ? ' on' : '') + '" role="button" data-qrt="' + n + '" aria-label="QR sipariş ' + (qrOpen(n) ? 'açık' : 'kapalı') + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h8v8H3zm2 2v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zM13 13h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z"/></svg></span>';
+  }
+  const qrMarks = () => document.querySelectorAll('[data-qrt]').forEach(e => { const on = qrOpen(e.dataset.qrt); e.classList.toggle('on', on); e.setAttribute('aria-label', 'QR sipariş ' + (on ? 'açık' : 'kapalı')); });
+  document.addEventListener('click', e => {   // masayı açmadan yalnız QR'ı aç / kapat
+    const m = e.target && e.target.closest && e.target.closest('[data-qrt]'); if(!m) return;
+    e.stopPropagation(); e.preventDefault(); qrToggleTable(m.dataset.qrt);
+  }, true);
+  function qrToggleTable(no){
+    const k = currentCartKey || '', n = no || (String(k).indexOf('table_') === 0 ? k.slice(6) : ''); if(!n || RT.local) return;
     if(!qrCfg.strict){ showToast('Güvenli QR modu kapalı: müşteriler her zaman sipariş verebilir.'); return; }
     const s = qrSess[n], on = !!(s && !s.off && (s.exp || 0) > Date.now()), hrs = Math.max(1, +qrCfg.hours || 6);
     const rec = on ? { exp: 0, off: 1 } : { exp: Date.now() + hrs * 3600e3, man: 1 };
-    qrSess[n] = rec; try{ Promise.resolve(RT.update('tableSessions', { [n]: rec })).catch(() => {}); }catch(e){}
+    qrSess[n] = rec; try{ Promise.resolve(RT.update('tableSessions', { [n]: rec })).catch(() => { delete qrSess[n]; qrMarks(); showToast('⚠ Masanın QR ayarı kaydedilemedi.'); }); }catch(e){}
     qrUi(); showToast(on ? 'Bu masa için QR ile sipariş kapatıldı.' : 'Bu masa QR ile sipariş almaya açıldı (' + hrs + ' saat).');
   }
   async function qrSetCfg(patch){
     if(RT.local || !adminDev()) return;
     const c = Object.assign({}, qrCfg, patch); c.hours = Math.max(1, Math.min(24, +c.hours || 6)); c.strict = !!c.strict;
-    try{ await RT.set('qrCfg', c); qrCfg = c; qrUi(); }catch(e){ showToast('Kaydedilemedi, yetkinizi ve bağlantınızı kontrol edin.'); }
+    try{ await RT.set('qrCfg', c); qrCfg = c; qrUi(); }catch(e){ const why = (e && (e.code || e.message)) || 'bilinmiyor'; showToast(/permission/i.test(why) ? '⚠ Sunucu Güvenli QR ayarını reddetti (izin yok). Firebase kurallarında qrCfg izni eksik olabilir.' : '⚠ Güvenli QR ayarı kaydedilemedi: ' + why, 12000); }
   }
   // ---- masa QR kartı (9 × 6,5 cm, yatay): solda masa numarası, sağda QR ----
   function qrKart(name, url, zemin){
