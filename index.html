@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270127-90">
+<meta name="build" content="20270127-91">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2925,6 +2925,10 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
               </section>
               <section class="dm-card dm-list">
                 <div class="dm-card-h"><h3>Güvenlik</h3></div>
+                <div class="dm-row">
+                  <div><b>Müşteri siparişi</b><small id="coState">Açık · müşteriler QR menüden sipariş verebilir.</small></div>
+                  <button type="button" class="mini-toggle on" id="custOrderTgl" role="switch" aria-checked="true" aria-label="Müşteri siparişi"><span class="k"></span></button>
+                </div>
                 <button class="cust-lock" id="custLockCard" type="button" aria-label="Müşteri ekranı şifresi">
                   <span class="cl-ic" id="clIc">🔓</span>
                   <span class="cl-tx"><b>Müşteri şifresi</b><small id="clState">Kapalı · menü herkese açık</small></span>
@@ -4099,7 +4103,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 
   // ---- every toggle switch (payment types, user flags) becomes clickable ----
   function wireToggle(t){
-    if(/^(qrStrictTgl|wifiOnTgl|brAccAuto|brRule|brSpread)$/.test(t.id)) return;   // kendi işleyicisi var: burada da çevrilirse anahtar geri döner veya hiç çalışmaz
+    if(/^(custOrderTgl|qrStrictTgl|wifiOnTgl|brAccAuto|brRule|brSpread)$/.test(t.id)) return;   // kendi işleyicisi var: burada da çevrilirse anahtar geri döner veya hiç çalışmaz
     t.addEventListener('click', (e) => {
       e.stopPropagation();
       const on = t.classList.contains('on');
@@ -6118,12 +6122,17 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     if(logoTaps >= 4){ logoTaps = 0; $id('loginErr').textContent = ''; $id('loginPass').value = ''; $id('loginName').value = ''; $id('loginModal').classList.add('show'); setTimeout(() => $id('loginName').focus(), 50); }
   }
   document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#cLogo, .dbc-logo, #cgLogo')) onLogoTap(); });
-  function renderMenuOnlyBtn(){ const b = $id('btnMenuOnly'); if(!b) return; const on = !!settings.menuOnly; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); const st = $id('moState'); if(st) st.textContent = on ? 'AKTİF — QR menü yalnızca görüntüleme: sepet, sipariş ve masa seçimi yok.' : 'Kapalı — müşteriler QR menüden sipariş verebilir.'; }
-  $id('btnMenuOnly').addEventListener('click', () => {
+  function renderMenuOnlyBtn(){
+    const on = !!settings.menuOnly;
+    const t = $id('custOrderTgl'); if(t){ t.classList.toggle('on', !on); t.classList.toggle('off', on); t.setAttribute('aria-checked', String(!on)); const d = $id('coState'); if(d) d.textContent = on ? 'Kapalı · QR menü yalnızca görüntüleme.' : 'Açık · müşteriler QR menüden sipariş verebilir.'; }
+    const b = $id('btnMenuOnly'); if(!b) return; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); const st = $id('moState'); if(st) st.textContent = on ? 'AKTİF — QR menü yalnızca görüntüleme: sepet, sipariş ve masa seçimi yok.' : 'Kapalı — müşteriler QR menüden sipariş verebilir.'; }
+  function flipMenuOnly(){
     if(!can('menu') && !can('settings')){ showToast('Yetkiniz yok.'); return; }
     settings.menuOnly = !settings.menuOnly; renderMenuOnlyBtn(); publishPublic(); saveState();
     showToast(settings.menuOnly ? 'Sadece menü modu AKTİF: müşteri sipariş veremez.' : 'Müşteri siparişi açıldı.');
-  });
+  }
+  // aynı ayar iki yerde: Menü / Ürünler ve Dijital Menü / QR
+  ['btnMenuOnly', 'custOrderTgl'].forEach(i => { const e = $id(i); if(e) e.addEventListener('click', flipMenuOnly); });
 
   // ---- logo ----
   let _lg = 0;
@@ -8912,6 +8921,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
   }
   function qrUi(){
     qrMarks();
+    try{ renderMenuOnlyBtn(); }catch(e){}
     const tg = $id('qrStrictTgl'); if(tg){ tg.classList.toggle('on', !!qrCfg.strict); tg.classList.toggle('off', !qrCfg.strict); tg.setAttribute('aria-checked', String(!!qrCfg.strict)); }
     const h = $id('qrHours'); if(h && document.activeElement !== h) h.value = qrCfg.hours || 6;
     const b = $id('btnQrOpen'); if(!b) return;
