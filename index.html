@@ -5093,7 +5093,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       if(!auth.currentUser) await signInAnonymously(auth);
       const AUTH_MSG = { 'auth/invalid-credential': 'E-posta veya şifre hatalı.', 'auth/wrong-password': 'Şifre hatalı.', 'auth/user-not-found': 'Bu e-posta ile hesap yok.', 'auth/invalid-email': 'E-posta biçimi geçersiz.', 'auth/too-many-requests': 'Çok fazla deneme. Biraz bekleyin.', 'auth/network-request-failed': 'İnternet bağlantısı yok.', 'auth/operation-not-allowed': 'Sunucuda E-posta/Şifre girişi açık değil.' };
       const _rtSeen = {};
-      const rtErr = (op, p, e) => { const c = (e && e.code) || 'hata'; console.error('Sunucu ' + op + ' hatası (' + p + '):', c); const k = op + p + c; if(_rtSeen[k] && Date.now() - _rtSeen[k] < 60000) return; _rtSeen[k] = Date.now();
+      const rtErr = (op, p, e) => { if(window.__out) return; const c = (e && e.code) || 'hata'; console.error('Sunucu ' + op + ' hatası (' + p + '):', c); const k = op + p + c; if(_rtSeen[k] && Date.now() - _rtSeen[k] < 60000) return; _rtSeen[k] = Date.now();
         try{ showToast('⚠ Senkron ' + op + ' hatası: ' + p.split('/')[0] + ' (' + c + ')' + (/permission/i.test(c) ? ' — bu cihaz sunucu personel hesabıyla bağlı değil veya kurallar eşleşmiyor' : '')); }catch(_){} };
       const isAdminAcc = () => !!(auth.currentUser && !auth.currentUser.isAnonymous && (auth.currentUser.email || '').toLowerCase() === FIREBASE_ADMIN_EMAIL.toLowerCase());
       let ownerUid = null;   // Yönetici (işletme sahibi) hesabının uid'si; yalnızca giriş/oturum geri yükleme sırasında işaretlenir
@@ -5245,7 +5245,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         get: p => get(ref(db, p)).then(s => s.val()),
         tx: (p, fn) => runTransaction(ref(db, p), cur => { const r = fn(cur); return r === undefined ? undefined : clean(r); }, { applyLocally: false }).then(r => r.snapshot.val()).catch(e => { rtErr('yazma', p, e); throw e; }),
         // Sipariş / çağrı / mutfak dinlemesi reddedilirse Firebase onu kalıcı kapatır; personelde birkaç saniye sonra yeniden kurulur.
-        on: (p, cb) => { const go = n => onValue(ref(db, p), s => { n = 0; cb(s.val()); }, err => { rtErr('okuma', p, err); if(/^(customerOrders|calls|kitchen|state|adminState)$/.test(p) && n < 30) setTimeout(() => { if(staffMode) go(n + 1); }, Math.min(30000, 3000 * (n + 1))); }); return go(0); },
+        on: (p, cb) => { const go = n => onValue(ref(db, p), s => { n = 0; cb(s.val()); }, err => { rtErr('okuma', p, err); if(/^(customerOrders|calls|kitchen|state|adminState)$/.test(p) && n < 30) setTimeout(() => { if(staffMode && !window.__out) go(n + 1); }, Math.min(30000, 3000 * (n + 1))); }); return go(0); },
         reconnect: () => { goOffline(db); goOnline(db); }   // uyku / ağ değişimi sonrası beklemeden yeniden bağlan
       };
     }catch(e){ console.error('Sunucu başlatılamadı, yerel moda geçildi:', e); RT = LocalRT; }
@@ -5540,7 +5540,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   $id('loginOk').addEventListener('click', () => tryLogin());
   $id('loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') tryLogin(); });
   $id('loginName').addEventListener('keydown', e => { if(e.key === 'Enter') $id('loginPass').focus(); });
-  $id('btnLogout').addEventListener('click', async () => { try{ if(curUser && (curUser.uid || curUser.sup) && RT.staffLogout) await RT.staffLogout(); }catch(e){} try{ localStorage.removeItem('posKeep'); }catch(e){} sessionStorage.removeItem('posUser'); sessionStorage.removeItem('posStaff'); sessionStorage.removeItem('posScreen'); location.reload(); });
+  $id('btnLogout').addEventListener('click', async () => { window.__out = true; try{ localStorage.removeItem('posKeep'); sessionStorage.removeItem('posUser'); }catch(e){} try{ if(curUser && (curUser.uid || curUser.sup) && RT.staffLogout) await RT.staffLogout(); }catch(e){} try{ localStorage.removeItem('posKeep'); }catch(e){} sessionStorage.removeItem('posUser'); sessionStorage.removeItem('posStaff'); sessionStorage.removeItem('posScreen'); location.reload(); });
 
   // ---------------- GARSON: gelen müşteri siparişleri ----------------
   let coRang = 0, coData = {}, coSeen = new Set(), coFirst = true, kitchenData = {}, kSeen = new Set(), kFirst = true, lastPub = '';
@@ -6053,7 +6053,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
   let kicked = false;
   async function kickOut(){
     if(kicked) return; kicked = true; curUser = null;
-    try{ localStorage.removeItem('posKeep'); }catch(e){} try{ sessionStorage.removeItem('posUser'); }catch(e){}
+    window.__out = true; try{ localStorage.removeItem('posKeep'); }catch(e){} try{ sessionStorage.removeItem('posUser'); }catch(e){}
     showToast('Erişiminiz kapatıldı.');
     try{ await Promise.race([RT.staffLogout && RT.staffLogout(), new Promise(r => setTimeout(r, 2000))]); }catch(e){}
     setTimeout(() => location.reload(), 900);
@@ -11379,7 +11379,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     let on = false;
     setInterval(() => {
       const now = !!(staffMode && curUser);
-      if(now){ try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} }   // uygulama kapanıp açılınca şifre sorulmaz; yalnızca Çıkış siler
+      if(now && !window.__out){   // çıkış sürerken hatırlanan kullanıcı geri yazılmasın try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} }   // uygulama kapanıp açılınca şifre sorulmaz; yalnızca Çıkış siler
       if(now === on) return; on = now;
       try{ if(window.SeyirNative) window.SeyirNative.session(on); }catch(e){}
     }, 1000);
@@ -11426,7 +11426,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
 
   // ---- bilgisayar / ana ekran uygulaması: cihaz hatırlanır, doğrudan giriş ekranı ----
   if(window.__isApp && !/SeyirGarson/.test(navigator.userAgent)){
-    setInterval(() => { if(staffMode && curUser && !curUser.kiosk){ try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} } }, 1000);   // yalnızca Çıkış siler
+    setInterval(() => { if(!window.__out && staffMode && curUser && !curUser.kiosk){ try{ localStorage.setItem('posKeep', JSON.stringify(curUser)); }catch(e){} } }, 1000);   // yalnızca Çıkış siler
     setTimeout(() => { if(!staffMode && !document.documentElement.classList.contains('restoring')) appShowLogin(); }, 2500);
     if(/SeyirPC/.test(navigator.userAgent)){
       document.body.classList.add('pc-exe');
@@ -11653,7 +11653,7 @@ SİSTEMDE OLMAYANLAR (sorulursa kesin "Yoktur" de): Paket / Gel-Al, yedek indirm
     });
     function tick(){
       const ready = !!(staffMode && curUser);
-      if(ready && !curUser.kiosk){ base = curUser; try{ localStorage.setItem('posKiosk', '1'); localStorage.setItem('posKeep', JSON.stringify(base)); }catch(e){} }
+      if(ready && !curUser.kiosk && !window.__out){ base = curUser; try{ localStorage.setItem('posKiosk', '1'); localStorage.setItem('posKeep', JSON.stringify(base)); }catch(e){} }
       q('.ko-wait').hidden = ready || document.documentElement.classList.contains('restoring');
       document.body.classList.toggle('kiosk-login', !ready);
       if(ready && !frame){ frame = document.createElement('iframe'); frame.src = 'ekran.html?ic=1'; frame.title = 'Müşteri ekranı'; ov.prepend(frame); }
