@@ -9,5 +9,5 @@ android {
       if (ks) { storeFile file(ks); storePassword "seyircafe"; keyAlias "seyir"; keyPassword "seyircafe" }
     }
   }
-  defaultConfig { applicationId "com.seyircafe.garson"; minSdk 24; targetSdk 34; versionCode 100 + (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger(); versionName "2.5" }
+  defaultConfig { applicationId "com.seyircafe.garson"; minSdk 24; targetSdk 34; versionCode 100 + (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger(); versionName "2.6" }
 }

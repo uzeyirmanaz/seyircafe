@@ -17,8 +17,11 @@ import org.json.*;
  */
 final class Watcher {
   private static Context app;
+  private static final String KITCHEN = "kitchen", CALLS = "calls", ORDERS = "customerOrders";
   private static Thread thread;
-  private static volatile HttpURLConnection conn;
+  private static final Map<String, HttpURLConnection> conns = new java.util.concurrent.ConcurrentHashMap<>();
+  private static JSONObject calls = new JSONObject(), orders = new JSONObject();   // musteri cagrilari ve QR siparisleri
+  private static volatile long srvOff = 0;
   private static volatile JSONObject cfg;
   private static JSONObject records = new JSONObject();
   private static final Set<String> webQuiet = new HashSet<>(), userQuiet = new HashSet<>(), seen = new HashSet<>();
@@ -39,13 +42,17 @@ final class Watcher {
     if (relogin) {
       idToken = null;
       records = new JSONObject();
+      calls = new JSONObject();
+      orders = new JSONObject();
       first = true;
       seen.clear();
       drop();
     }
     if (next != null && thread == null) {
-      thread = new Thread(Watcher::run, "seyir-watch");
+      thread = new Thread(() -> run(KITCHEN), "seyir-watch");
       thread.start();
+      new Thread(() -> run(CALLS), "seyir-calls").start();
+      new Thread(() -> run(ORDERS), "seyir-orders").start();
     }
     evaluate();
   }
@@ -73,18 +80,19 @@ final class Watcher {
   }
 
   private static void drop() {
-    final HttpURLConnection c = conn;
-    if (c != null) new Thread(c::disconnect).start();
+    for (final HttpURLConnection c : conns.values()) new Thread(c::disconnect).start();
   }
 
-  private static void run() {
+  private static boolean wanted(String path, JSONObject c) { return path.equals(KITCHEN) || c.optBoolean("desk"); }
+
+  private static void run(String path) {
     while (true) {
       JSONObject c = cfg;
       try {
-        if (c == null) { Thread.sleep(2000); continue; }
-        listen(c);
+        if (c == null || !wanted(path, c)) { Thread.sleep(2000); continue; }
+        listen(c, path);
       } catch (Exception e) {
-        try { Thread.sleep(3000); } catch (InterruptedException x) { }
+        try { Thread.sleep(path.equals(KITCHEN) ? 3000 : 15000); } catch (InterruptedException x) { }
       }
     }
   }
@@ -112,20 +120,21 @@ final class Watcher {
     }
   }
 
-  private static void listen(JSONObject c) throws Exception {
+  private static void listen(JSONObject c, String path) throws Exception {
     String t = token(c);
-    HttpURLConnection h = (HttpURLConnection) new URL(c.getString("db") + "/kitchen.json?auth=" + t).openConnection();
+    HttpURLConnection h = (HttpURLConnection) new URL(c.getString("db") + "/" + path + ".json?auth=" + t).openConnection();
     h.setRequestProperty("Accept", "text/event-stream");
     h.setConnectTimeout(15000);
     h.setReadTimeout(75000);   // sunucu 30 sn'de bir yoklama gonderir; gelmiyorsa baglanti olmustur
-    conn = h;
+    conns.put(path, h);
+    if (h.getDate() > 0) srvOff = h.getDate() - System.currentTimeMillis();
     try (BufferedReader r = new BufferedReader(new InputStreamReader(h.getInputStream(), "UTF-8"))) {
       String event = "";
       for (String line; (line = r.readLine()) != null; ) {
-        if (cfg == null || !cfg.optString("rt").equals(c.optString("rt"))) return;
+        if (cfg == null || !cfg.optString("rt").equals(c.optString("rt")) || !wanted(path, cfg)) return;
         if (line.startsWith("event:")) event = line.substring(6).trim();
         else if (line.startsWith("data:")) {
-          if (event.equals("put") || event.equals("patch")) apply(event, new JSONObject(line.substring(5).trim()));
+          if (event.equals("put") || event.equals("patch")) apply(path, event, new JSONObject(line.substring(5).trim()));
           else if (event.equals("auth_revoked")) { synchronized (Watcher.class) { idToken = null; } return; }
           else if (event.equals("cancel")) throw new IOException("izin yok");
         }
@@ -137,7 +146,8 @@ final class Watcher {
     Thread.sleep(1000);
   }
 
-  private static synchronized void apply(String event, JSONObject m) throws JSONException {
+  private static synchronized void apply(String path, String event, JSONObject m) throws JSONException {
+    JSONObject map = path.equals(CALLS) ? calls : path.equals(ORDERS) ? orders : records;
     String[] p = m.getString("path").replaceAll("^/+", "").split("/");
     Object data = m.opt("data");
     int depth = p[0].length() == 0 ? 0 : p.length;
@@ -146,22 +156,23 @@ final class Watcher {
       for (Iterator<String> it = d.keys(); it.hasNext(); ) {
         String k = it.next();
         String[] full = (depth == 0 ? k : m.getString("path").replaceAll("^/+", "") + "/" + k).split("/");
-        set(full, full.length, d.opt(k));
+        map = set(map, full, full.length, d.opt(k));
       }
-    } else set(p, depth, data);
+    } else map = set(map, p, depth, data);
+    if (path.equals(CALLS)) calls = map; else if (path.equals(ORDERS)) orders = map; else records = map;
     evaluate();
   }
 
-  private static void set(String[] p, int depth, Object data) throws JSONException {
+  private static JSONObject set(JSONObject records, String[] p, int depth, Object data) throws JSONException {
     boolean gone = data == null || data == JSONObject.NULL;
-    if (depth == 0) { records = data instanceof JSONObject ? (JSONObject) data : new JSONObject(); return; }
-    if (depth == 1) { if (gone) records.remove(p[0]); else records.put(p[0], data); return; }
+    if (depth == 0) return data instanceof JSONObject ? (JSONObject) data : new JSONObject();
+    if (depth == 1) { if (gone) records.remove(p[0]); else records.put(p[0], data); return records; }
     Object node = records.opt(p[0]);
-    if (!(node instanceof JSONObject)) { if (gone) return; node = new JSONObject(); records.put(p[0], node); }
+    if (!(node instanceof JSONObject)) { if (gone) return records; node = new JSONObject(); records.put(p[0], node); }
     for (int i = 1; i < depth - 1; i++) {
       Object next = node instanceof JSONArray ? ((JSONArray) node).opt(Integer.parseInt(p[i])) : ((JSONObject) node).opt(p[i]);
       if (!(next instanceof JSONObject) && !(next instanceof JSONArray)) {
-        if (gone) return;
+        if (gone) return records;
         next = new JSONObject();
         if (node instanceof JSONArray) ((JSONArray) node).put(Integer.parseInt(p[i]), next); else ((JSONObject) node).put(p[i], next);
       }
@@ -171,6 +182,7 @@ final class Watcher {
     if (node instanceof JSONArray) ((JSONArray) node).put(Integer.parseInt(last), gone ? JSONObject.NULL : data);
     else if (gone) ((JSONObject) node).remove(last);
     else ((JSONObject) node).put(last, data);
+    return records;
   }
 
   private static boolean shows(JSONObject k, JSONObject c) {
@@ -253,6 +265,24 @@ final class Watcher {
           title = ready ? "✔ Sipariş hazır" : k.has("voices") && !k.has("items") ? "🎤 Sesli mesaj" : "Yeni mutfak siparişi";
           text = k.optString("label");
         }
+      }
+    }
+    if (c != null && c.optBoolean("desk")) {
+      long t = System.currentTimeMillis() + srvOff;
+      for (Iterator<String> it = calls.keys(); it.hasNext(); ) {
+        String id = it.next(), key = "call:" + id;
+        JSONObject k = calls.optJSONObject(id);
+        if (k == null || Math.abs(t - k.optLong("ts")) > 600000 || userQuiet.contains(key)) continue;
+        now.add(key);
+        if (seen.add(key)) { title = "hesap".equals(k.optString("type")) ? "🧾 Hesap isteniyor" : "🙋 Garson çağrıldı"; text = k.optString("label"); }
+      }
+      for (Iterator<String> it = orders.keys(); it.hasNext(); ) {
+        String id = it.next(), key = "co:" + id;
+        JSONObject k = orders.optJSONObject(id);
+        if (k == null || id.startsWith("masa-") || id.startsWith("kasa-") || !"bekliyor".equals(k.optString("status"))
+            || t - k.optLong("ts") > 1800000 || userQuiet.contains(key)) continue;
+        now.add(key);
+        if (seen.add(key)) { title = "🔔 Yeni müşteri siparişi"; text = k.optString("label"); }
       }
     }
     final boolean ring = !now.isEmpty() && c != null && !c.optBoolean("mute");

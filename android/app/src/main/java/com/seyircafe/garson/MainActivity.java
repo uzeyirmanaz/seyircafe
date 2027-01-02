@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void alarm(final boolean on) {
       runOnUiThread(() -> AlertService.alarm(getApplicationContext(), on));
     }
-    @JavascriptInterface public String version() { return "2.5"; }
+    @JavascriptInterface public String version() { return "2.6"; }
     // QR kartlari: dosyayi Indirilenler klasorune kaydeder (Android 10+)
     @JavascriptInterface public boolean saveFile(String name, String mime, String base64) {
       if (Build.VERSION.SDK_INT < 29) return false;

@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270127-86">
+<meta name="build" content="20270127-87">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2449,6 +2449,25 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 #customerView.cv.v-home .cv-credit-home{margin:14px auto 0}
 #customerView.cv.v-home #cTabs{padding-bottom:0!important}
 @media (min-width:1024px){#customerView.cv.v-home .cv-credit-wrap{position:fixed;left:0;right:0;bottom:160px;padding:0}}
+/* garson çağır / hesap iste */
+#cSvcBtn{position:fixed;right:0;top:45%;transform:translateY(-50%);z-index:65;writing-mode:vertical-rl;border:1px solid rgba(211,172,96,.55);border-right:0;border-radius:12px 0 0 12px;padding:14px 4px;background:rgba(24,19,12,.82);color:#f3e3c0;font:700 .74rem/1.35 Inter,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer}
+#svcSheet{position:fixed;inset:0;z-index:1300;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+#svcSheet .svc-box{position:relative;width:100%;max-width:440px;box-sizing:border-box;padding:24px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:rgba(24,19,12,.92);border:1px solid rgba(211,172,96,.35);border-bottom:0;color:#f6ecd9;text-align:center;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:svcUp .22s ease-out}
+@keyframes svcUp{from{transform:translateY(40px);opacity:0}}
+#svcSheet small{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d3ac60}
+#svcSheet h3{margin:6px 0 16px;font-size:1.1rem;color:#fff}
+#svcSheet .svc-x{position:absolute;right:12px;top:12px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+#svcSheet .svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#svcSheet .svc-grid button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 8px;border-radius:18px;border:1px solid rgba(211,172,96,.4);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer}
+#svcSheet .svc-grid button svg{width:40px;height:40px;color:#d3ac60}#svcSheet .svc-grid b{font-size:.95rem}#svcSheet .svc-grid span{font-size:.72rem;opacity:.65;line-height:1.35}
+#svcSheet .svc-grid button.ok{background:rgba(61,220,132,.16);border-color:#3ddc84}
+#svcSheet .svc-msg{min-height:20px;margin:14px 0 0;font-size:.86rem;font-weight:600;color:#f3e3c0}
+#svcStack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;display:flex;flex-direction:column;gap:8px;width:min(440px,calc(100% - 24px));max-height:46vh;overflow-y:auto}
+.svc-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#1c1710;color:#fff;border-left:5px solid #f2a922;box-shadow:0 10px 28px rgba(0,0,0,.35);animation:svcUp .22s ease-out}
+.svc-card.hesap{border-left-color:#3ddc84}
+.svc-card svg{width:30px;height:30px;flex:none;color:#f2a922}.svc-card.hesap svg{color:#3ddc84}
+.svc-card div{flex:1;min-width:0}.svc-card b{display:block;font-size:1rem}.svc-card span{font-size:.8rem;opacity:.75}
+.svc-card button{flex:none;border:0;border-radius:999px;padding:10px 14px;background:#fff;color:#17120a;font:700 .8rem inherit;cursor:pointer}
 </style>
 </head>
 <body data-theme="light">
@@ -5272,7 +5291,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       try{ const q = JSON.parse(localStorage.getItem(QR_KEY));
         if(q && q.cfg === cfg && q.until > Date.now()){ qp.set('masa', q.masa); if(q.k) qp.set('k', q.k); qrUntil = q.until; } }catch(e){}
     }
-    if(qrUntil){ const t = setInterval(() => { if(Date.now() < qrUntil) return; clearInterval(t); if(!staffMode) renderCustomer(); }, 15000); }
+    if(qrUntil){ const t = setInterval(() => { if(Date.now() < qrUntil) return; clearInterval(t); try{ svcUi(); }catch(e){} if(!staffMode) renderCustomer(); }, 15000); }
   }
   // yöneticinin gizlediği kategoriler (hide) müşteri menüsünde, aramada ve asistanda yer almaz
   function customerData(){
@@ -5358,7 +5377,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     billNo = n;
     RT.on('customerOrders/masa-' + n + '-' + code, v => { if(billNo === n){ billData = v && billAllowed(v) ? v : null; billRender(); } });
   }
-  setInterval(() => { if(staffMode) ['cBillBtn', 'cBill'].forEach(id => { const e = $id(id); if(e) e.remove(); }); }, 1000);
+  setInterval(() => { if(staffMode) ['cBillBtn', 'cBill', 'cSvcBtn', 'svcSheet'].forEach(id => { const e = $id(id); if(e) e.remove(); }); }, 1000);
   function billRender(){
     let pill = $id('cBillBtn'), box = $id('cBill');
     const items = !staffMode && billData ? arr(billData.items).filter(Boolean) : [];
@@ -5432,6 +5451,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     btn.disabled = n === 0 || !!qg; btn.style.display = n ? '' : 'none';
     btn.textContent = !n ? 'Sepet boş' : (cOpen ? 'Siparişi Garsona Gönder · ' : '🛒 Sepeti Gör · ') + fmtTL(cTotal()) + ' (' + n + ' ürün)';
     try{ cvRender(gs, d); }catch(e){ console.error(e); }
+    try{ svcUi(); }catch(e){ console.error(e); }
   }
   $id('cTabs').addEventListener('click', e => { const t = e.target.closest('.c-tab'); if(t){ cTab = +t.dataset.i; cSub = -1; cvGo('cat'); renderCustomer(); window.scrollTo(0, 0); } });
   $id('cSubs').addEventListener('click', e => { const t = e.target.closest('.c-tab'); if(t){ cSub = +t.dataset.s; renderCustomer(); } });
@@ -5644,7 +5664,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
       coData = v || {}; sweepCO();
       const pend = pendingCO(); let fresh = 0;
       pend.forEach(([id]) => { if(!coSeen.has(id)){ coSeen.add(id); fresh++; } });
-      if(fresh && !coFirst && Date.now() - coRang > 3000){ coRang = Date.now(); const who = coName(pend[pend.length - 1][1]); appNotify('🔔 Yeni müşteri siparişi', who); beep(); showToast('🔔 Yeni müşteri siparişi: ' + who); }
+      if(fresh && !coFirst && Date.now() - coRang > 3000){ coRang = Date.now(); const who = coName(pend[pend.length - 1][1]); if(!nativeDesk()) appNotify('🔔 Yeni müşteri siparişi', who); beep(); showToast('🔔 Yeni müşteri siparişi: ' + who); }
       if(coFirst && pend.length) showToast('🔔 ' + pend.length + ' bekleyen müşteri siparişi var.');
       coFirst = false; renderCO(); try{ renderSmKanban(); renderSmTableGrid(); renderTableGrid(); }catch(e){}
     });
@@ -8838,7 +8858,11 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     if(RT.local || !adminDev()) return false; const upd = {};
     qrTables().forEach(n => { if(!qrSecrets[n]) upd[n] = qrRnd(); });
     if(!Object.keys(upd).length) return true;
-    try{ await RT.update('tableSecrets', upd); Object.assign(qrSecrets, upd); return true; }catch(e){ return false; }
+    // Anahtar yalnız sunucuda yoksa yazılır: liste henüz okunmamış olsa bile basılı kartların anahtarı değişmez.
+    try{
+      for(const n of Object.keys(upd)){ const v = await RT.tx('tableSecrets/' + n, cur => cur || upd[n]); if(!v) return false; qrSecrets[n] = v; }
+      return true;
+    }catch(e){ return false; }
   }
   function qrSync(){
     if(RT.local || !staffMode || !qrCfg.strict) return;
@@ -9507,36 +9531,86 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     } else if(e.key.length === 1){ const n = Date.now(); if(n - bcT > 100) bcBuf = ''; bcT = n; bcBuf += e.key; }
   });
 
-  // 4) Müşteri QR menüsü: Garson Çağır / Hesap İstiyorum
-  const cs = null;
-  if(cs){
-    const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:8px;margin:8px 0;';
-    bar.innerHTML = '<button id="cCallW" class="btn-mini" style="flex:1">🙋 Garson Çağır</button><button id="cCallB" class="btn-mini" style="flex:1">🧾 Hesap İstiyorum</button>';
-    cs.parentNode.insertBefore(bar, cs);
-    let lastCall = 0;
-    const call = t => {
-      const m = $id('cMasa').value; if(!m){ alert('Önce masanızı seçin.'); return; }
-      if(qrCfg.strict && !qp.get('k')){ alert('Garson çağırmak için masanızdaki QR kodu okutun.'); return; }
-      if(Date.now() - lastCall < 30000){ alert('Lütfen biraz bekleyin, çağrınız iletildi.'); return; }
-      lastCall = Date.now(); RT.push('calls', { table: m, k: qp.get('k') || undefined, label: $id('cMasa').selectedOptions[0].text, type: t, ts: sNow() });
-      alert(t === 'hesap' ? 'Hesap talebiniz iletildi.' : 'Garson çağrınız iletildi.');
-    };
-    $id('cCallW').onclick = () => call('garson'); $id('cCallB').onclick = () => call('hesap');
+  // 4) Müşteri QR menüsü: Garson çağır / Hesap iste (yalnız masadaki QR'dan girene)
+  var svcLast = {};
+  const SVC = {
+    garson: { ad: 'Garson çağır', alt: 'Bir isteğiniz mi var?', ok: 'Garsonunuz birazdan yanınızda.', ic: '<path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 11V8M10 8h4"/>' },
+    hesap: { ad: 'Hesap iste', alt: 'Hesabınız masaya gelsin', ok: 'Hesabınız birazdan masanıza gelecek.', ic: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>' }
+  };
+  const svcIc = t => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + SVC[t].ic + '</svg>';
+  const svcTable = () => { const n = qrMasa(); return customerData().tables.find(x => String(x.n) === n) || null; };
+  function svcUi(){
+    let b = $id('cSvcBtn');
+    const on = !staffMode && !RT.local && qrEntered() && !!svcTable();
+    if(!on){ if(b) b.style.display = 'none'; const sh = $id('svcSheet'); if(sh) sh.remove(); return; }
+    if(!b){
+      b = document.createElement('button'); b.type = 'button'; b.id = 'cSvcBtn'; b.innerHTML = '🔔 Garson · Hesap'; document.body.appendChild(b);
+      b.addEventListener('click', svcOpen);
+    }
+    b.style.display = '';
   }
-  // Garson tarafında anlık uyarı
-  const seenCalls = {};
+  function svcOpen(){
+    const t = svcTable(); if(!t) return;
+    const old = $id('svcSheet'); if(old) old.remove();
+    const bg = document.createElement('div'); bg.id = 'svcSheet';
+    bg.innerHTML = '<div class="svc-box" role="dialog" aria-modal="true" aria-label="Servis"><button type="button" class="svc-x" aria-label="Kapat">✕</button><small>' + esc(t.label) + '</small><h3>Size nasıl yardımcı olalım?</h3><div class="svc-grid">' +
+      Object.keys(SVC).map(k => '<button type="button" data-svc="' + k + '">' + svcIc(k) + '<b>' + esc(T(SVC[k].ad)) + '</b><span>' + esc(T(SVC[k].alt)) + '</span></button>').join('') + '</div><p class="svc-msg" role="status"></p></div>';
+    document.body.appendChild(bg);
+    bg.addEventListener('click', async e => {
+      if(e.target === bg || e.target.closest('.svc-x')){ bg.remove(); return; }
+      const btn = e.target.closest('[data-svc]'); if(!btn || btn.disabled) return;
+      const type = btn.dataset.svc, msg = bg.querySelector('.svc-msg'), now = Date.now();
+      if(!qrEntered()){ msg.textContent = 'Süre doldu, masanızdaki QR kodu yeniden okutun.'; return; }
+      if(now - (svcLast[type] || 0) < 60000){ msg.textContent = '✓ Talebiniz iletildi, lütfen biraz bekleyin.'; return; }
+      btn.disabled = true; msg.textContent = 'İletiliyor…';
+      const rec = { table: String(t.n), label: t.label.slice(0, 80), type, ts: sNow() }, k = qp.get('k') || qrRaw().code; if(k) rec.k = k;
+      try{
+        await Promise.race([RT.set('calls/-' + now.toString(36) + Math.random().toString(36).slice(2, 8), rec), new Promise((r, no) => setTimeout(() => no(new Error('zaman aşımı')), 10000))]);
+        svcLast[type] = now; btn.classList.add('ok'); msg.textContent = '✓ ' + T(SVC[type].ok);
+      }catch(err){ console.error(err); msg.textContent = 'İletilemedi. Lütfen garsona seslenin.'; }
+      btn.disabled = false;
+    });
+  }
+  // Garson tarafı: çağrı, biri "İlgileniyorum" diyene kadar ekranda kalır (en çok 10 dakika)
+  var svcCalls = {};
+  const SVC_TTL = 10 * 60000;
+  const svcSeen = {};
+  const svcDesk = () => staffMode && curUser && !document.body.classList.contains('kitchen-only') && curUser.gorev !== 'Mutfak' && canAny(['orders', 'pay']);
+  function svcStaff(){
+    let box = $id('svcStack');
+    const list = svcDesk() ? Object.entries(svcCalls || {}).filter(([, c]) => c && SVC[c.type] && knownTable(c.table) && Math.abs(sNow() - c.ts) < SVC_TTL).sort((a, b) => a[1].ts - b[1].ts) : [];
+    if(!list.length){ if(box) box.remove(); return; }
+    if(!box){
+      box = document.createElement('div'); box.id = 'svcStack'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box);
+      box.addEventListener('click', e => {
+        const b = e.target.closest('[data-ids]'); if(!b) return;
+        b.dataset.ids.split(' ').forEach(id => { delete svcCalls[id]; Promise.resolve(RT.remove('calls/' + id)).catch(() => showToast('Çağrı kapatılamadı.')); });
+        svcStaff();
+      });
+    }
+    const g = new Map(); list.forEach(([id, c]) => { const key = c.table + ':' + c.type, x = g.get(key) || { c, ids: [] }; x.ids.push(id); g.set(key, x); });
+    const html = [...g.values()].map(({ c, ids }) => { const m = Math.max(0, Math.floor((sNow() - c.ts) / 60000)); return '<div class="svc-card ' + c.type + '">' + svcIc(c.type) + '<div><b>' + esc(tname(+c.table)) + '</b><span>' + (c.type === 'hesap' ? 'Hesap istiyor' : 'Garson çağırıyor') + ' · ' + (m ? m + ' dk' : 'şimdi') + '</span></div><button type="button" data-ids="' + esc(ids.join(' ')) + '">İlgileniyorum</button></div>'; }).join('');
+    if(box.innerHTML !== html) box.innerHTML = html;
+  }
+  // APK 2.6+ bu bildirimleri arka planda kendisi verir (ekran kapalıyken de)
+  function nativeDesk(){ try{ return !!(window.SeyirNative && window.SeyirNative.watch && parseFloat(window.SeyirNative.version()) >= 2.6); }catch(e){ return false; } }
   const callTimer = setInterval(() => {
     if(!staffMode) return; clearInterval(callTimer);
-    const rang = {}; let rangAt = 0;
-    RT.on('calls', v => Object.entries(v || {}).forEach(([id, c]) => {
-      if(!c || seenCalls[id] || !(Math.abs(sNow() - c.ts) < 120000)) return; seenCalls[id] = 1;
-      setTimeout(() => RT.remove('calls/' + id), 60000);
-      if(!knownTable(c.table)) return;
-      const what = c.type === 'hesap' ? '🧾 Hesap isteniyor' : '🙋 Garson çağrıldı', key = c.table + ':' + c.type, now = Date.now();
-      if(now - (rang[key] || 0) < 25000 || now - rangAt < 2500) return;
-      rang[key] = rangAt = now; const who = tname(+c.table);
-      appNotify(what, who); beep(); showToast(what + ': ' + who);
-    }));
+    let rangAt = 0;
+    RT.on('calls', v => {
+      svcCalls = v || {}; let fresh = null;
+      Object.entries(svcCalls).forEach(([id, c]) => {
+        if(!c) return;
+        if(!(sNow() - c.ts < SVC_TTL)){ if(svcDesk()) Promise.resolve(RT.remove('calls/' + id)).catch(() => {}); delete svcCalls[id]; return; }   // bayat çağrı birikmesin
+        if(!svcSeen[id]){ svcSeen[id] = 1; if(knownTable(c.table) && SVC[c.type]) fresh = c; }
+      });
+      svcStaff();
+      if(fresh && svcDesk() && Date.now() - rangAt > 2500){
+        rangAt = Date.now(); const what = fresh.type === 'hesap' ? '🧾 Hesap isteniyor' : '🙋 Garson çağrıldı', who = tname(+fresh.table);
+        if(!nativeDesk()) appNotify(what, who); beep(); showToast(what + ': ' + who);
+      }
+    });
+    setInterval(() => { svcStaff(); if($id('svcStack') && Date.now() - rangAt > 30000){ rangAt = Date.now(); beep(); } }, 5000);
   }, 1000);
 
   // ======================= EKLER v4 =======================
@@ -9913,7 +9987,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
       if(token && !document.body.classList.contains('kiosk-mode')){
         const fb = APP_CONFIG.firebase || {}, scr = $id('screen-mutfak'), ko = document.body.classList.contains('kitchen-only');
         const kitchen = can('kitchen') && (curUser.gorev === 'Mutfak' || ko || !!(scr && scr.classList.contains('show')));
-        cfg = { db: fb.databaseURL, key: fb.apiKey, rt: token, site: location.origin + '/', kitchen, ready: !ko, groups: kActive(), defGroup: defGroup(), ses: kSesOn(), mute: localStorage.getItem('posMute') === '1' };
+        cfg = { db: fb.databaseURL, key: fb.apiKey, rt: token, site: location.origin + '/', kitchen, desk: svcDesk(), ready: !ko, groups: kActive(), defGroup: defGroup(), ses: kSesOn(), mute: localStorage.getItem('posMute') === '1' };
       }
       const s = cfg ? JSON.stringify(cfg) : '';
       if(s !== nativeSig){ nativeSig = s; N.watch(s); }
