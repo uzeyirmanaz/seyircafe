@@ -26,7 +26,7 @@
 <style>html.restoring #customerView{display:none!important}</style><script>window.__isApp=/SeyirGarson|SeyirPC/.test(navigator.userAgent)||/[?&]kiosk=1/.test(location.search)||!!navigator.standalone||!!(window.matchMedia&&['standalone','minimal-ui','window-controls-overlay'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}));window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script><script>try{if(window.__isApp&&!sessionStorage.getItem('posUser')&&localStorage.getItem('posKeep')){sessionStorage.setItem('posUser',localStorage.getItem('posKeep'))}}catch(e){}try{if(sessionStorage.getItem('posUser')){document.documentElement.classList.add('restoring','syncing');setTimeout(function(){document.documentElement.classList.remove('restoring')},25000)}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="build" content="20270127-87">
+<meta name="build" content="20270127-88">
 <script>(function(){ if(!/^https?:/.test(location.protocol)) return; try{ const now = Date.now(), last = +sessionStorage.getItem('posChk') || 0; if(now - last < 600000) return; sessionStorage.setItem('posChk', now); const f = new URL('surum.txt', location.href); f.searchParams.set('_t', Date.now());
   fetch(f.toString(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/^\s*([0-9-]+)\s*$/), cur = document.querySelector('meta[name=build]').content;
     if(m && m[1] !== cur && sessionStorage.getItem('posReload') !== m[1]){ sessionStorage.setItem('posReload', m[1]); const u = new URL(location.href); u.searchParams.set('_v', m[1]); location.replace(u.toString()); } }).catch(() => {}); }catch(e){} })();</script>
@@ -2463,7 +2463,7 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
 #svcSheet .svc-grid button.ok{background:rgba(61,220,132,.16);border-color:#3ddc84}
 #svcSheet .svc-msg{min-height:20px;margin:14px 0 0;font-size:.86rem;font-weight:600;color:#f3e3c0}
 #svcStack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;display:flex;flex-direction:column;gap:8px;width:min(440px,calc(100% - 24px));max-height:46vh;overflow-y:auto}
-.svc-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#1c1710;color:#fff;border-left:5px solid #f2a922;box-shadow:0 10px 28px rgba(0,0,0,.35);animation:svcUp .22s ease-out}
+.svc-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#1c1710;color:#fff;border-left:5px solid #f2a922;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .svc-card.hesap{border-left-color:#3ddc84}
 .svc-card svg{width:30px;height:30px;flex:none;color:#f2a922}.svc-card.hesap svg{color:#3ddc84}
 .svc-card div{flex:1;min-width:0}.svc-card b{display:block;font-size:1rem}.svc-card span{font-size:.8rem;opacity:.75}
@@ -5244,7 +5244,8 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
         remove: p => remove(ref(db, p)).catch(e => { rtErr('silme', p, e); throw e; }),
         get: p => get(ref(db, p)).then(s => s.val()),
         tx: (p, fn) => runTransaction(ref(db, p), cur => { const r = fn(cur); return r === undefined ? undefined : clean(r); }, { applyLocally: false }).then(r => r.snapshot.val()).catch(e => { rtErr('yazma', p, e); throw e; }),
-        on: (p, cb) => onValue(ref(db, p), s => cb(s.val()), err => rtErr('okuma', p, err)),
+        // Sipariş / çağrı / mutfak dinlemesi reddedilirse Firebase onu kalıcı kapatır; personelde birkaç saniye sonra yeniden kurulur.
+        on: (p, cb) => { const go = n => onValue(ref(db, p), s => { n = 0; cb(s.val()); }, err => { rtErr('okuma', p, err); if(/^(customerOrders|calls|kitchen)$/.test(p) && n < 30) setTimeout(() => { if(staffMode) go(n + 1); }, Math.min(30000, 3000 * (n + 1))); }); return go(0); },
         reconnect: () => { goOffline(db); goOnline(db); }   // uyku / ağ değişimi sonrası beklemeden yeniden bağlan
       };
     }catch(e){ console.error('Sunucu başlatılamadı, yerel moda geçildi:', e); RT = LocalRT; }
@@ -5497,7 +5498,9 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     if(!(custSessExp > Date.now())) return 'Bu masa şu an sipariş almıyor. Lütfen garsonu çağırın.';
     return null;
   }
+  let coSending = false;   // cevap beklenirken ikinci dokunuş aynı siparişi tekrar yollamasın
   $id('cSend').addEventListener('click', async () => {
+    if(coSending) return;
     if(isMenuOnly()){ renderCustomer(); return; }
     { const g = qrGate(); if(g){ showToast(g); return; } }
     if(!cCount()) return;
@@ -5508,10 +5511,17 @@ body.kiosk-mode #sidebar,body.kiosk-mode #btnUserMenu,body.kiosk-mode #btnLogout
     const t = customerData().tables.find(x => String(x.n) === masa);
     const order = { table: masa, k: qp.get('k') || qrRaw().code || undefined, label: t ? t.label : 'Masa ' + masa, ts: sNow(), status: 'bekliyor', note: $id('cNote').value.trim().slice(0, 200),
       items: Object.values(cCart).map(i => ({ name: i.name, unit: i.unit, qty: i.qty, sub: 'tam' })) };
-    const btn = $id('cSend'); btn.disabled = true;
-    const id = RT.push('customerOrders', order);
-    myOrderId = id; cCart = {}; $id('cNote').value = '';
-    const box = $id('cStatus'); box.style.display = 'block'; box.textContent = coText.bekliyor;
+    const btn = $id('cSend'), box = $id('cStatus'); box.style.display = 'block';
+    // internet yokken sayfa yerel moda düşer: sipariş hiçbir yere gitmez
+    if(RT.local && (APP_CONFIG.firebase || {}).databaseURL){ box.textContent = '⚠ Bağlantı kurulamadı, sipariş gönderilemedi. Sayfayı yenileyin veya garsona söyleyin.'; return; }
+    coSending = true; btn.disabled = true; box.textContent = 'Siparişiniz gönderiliyor…';
+    const id = '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const slow = setTimeout(() => { box.textContent = '⚠ İnternet yavaş, sipariş henüz ulaşmadı. Sayfayı kapatmayın veya garsona söyleyin.'; }, 8000);
+    try{ await RT.set('customerOrders/' + id, order); }
+    catch(e){ console.error(e); box.textContent = '⚠ Sipariş gönderilemedi. Tekrar deneyin veya garsona söyleyin.'; btn.disabled = false; return; }   // sepet korunur
+    finally{ clearTimeout(slow); coSending = false; }
+    btn.disabled = false;
+    myOrderId = id; cCart = {}; $id('cNote').value = ''; box.textContent = coText.bekliyor;
     let last = 'bekliyor';
     const expire = () => { if(myOrderId === id && last === 'bekliyor'){ last = ''; box.textContent = coExpired; } };
     RT.on('customerOrders/' + id, v => {
@@ -9590,7 +9600,7 @@ ${st('M50 58c-5-6 5-10 0-17', 0)}${st('M60 56c-5-7 5-11 0-19', 1.05)}${st('M70 5
     }
     const g = new Map(); list.forEach(([id, c]) => { const key = c.table + ':' + c.type, x = g.get(key) || { c, ids: [] }; x.ids.push(id); g.set(key, x); });
     const html = [...g.values()].map(({ c, ids }) => { const m = Math.max(0, Math.floor((sNow() - c.ts) / 60000)); return '<div class="svc-card ' + c.type + '">' + svcIc(c.type) + '<div><b>' + esc(tname(+c.table)) + '</b><span>' + (c.type === 'hesap' ? 'Hesap istiyor' : 'Garson çağırıyor') + ' · ' + (m ? m + ' dk' : 'şimdi') + '</span></div><button type="button" data-ids="' + esc(ids.join(' ')) + '">İlgileniyorum</button></div>'; }).join('');
-    if(box.innerHTML !== html) box.innerHTML = html;
+    if(box._html !== html){ box._html = html; box.innerHTML = html; }   // innerHTML ile karşılaştırılamaz: tarayıcı SVG'yi farklı yazar
   }
   // APK 2.6+ bu bildirimleri arka planda kendisi verir (ekran kapalıyken de)
   function nativeDesk(){ try{ return !!(window.SeyirNative && window.SeyirNative.watch && parseFloat(window.SeyirNative.version()) >= 2.6); }catch(e){ return false; } }
