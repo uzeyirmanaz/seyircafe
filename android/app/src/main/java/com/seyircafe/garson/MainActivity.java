@@ -1,5 +1,17 @@
 package com.seyircafe.garson;
 
+import android.content.ContentValues;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
+import android.print.PrintManager;
+import android.provider.MediaStore;
+import android.util.Base64;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -88,7 +100,36 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void alarm(final boolean on) {
       runOnUiThread(() -> AlertService.alarm(getApplicationContext(), on));
     }
-    @JavascriptInterface public String version() { return "2.4"; }
+    @JavascriptInterface public String version() { return "2.5"; }
+    // QR kartlari: dosyayi Indirilenler klasorune kaydeder (Android 10+)
+    @JavascriptInterface public boolean saveFile(String name, String mime, String base64) {
+      if (Build.VERSION.SDK_INT < 29) return false;
+      try {
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+        v.put(MediaStore.Downloads.MIME_TYPE, mime);
+        Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+        try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(Base64.decode(base64, Base64.DEFAULT)); }
+        return true;
+      } catch (Exception e) { return false; }
+    }
+    // hazir PDF'i telefonun yazdirma ekranina verir
+    @JavascriptInterface public void printPdf(final String name, String base64) {
+      final byte[] pdf = Base64.decode(base64, Base64.DEFAULT);
+      runOnUiThread(() -> {
+        PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+        pm.print(name, new PrintDocumentAdapter() {
+          @Override public void onLayout(PrintAttributes o, PrintAttributes n, CancellationSignal c, LayoutResultCallback cb, Bundle b) {
+            if (c.isCanceled()) { cb.onLayoutCancelled(); return; }
+            cb.onLayoutFinished(new PrintDocumentInfo.Builder(name + ".pdf").setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(), true);
+          }
+          @Override public void onWrite(PageRange[] pages, ParcelFileDescriptor dst, CancellationSignal c, WriteResultCallback cb) {
+            try (OutputStream o = new FileOutputStream(dst.getFileDescriptor())) { o.write(pdf); cb.onWriteFinished(new PageRange[] {PageRange.ALL_PAGES}); }
+            catch (Exception e) { cb.onWriteFailed(e.toString()); }
+          }
+        }, new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4.asLandscape()).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build());
+      });
+    }
     @JavascriptInterface public void speak(final String text) {
       runOnUiThread(() -> AlertService.say(getApplicationContext(), text));
     }
